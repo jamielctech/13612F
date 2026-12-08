@@ -4,9 +4,80 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>136-12F</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
+    :root {
+      --bg-warm-stone: #f5f4f0;
+      --surface-card: #ffffff;
+      --border-stone: #e3e0d8;
+      --ink-charcoal: #1c1f1d;
+      --ink-muted: #5c625e;
+      --sage-main: #3b7a68;
+      --sage-deep: #2c5e50;
+      --sage-soft: #eaf2ef;
+      --sage-grad-start: #4c8d7a;
+      --sage-grad-end: #2f6656;
+    }
+
+    body {
+      font-family: "Noto Sans TC", sans-serif;
+      background-color: var(--bg-warm-stone);
+      color: var(--ink-charcoal);
+    }
+
+    .card-surface {
+      background-color: var(--surface-card);
+      border-color: var(--border-stone);
+    }
+
+    .sage-pill-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--sage-grad-start), var(--sage-grad-end));
+      border: 1px solid rgba(44, 94, 80, 0.25);
+      transition: transform 0.16s ease, filter 0.16s ease;
+    }
+
+    .sage-pill-link:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+    }
+
+    .sage-pill-link svg {
+      width: 15px;
+      height: 15px;
+      transition: transform 0.16s ease;
+    }
+
+    .sage-pill-link:hover svg {
+      transform: translate(2px, -2px);
+    }
+
+    .sage-primary-btn {
+      background: linear-gradient(135deg, var(--sage-grad-start), var(--sage-grad-end));
+      color: #ffffff;
+      transition: filter 0.16s ease, opacity 0.16s ease;
+    }
+
+    .sage-primary-btn:hover:not(:disabled) {
+      filter: brightness(1.05);
+    }
+
+    .sage-primary-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
     @keyframes funnelPulse {
       0%, 100% { transform: scaleY(0.88); opacity: 0.75; }
       50% { transform: scaleY(1.08); opacity: 1; }
@@ -25,7 +96,7 @@
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen">
+<body class="min-h-screen">
 
 <script>
   const GAS_API_URL = "https://script.google.com/macros/s/AKfycbyZbAsLfC5bUMb60BpA5m0ilzUfCRKpkaBNPASi-5QP1g16H3VIK4CzqaI1gU1CLSvd1g/exec";
@@ -37,66 +108,80 @@
 
 <div class="max-w-6xl mx-auto p-4 md:p-6 space-y-5">
 
-  <div id="statusBanner" class="hidden rounded-lg px-4 py-2.5 text-sm font-medium border"></div>
+  <div id="globalBanner" class="hidden rounded-lg px-4 py-2.5 text-sm font-medium border"></div>
 
-  <header class="bg-white rounded-lg shadow-sm p-4 flex flex-wrap items-center justify-between gap-4 border border-slate-200">
+  <header class="card-surface rounded-lg p-4 flex flex-wrap items-center justify-between gap-4 border">
     <div class="flex items-center gap-3">
-      <h1 class="text-lg font-bold text-slate-900">136-12F</h1>
-      <select id="monthSelect" class="border border-slate-300 rounded px-2.5 py-1 text-sm font-medium bg-white"></select>
-      <span id="lockBadge" class="hidden px-2.5 py-0.5 text-xs font-semibold rounded bg-red-100 text-red-700">已結單</span>
+      <h1 class="text-lg font-bold" style="color: var(--ink-charcoal);">136-12F</h1>
+      <select id="monthSelect" class="rounded px-2.5 py-1 text-sm font-medium bg-white border" style="border-color: var(--border-stone); color: var(--ink-charcoal);"></select>
+      <span id="lockBadge" class="hidden px-2.5 py-0.5 text-xs font-semibold rounded" style="background-color: var(--sage-soft); color: var(--sage-deep);">已結單</span>
     </div>
 
     <div class="flex flex-wrap items-center gap-2">
       <div id="googleBtnContainer"></div>
       <div id="userInfo" class="hidden flex items-center gap-2 text-sm mr-1">
-        <span id="userDisplay" class="font-medium text-slate-700"></span>
-        <button onclick="logout()" class="text-xs text-slate-500 hover:text-slate-800 underline">登出</button>
+        <span id="userDisplay" class="font-medium" style="color: var(--ink-charcoal);"></span>
+        <button onclick="logout()" class="text-xs underline" style="color: var(--ink-muted);">登出</button>
       </div>
-      <button onclick="openAdminModal()" id="adminOpenBtn" class="hidden border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm px-3 py-1.5 rounded font-medium">統計人管理</button>
+      <button onclick="openAdminModal()" id="adminOpenBtn" class="hidden rounded px-3 py-1.5 text-sm font-medium border" style="border-color: var(--border-stone); color: var(--ink-charcoal); background-color: var(--surface-card);">統計人管理</button>
     </div>
   </header>
 
-  <section id="authGateCard" class="bg-white rounded-lg shadow-sm p-8 text-center border border-slate-200 space-y-2">
-    <p class="text-base font-semibold text-slate-800">此頁面僅限 @lctech.com.tw 帳號檢視與登記</p>
-    <p class="text-sm text-slate-500">請點選右上角 Google 登入按鈕。</p>
+  <section id="authGateCard" class="card-surface rounded-lg p-8 text-center border space-y-2">
+    <p class="text-base font-semibold" style="color: var(--ink-charcoal);">此頁面僅限 @lctech.com.tw 帳號檢視與登記</p>
+    <p class="text-sm" style="color: var(--ink-muted);">請點選右上角 Google 登入按鈕。</p>
   </section>
 
   <div id="mainContent" class="hidden space-y-5">
 
-    <section class="bg-white rounded-lg shadow-sm p-4 border border-slate-200 flex items-center justify-between">
-      <span class="text-sm font-semibold text-slate-600">本月累計金額</span>
-      <span id="totalAmount" class="text-2xl font-bold text-blue-600">$0</span>
+    <section class="card-surface rounded-lg p-4 border flex items-center justify-between">
+      <span class="text-sm font-semibold" style="color: var(--ink-muted);">本月累計金額</span>
+      <span id="totalAmount" class="text-2xl font-bold" style="color: var(--sage-deep);">$0</span>
     </section>
 
-    <section id="formSection" class="bg-white rounded-lg shadow-sm p-4 border border-slate-200">
+    <section id="formSection" class="card-surface rounded-lg p-4 border">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <span class="text-xs font-semibold text-slate-600">登記品項（5 列）</span>
-        <div class="flex items-center gap-2 text-xs">
-          <a href="https://online.uni-prosperity.com.tw/" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline font-medium">萬家福</a>
-          <span class="text-slate-300">|</span>
-          <a href="https://www.momoshop.com.tw/" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline font-medium">momo</a>
+        <h2 class="text-base font-bold" style="color: var(--ink-charcoal);">登記品項</h2>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <a class="sage-pill-link" href="https://online.uni-prosperity.com.tw/" target="_blank" rel="noopener noreferrer">
+            <span>萬家福</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 17L17 7" />
+              <path d="M7 7h10v10" />
+            </svg>
+          </a>
+          <a class="sage-pill-link" href="https://www.momoshop.com.tw/" target="_blank" rel="noopener noreferrer">
+            <span>momo</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 17L17 7" />
+              <path d="M7 7h10v10" />
+            </svg>
+          </a>
         </div>
       </div>
 
       <form id="batchOrderForm" onsubmit="submitBatchOrder(event)" class="space-y-3">
         <div id="batchRowsContainer" class="space-y-2"></div>
 
-        <div class="flex items-center justify-between pt-3 border-t border-slate-100">
-          <div class="text-sm font-semibold text-slate-700">
-            本次填寫合計：<span id="batchTotalDisplay" class="text-lg font-bold text-slate-900">$0</span>
+        <div class="flex items-center justify-between pt-3 border-t" style="border-color: var(--border-stone);">
+          <div class="text-sm font-semibold" style="color: var(--ink-charcoal);">
+            本次填寫合計：<span id="batchTotalDisplay" class="text-lg font-bold" style="color: var(--sage-deep);">$0</span>
           </div>
-          <button type="submit" id="submitBtn" class="bg-blue-600 hover:bg-blue-700 disabled:bg-slate-400 text-white text-sm font-semibold px-5 py-2 rounded">
-            送出登記
-          </button>
+          <div class="flex items-center gap-3">
+            <span id="submitErrorMsg" class="hidden text-xs font-semibold px-2.5 py-1 rounded" style="background-color: var(--sage-soft); color: var(--sage-deep);"></span>
+            <button type="submit" id="submitBtn" class="sage-primary-btn text-sm font-semibold px-5 py-2 rounded">
+              送出登記
+            </button>
+          </div>
         </div>
       </form>
     </section>
 
-    <section class="bg-white rounded-lg shadow-sm border border-slate-200 overflow-hidden">
+    <section class="card-surface rounded-lg border overflow-hidden">
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-sm">
           <thead>
-            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+            <tr class="border-b text-xs font-semibold" style="background-color: var(--bg-warm-stone); border-color: var(--border-stone); color: var(--ink-muted);">
               <th class="py-3 px-4">姓名</th>
               <th class="py-3 px-4">商品名稱</th>
               <th class="py-3 px-4 text-right">單價</th>
@@ -106,8 +191,8 @@
               <th class="py-3 px-4 text-center">操作</th>
             </tr>
           </thead>
-          <tbody id="orderTableBody" class="divide-y divide-slate-100">
-            <tr><td colspan="7" class="py-6 text-center text-slate-400">載入中</td></tr>
+          <tbody id="orderTableBody" class="divide-y" style="border-color: var(--border-stone);">
+            <tr><td colspan="7" class="py-6 text-center" style="color: var(--ink-muted);">載入中</td></tr>
           </tbody>
         </table>
       </div>
@@ -117,80 +202,83 @@
 </div>
 
 <!-- 編輯 Modal -->
-<div id="editModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-  <div class="bg-white rounded-lg max-w-md w-full p-5 shadow-lg space-y-4">
-    <div class="flex justify-between items-center border-b pb-2">
-      <h2 class="text-base font-bold text-slate-900">編輯登記項目</h2>
-      <button onclick="closeModal('editModal')" class="text-slate-500 hover:text-slate-800 text-sm">關閉</button>
+<div id="editModal" class="hidden fixed inset-0 bg-black/45 flex items-center justify-center p-4 z-50">
+  <div class="card-surface rounded-lg max-w-md w-full p-5 shadow-lg space-y-4 border">
+    <div class="flex justify-between items-center border-b pb-2" style="border-color: var(--border-stone);">
+      <h2 class="text-base font-bold" style="color: var(--ink-charcoal);">編輯登記項目</h2>
+      <button onclick="closeModal('editModal')" class="text-sm" style="color: var(--ink-muted);">關閉</button>
     </div>
     <form id="editForm" onsubmit="saveEditItem(event)" class="space-y-3">
       <input type="hidden" id="editRow">
       <div>
         <div class="flex items-center justify-between mb-1">
-          <label class="block text-xs font-semibold text-slate-600">商品網址</label>
-          <span id="editParsingTag" class="hidden text-blue-600"></span>
+          <label class="block text-xs font-semibold" style="color: var(--ink-muted);">商品網址</label>
+          <span id="editParsingTag" class="hidden"></span>
         </div>
-        <input type="text" id="editUrl" oninput="handleEditUrlChange(this.value)" class="w-full border border-slate-300 rounded px-3 py-2 text-sm">
+        <input type="text" id="editUrl" oninput="handleEditUrlChange(this.value)" placeholder="商品網址" class="w-full rounded px-3 py-2 text-sm border bg-white" style="border-color: var(--border-stone);">
       </div>
       <div>
-        <label class="block text-xs font-semibold text-slate-600">商品名稱 *</label>
-        <input type="text" id="editName" required class="w-full border border-slate-300 rounded px-3 py-2 text-sm">
+        <label class="block text-xs font-semibold mb-1" style="color: var(--ink-muted);">商品名稱</label>
+        <input type="text" id="editName" placeholder="必填資料" class="w-full rounded px-3 py-2 text-sm border bg-white" style="border-color: var(--border-stone);">
       </div>
       <div class="grid grid-cols-2 gap-3">
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">單價 *</label>
-          <input type="number" id="editPrice" required min="0" oninput="calcEditSubtotal()" class="w-full border border-slate-300 rounded px-3 py-2 text-sm">
+          <label class="block text-xs font-semibold mb-1" style="color: var(--ink-muted);">單價</label>
+          <input type="number" id="editPrice" min="0" placeholder="必填資料" oninput="calcEditSubtotal()" class="w-full rounded px-3 py-2 text-sm border bg-white" style="border-color: var(--border-stone);">
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">數量 *</label>
-          <input type="number" id="editQty" required min="1" oninput="calcEditSubtotal()" class="w-full border border-slate-300 rounded px-3 py-2 text-sm">
+          <label class="block text-xs font-semibold mb-1" style="color: var(--ink-muted);">數量</label>
+          <input type="number" id="editQty" min="1" placeholder="必填資料" oninput="calcEditSubtotal()" class="w-full rounded px-3 py-2 text-sm border bg-white" style="border-color: var(--border-stone);">
         </div>
       </div>
       <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1">備註</label>
-        <input type="text" id="editNote" class="w-full border border-slate-300 rounded px-3 py-2 text-sm">
+        <label class="block text-xs font-semibold mb-1" style="color: var(--ink-muted);">備註</label>
+        <input type="text" id="editNote" placeholder="備註" class="w-full rounded px-3 py-2 text-sm border bg-white" style="border-color: var(--border-stone);">
       </div>
-      <div class="flex items-center justify-between pt-2 border-t">
-        <span class="text-sm font-semibold">小計：<span id="editSubtotalDisplay" class="text-base font-bold">$0</span></span>
-        <button type="submit" id="saveEditBtn" class="bg-blue-600 hover:bg-blue-700 text-white text-sm px-4 py-2 rounded font-medium">儲存修改</button>
+      <div class="flex items-center justify-between pt-2 border-t" style="border-color: var(--border-stone);">
+        <span class="text-sm font-semibold">小計：<span id="editSubtotalDisplay" class="text-base font-bold" style="color: var(--sage-deep);">$0</span></span>
+        <div class="flex items-center gap-2">
+          <span id="editErrorMsg" class="hidden text-xs font-semibold px-2 py-0.5 rounded" style="background-color: var(--sage-soft); color: var(--sage-deep);"></span>
+          <button type="submit" id="saveEditBtn" class="sage-primary-btn text-sm px-4 py-2 rounded font-medium">儲存修改</button>
+        </div>
       </div>
     </form>
   </div>
 </div>
 
 <!-- 統計人管理 Modal -->
-<div id="adminModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-  <div class="bg-white rounded-lg max-w-5xl w-full p-5 shadow-lg space-y-4 max-h-[88vh] flex flex-col">
-    <div class="flex justify-between items-center border-b pb-2">
-      <h2 class="text-base font-bold text-slate-900">統計人管理</h2>
-      <button onclick="closeModal('adminModal')" class="text-slate-500 hover:text-slate-800 text-sm">關閉</button>
+<div id="adminModal" class="hidden fixed inset-0 bg-black/45 flex items-center justify-center p-4 z-50">
+  <div class="card-surface rounded-lg max-w-5xl w-full p-5 shadow-lg space-y-4 max-h-[88vh] flex flex-col border">
+    <div class="flex justify-between items-center border-b pb-2" style="border-color: var(--border-stone);">
+      <h2 class="text-base font-bold" style="color: var(--ink-charcoal);">統計人管理</h2>
+      <button onclick="closeModal('adminModal')" class="text-sm" style="color: var(--ink-muted);">關閉</button>
     </div>
 
     <div class="flex flex-wrap items-center gap-3">
-      <button onclick="adminLoadPreview()" class="bg-blue-600 hover:bg-blue-700 text-white text-sm px-4 py-1.5 rounded font-medium">預覽全部清單</button>
-      <button onclick="adminOpenSummary()" class="bg-slate-700 hover:bg-slate-600 text-white text-sm px-4 py-1.5 rounded font-medium">全體彙整表</button>
-      <button onclick="adminToggleLock()" id="toggleLockBtn" class="bg-red-600 hover:bg-red-700 text-white text-sm px-4 py-1.5 rounded font-medium">本月結單</button>
+      <button onclick="adminLoadPreview()" class="sage-primary-btn text-sm px-4 py-1.5 rounded font-medium">預覽全部清單</button>
+      <button onclick="adminOpenSummary()" class="rounded px-4 py-1.5 text-sm font-medium border" style="border-color: var(--border-stone); color: var(--ink-charcoal); background-color: var(--surface-card);">全體彙整表</button>
+      <button onclick="adminToggleLock()" id="toggleLockBtn" class="rounded px-4 py-1.5 text-sm font-medium text-white" style="background-color: var(--ink-charcoal);">本月結單</button>
     </div>
 
-    <div class="flex flex-wrap items-end gap-3 pt-2 border-t border-slate-100">
+    <div class="flex flex-wrap items-end gap-3 pt-2 border-t" style="border-color: var(--border-stone);">
       <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1">新增月份單（如 12月 或 2026-12）</label>
-        <input type="text" id="newMonthInput" placeholder="12月" class="border border-slate-300 rounded px-3 py-1.5 text-sm w-44">
+        <label class="block text-xs font-semibold mb-1" style="color: var(--ink-muted);">新增月份單（如 12月 或 2026-12）</label>
+        <input type="text" id="newMonthInput" placeholder="12月" class="rounded px-3 py-1.5 text-sm w-44 border bg-white" style="border-color: var(--border-stone);">
       </div>
-      <button onclick="adminCreateMonth()" class="bg-slate-800 hover:bg-slate-700 text-white text-sm px-4 py-1.5 rounded font-medium">建立月份分頁</button>
+      <button onclick="adminCreateMonth()" class="rounded px-4 py-1.5 text-sm font-medium text-white" style="background-color: var(--ink-charcoal);">建立月份分頁</button>
     </div>
 
-    <div id="adminPreviewMeta" class="hidden text-sm font-semibold text-slate-700 bg-slate-50 px-3 py-2 rounded border border-slate-200"></div>
+    <div id="adminPreviewMeta" class="hidden text-sm font-semibold px-3 py-2 rounded border" style="background-color: var(--bg-warm-stone); border-color: var(--border-stone); color: var(--ink-charcoal);"></div>
 
-    <div id="adminSummaryBox" class="hidden border border-blue-200 bg-blue-50/40 rounded p-3 space-y-2">
+    <div id="adminSummaryBox" class="hidden rounded p-3 space-y-2 border" style="background-color: var(--sage-soft); border-color: var(--border-stone);">
       <div class="flex items-center justify-between">
-        <span class="text-xs font-bold text-slate-700">全體商品彙整</span>
-        <button onclick="copyAdminSummaryText()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-1 rounded font-medium">複製彙整</button>
+        <span class="text-xs font-bold" style="color: var(--ink-charcoal);">全體商品彙整</span>
+        <button onclick="copyAdminSummaryText()" class="sage-primary-btn text-xs px-3 py-1 rounded font-medium">複製彙整</button>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-xs">
           <thead>
-            <tr class="border-b text-slate-600">
+            <tr class="border-b" style="border-color: var(--border-stone); color: var(--ink-muted);">
               <th class="py-1.5 px-2">商品名稱</th>
               <th class="py-1.5 px-2 text-right">單價</th>
               <th class="py-1.5 px-2 text-center">總數量</th>
@@ -198,15 +286,15 @@
               <th class="py-1.5 px-2">備註彙整</th>
             </tr>
           </thead>
-          <tbody id="adminSummaryBody" class="divide-y divide-slate-200"></tbody>
+          <tbody id="adminSummaryBody" class="divide-y" style="border-color: var(--border-stone);"></tbody>
         </table>
       </div>
     </div>
 
-    <div class="overflow-y-auto flex-1 border border-slate-200 rounded">
+    <div class="overflow-y-auto flex-1 border rounded" style="border-color: var(--border-stone);">
       <table class="w-full text-left border-collapse text-sm">
         <thead>
-          <tr class="bg-slate-50 border-b text-xs font-semibold text-slate-600">
+          <tr class="border-b text-xs font-semibold" style="background-color: var(--bg-warm-stone); border-color: var(--border-stone); color: var(--ink-muted);">
             <th class="py-2 px-3">姓名</th>
             <th class="py-2 px-3">商品名稱</th>
             <th class="py-2 px-3 text-right">單價</th>
@@ -216,7 +304,7 @@
             <th class="py-2 px-3 text-center">操作</th>
           </tr>
         </thead>
-        <tbody id="adminPreviewBody" class="divide-y divide-slate-100"></tbody>
+        <tbody id="adminPreviewBody" class="divide-y" style="border-color: var(--border-stone);"></tbody>
       </table>
     </div>
   </div>
@@ -234,7 +322,7 @@
   let editParseTimer = null;
 
   const FUNNEL_SVG = `
-    <svg class="w-4 h-4 text-blue-600 inline-block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <svg class="w-4 h-4 inline-block" style="color: var(--sage-main);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <polygon class="funnel-anim" points="3 4 21 4 14 12.5 14 18 10 20 10 12.5 3 4"></polygon>
       <circle class="funnel-drop" cx="12" cy="22" r="1.2" fill="currentColor" stroke="none"></circle>
     </svg>
@@ -290,28 +378,28 @@
     let html = "";
     for (let i = 0; i < ROW_COUNT; i++) {
       html += `
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-center p-2.5 rounded border border-slate-200 bg-slate-50/60">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-center p-2.5 rounded border" style="border-color: var(--border-stone); background-color: var(--bg-warm-stone);">
           <div class="md:col-span-3 relative">
-            <input type="text" id="url_${i}" oninput="onRowUrlInput(${i}, this.value)" placeholder="商品網址" class="w-full border border-slate-300 rounded px-2.5 py-1.5 text-sm bg-white pr-8">
+            <input type="text" id="url_${i}" oninput="onRowUrlInput(${i}, this.value)" placeholder="商品網址" class="w-full rounded px-2.5 py-1.5 text-sm bg-white border pr-8" style="border-color: var(--border-stone);">
             <span id="parsing_${i}" class="hidden absolute right-2 top-1.5">${FUNNEL_SVG}</span>
           </div>
           <div class="md:col-span-3">
-            <input type="text" id="name_${i}" oninput="calcBatchTotal()" placeholder="商品名稱" class="w-full border border-slate-300 rounded px-2.5 py-1.5 text-sm bg-white">
+            <input type="text" id="name_${i}" oninput="clearSubmitError(); calcBatchTotal();" placeholder="商品名稱（必填資料）" class="w-full rounded px-2.5 py-1.5 text-sm bg-white border" style="border-color: var(--border-stone);">
           </div>
           <div class="md:col-span-1">
-            <input type="number" id="price_${i}" min="0" oninput="calcBatchTotal()" placeholder="單價" class="w-full border border-slate-300 rounded px-2 py-1.5 text-sm bg-white">
+            <input type="number" id="price_${i}" min="0" oninput="clearSubmitError(); calcBatchTotal();" placeholder="單價（必填資料）" class="w-full rounded px-2 py-1.5 text-sm bg-white border" style="border-color: var(--border-stone);">
           </div>
           <div class="md:col-span-2">
-            <div class="flex items-center border border-slate-300 rounded overflow-hidden bg-white">
-              <button type="button" onclick="changeRowQty(${i}, -1)" class="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 text-xs font-bold">-</button>
-              <input type="number" id="qty_${i}" value="1" min="1" oninput="calcBatchTotal()" class="w-full text-center text-sm py-1.5 focus:outline-none">
-              <button type="button" onclick="changeRowQty(${i}, 1)" class="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 text-xs font-bold">+</button>
+            <div class="flex items-center rounded overflow-hidden bg-white border" style="border-color: var(--border-stone);">
+              <button type="button" onclick="changeRowQty(${i}, -1)" class="px-2 py-1.5 text-xs font-bold" style="background-color: var(--surface-card); color: var(--ink-charcoal);">-</button>
+              <input type="number" id="qty_${i}" value="1" min="1" oninput="clearSubmitError(); calcBatchTotal();" placeholder="必填資料" class="w-full text-center text-sm py-1.5 focus:outline-none">
+              <button type="button" onclick="changeRowQty(${i}, 1)" class="px-2 py-1.5 text-xs font-bold" style="background-color: var(--surface-card); color: var(--ink-charcoal);">+</button>
             </div>
           </div>
           <div class="md:col-span-2">
-            <input type="text" id="note_${i}" placeholder="備註" class="w-full border border-slate-300 rounded px-2.5 py-1.5 text-sm bg-white">
+            <input type="text" id="note_${i}" placeholder="備註" class="w-full rounded px-2.5 py-1.5 text-sm bg-white border" style="border-color: var(--border-stone);">
           </div>
-          <div class="md:col-span-1 text-right font-semibold text-xs text-slate-700">
+          <div class="md:col-span-1 text-right font-semibold text-xs" style="color: var(--ink-charcoal);">
             <span id="sub_${i}">$0</span>
           </div>
         </div>
@@ -323,7 +411,32 @@
   function changeRowQty(idx, delta) {
     const el = document.getElementById(`qty_${idx}`);
     el.value = Math.max(1, (Number(el.value) || 1) + delta);
+    clearSubmitError();
     calcBatchTotal();
+  }
+
+  function setSubmitError(msg) {
+    const el = document.getElementById("submitErrorMsg");
+    el.textContent = msg;
+    el.classList.remove("hidden");
+  }
+
+  function clearSubmitError() {
+    const el = document.getElementById("submitErrorMsg");
+    el.textContent = "";
+    el.classList.add("hidden");
+  }
+
+  function setEditError(msg) {
+    const el = document.getElementById("editErrorMsg");
+    el.textContent = msg;
+    el.classList.remove("hidden");
+  }
+
+  function clearEditError() {
+    const el = document.getElementById("editErrorMsg");
+    el.textContent = "";
+    el.classList.add("hidden");
   }
 
   function calcBatchTotal() {
@@ -422,18 +535,22 @@
   }
 
   function showBanner(msg, isError = true) {
-    const el = document.getElementById("statusBanner");
+    const el = document.getElementById("globalBanner");
     el.textContent = msg;
-    el.classList.remove("hidden", "bg-red-50", "text-red-700", "border-red-200", "bg-emerald-50", "text-emerald-700", "border-emerald-200");
+    el.classList.remove("hidden");
     if (isError) {
-      el.classList.add("bg-red-50", "text-red-700", "border-red-200");
+      el.style.backgroundColor = "var(--surface-card)";
+      el.style.borderColor = "var(--ink-charcoal)";
+      el.style.color = "var(--ink-charcoal)";
     } else {
-      el.classList.add("bg-emerald-50", "text-emerald-700", "border-emerald-200");
+      el.style.backgroundColor = "var(--sage-soft)";
+      el.style.borderColor = "var(--sage-main)";
+      el.style.color = "var(--sage-deep)";
     }
   }
 
   function hideBanner() {
-    document.getElementById("statusBanner").classList.add("hidden");
+    document.getElementById("globalBanner").classList.add("hidden");
   }
 
   function initGoogleAuth() {
@@ -617,12 +734,13 @@
 
   async function submitBatchOrder(e) {
     e.preventDefault();
+    clearSubmitError();
     if (!currentUser || isTokenExpired(currentUser.idToken)) {
       triggerGoogleSignIn(() => submitBatchOrder(e));
       return;
     }
     if (isLocked) {
-      showBanner("本月已結單", true);
+      setSubmitError("本月已結單");
       return;
     }
 
@@ -636,22 +754,22 @@
 
       const hasAnyInput = Boolean(name || url || priceRaw !== "" || note);
       if (hasAnyInput) {
-        if (!name || priceRaw === "" || Number(priceRaw) < 0 || Number(qtyRaw) < 1) {
-          showBanner("缺少必填資料", true);
+        if (!name || priceRaw === "" || isNaN(Number(priceRaw)) || Number(priceRaw) < 0 || qtyRaw === "" || isNaN(Number(qtyRaw)) || Number(qtyRaw) < 1) {
+          setSubmitError("缺少必填資料");
           return;
         }
         rowsToAdd.push({
           name: name,
           url: url,
           price: Number(priceRaw),
-          qty: Number(qtyRaw) || 1,
+          qty: Number(qtyRaw),
           note: note
         });
       }
     }
 
     if (rowsToAdd.length === 0) {
-      showBanner("缺少必填資料", true);
+      setSubmitError("缺少必填資料");
       return;
     }
 
@@ -668,6 +786,7 @@
       });
 
       if (res.status === "success") {
+        clearSubmitError();
         hideBanner();
         currentItems = res.items || [];
         document.getElementById("batchOrderForm").reset();
@@ -682,16 +801,17 @@
           triggerGoogleSignIn(() => submitBatchOrder(e));
           return;
         }
-        showBanner(res.message || "缺少必填資料", true);
+        setSubmitError(res.message || "缺少必填資料");
       }
     } catch (err) {
-      showBanner(err.message || "送出失敗", true);
+      setSubmitError(err.message || "送出失敗");
     } finally {
       btn.disabled = isLocked;
     }
   }
 
   function openEditModal(rowIndex) {
+    clearEditError();
     const item = currentItems.find(x => x.row === rowIndex);
     if (!item) return;
     document.getElementById("editRow").value = item.row;
@@ -707,6 +827,7 @@
   }
 
   function calcEditSubtotal() {
+    clearEditError();
     const price = Number(document.getElementById("editPrice").value) || 0;
     const qty = Math.max(1, Number(document.getElementById("editQty").value) || 1);
     document.getElementById("editSubtotalDisplay").textContent = "$" + (price * qty).toLocaleString();
@@ -714,6 +835,7 @@
 
   async function saveEditItem(e) {
     e.preventDefault();
+    clearEditError();
     if (!currentUser || isTokenExpired(currentUser.idToken)) {
       triggerGoogleSignIn(() => saveEditItem(e));
       return;
@@ -723,8 +845,8 @@
     const name = document.getElementById("editName").value.trim();
     const priceRaw = document.getElementById("editPrice").value.trim();
     const qtyRaw = document.getElementById("editQty").value.trim();
-    if (!name || priceRaw === "" || Number(priceRaw) < 0 || Number(qtyRaw) < 1) {
-      showBanner("缺少必填資料", true);
+    if (!name || priceRaw === "" || isNaN(Number(priceRaw)) || Number(priceRaw) < 0 || qtyRaw === "" || isNaN(Number(qtyRaw)) || Number(qtyRaw) < 1) {
+      setEditError("缺少必填資料");
       return;
     }
 
@@ -746,6 +868,7 @@
       });
 
       if (res.status === "success") {
+        clearEditError();
         hideBanner();
         currentItems = res.items || [];
         closeModal("editModal");
@@ -755,10 +878,10 @@
           triggerGoogleSignIn(() => saveEditItem(e));
           return;
         }
-        showBanner(res.message || "缺少必填資料", true);
+        setEditError(res.message || "缺少必填資料");
       }
     } catch (err) {
-      showBanner(err.message || "修改失敗", true);
+      setEditError(err.message || "修改失敗");
     } finally {
       btn.disabled = false;
     }
@@ -797,28 +920,28 @@
     let total = 0;
 
     if (!currentItems || currentItems.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400">尚無登記資料</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center" style="color: var(--ink-muted);">尚無登記資料</td></tr>`;
     } else {
       tbody.innerHTML = currentItems.map(item => {
         total += item.subtotal;
         const canModify = !isLocked;
         const safeUrl = isSafeHttpUrl(item.url) ? stripQuery(item.url) : "";
         const nameCell = safeUrl
-          ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline font-medium">${escapeHtml(item.itemName)}</a>`
+          ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="underline font-medium" style="color: var(--sage-deep);">${escapeHtml(item.itemName)}</a>`
           : `<span class="font-medium">${escapeHtml(item.itemName)}</span>`;
 
         const actionCell = canModify
-          ? `<button onclick="openEditModal(${item.row})" class="text-xs text-blue-600 hover:underline mr-2">編輯</button><button onclick="deleteItem(${item.row})" class="text-xs text-red-600 hover:underline">刪除</button>`
+          ? `<button onclick="openEditModal(${item.row})" class="text-xs underline mr-2" style="color: var(--sage-deep);">編輯</button><button onclick="deleteItem(${item.row})" class="text-xs underline" style="color: var(--ink-charcoal);">刪除</button>`
           : "-";
 
         return `
-          <tr class="hover:bg-slate-50">
-            <td class="py-2.5 px-4 whitespace-nowrap text-slate-700">${escapeHtml(item.name)}</td>
+          <tr class="hover:opacity-90">
+            <td class="py-2.5 px-4 whitespace-nowrap">${escapeHtml(item.name)}</td>
             <td class="py-2.5 px-4">${nameCell}</td>
             <td class="py-2.5 px-4 text-right whitespace-nowrap">$${item.price.toLocaleString()}</td>
             <td class="py-2.5 px-4 text-center whitespace-nowrap">${item.qty}</td>
             <td class="py-2.5 px-4 text-right font-semibold whitespace-nowrap">$${item.subtotal.toLocaleString()}</td>
-            <td class="py-2.5 px-4 text-slate-600">${escapeHtml(item.note)}</td>
+            <td class="py-2.5 px-4" style="color: var(--ink-muted);">${escapeHtml(item.note)}</td>
             <td class="py-2.5 px-4 text-center whitespace-nowrap">${actionCell}</td>
           </tr>
         `;
@@ -904,7 +1027,7 @@
       const noteText = Object.entries(item.notes).map(([k, v]) => `${k}×${v}`).join("、");
       const safeUrl = isSafeHttpUrl(item.url) ? item.url : "";
       const nameCell = safeUrl
-        ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline font-medium">${escapeHtml(item.name)}</a>`
+        ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="underline font-medium" style="color: var(--sage-deep);">${escapeHtml(item.name)}</a>`
         : escapeHtml(item.name);
       return `
         <tr>
@@ -912,10 +1035,10 @@
           <td class="py-1.5 px-2 text-right">$${item.price.toLocaleString()}</td>
           <td class="py-1.5 px-2 text-center font-bold">${item.qty}</td>
           <td class="py-1.5 px-2 text-right font-semibold">$${item.total.toLocaleString()}</td>
-          <td class="py-1.5 px-2 text-slate-600">${escapeHtml(noteText)}</td>
+          <td class="py-1.5 px-2" style="color: var(--ink-muted);">${escapeHtml(noteText)}</td>
         </tr>
       `;
-    }).join("") : `<tr><td colspan="5" class="py-3 text-center text-slate-400">尚無資料</td></tr>`;
+    }).join("") : `<tr><td colspan="5" class="py-3 text-center" style="color: var(--ink-muted);">尚無資料</td></tr>`;
     document.getElementById("adminSummaryBox").classList.remove("hidden");
   }
 
@@ -945,10 +1068,10 @@
         <td class="py-2 px-3 text-right font-semibold">$${item.subtotal.toLocaleString()}</td>
         <td class="py-2 px-3">${escapeHtml(item.note)}</td>
         <td class="py-2 px-3 text-center">
-          <button onclick="adminDeleteItem(${item.row})" class="text-xs text-red-600 hover:underline">刪除</button>
+          <button onclick="adminDeleteItem(${item.row})" class="text-xs underline" style="color: var(--ink-charcoal);">刪除</button>
         </td>
       </tr>
-    `).join("") : `<tr><td colspan="7" class="py-4 text-center text-slate-400">本月尚無資料</td></tr>`;
+    `).join("") : `<tr><td colspan="7" class="py-4 text-center" style="color: var(--ink-muted);">本月尚無資料</td></tr>`;
   }
 
   async function adminDeleteItem(row) {
