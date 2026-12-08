@@ -6,6 +6,24 @@
   <title>136-12F</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    @keyframes funnelPulse {
+      0%, 100% { transform: scaleY(0.88); opacity: 0.75; }
+      50% { transform: scaleY(1.08); opacity: 1; }
+    }
+    @keyframes funnelDrop {
+      0% { transform: translateY(-2px); opacity: 0.3; }
+      50% { opacity: 1; }
+      100% { transform: translateY(3px); opacity: 0.3; }
+    }
+    .funnel-anim {
+      transform-origin: center;
+      animation: funnelPulse 1.1s ease-in-out infinite;
+    }
+    .funnel-drop {
+      animation: funnelDrop 0.9s ease-in-out infinite;
+    }
+  </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen">
 
@@ -13,7 +31,7 @@
   const GAS_API_URL = "https://script.google.com/macros/s/AKfycbyZbAsLfC5bUMb60BpA5m0ilzUfCRKpkaBNPASi-5QP1g16H3VIK4CzqaI1gU1CLSvd1g/exec";
   const GOOGLE_CLIENT_ID = "336585754337-qcpm11ihrgafvlpinatipmsnbs5nmuci.apps.googleusercontent.com";
   const ALLOWED_DOMAIN = "lctech.com.tw";
-  const ROW_COUNT = 8;
+  const ROW_COUNT = 5;
 </script>
 
 <div class="max-w-6xl mx-auto p-4 md:p-6 space-y-5">
@@ -33,18 +51,15 @@
         <span id="userDisplay" class="font-medium text-slate-700"></span>
         <button onclick="logout()" class="text-xs text-slate-500 hover:text-slate-800 underline">登出</button>
       </div>
-      <button onclick="openSummaryModal()" class="bg-slate-800 hover:bg-slate-700 text-white text-sm px-3 py-1.5 rounded font-medium">彙整表</button>
       <button onclick="openAdminModal()" class="border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm px-3 py-1.5 rounded font-medium">統計人管理</button>
     </div>
   </header>
 
-  <!-- 未登入或非公司帳號鎖定畫面 -->
   <section id="authGateCard" class="bg-white rounded-lg shadow-sm p-8 text-center border border-slate-200 space-y-2">
     <p class="text-base font-semibold text-slate-800">此頁面僅限 @lctech.com.tw 帳號檢視與登記</p>
     <p class="text-sm text-slate-500">請先點選右上角 Google 登入按鈕驗證公司帳號。</p>
   </section>
 
-  <!-- 已驗證主內容 -->
   <div id="mainContent" class="hidden space-y-5">
 
     <section class="bg-white rounded-lg shadow-sm p-4 border border-slate-200 flex items-center justify-between">
@@ -54,7 +69,7 @@
 
     <section id="formSection" class="bg-white rounded-lg shadow-sm p-4 border border-slate-200">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <span class="text-xs font-semibold text-slate-600">登記品項（預設 8 列，可只填其中 1～8 列）</span>
+        <span class="text-xs font-semibold text-slate-600">登記品項（預設 5 列，可只填其中 1～5 列）</span>
         <div class="flex items-center gap-2 text-xs">
           <a href="https://online.uni-prosperity.com.tw/" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline font-medium">萬家福</a>
           <span class="text-slate-300">|</span>
@@ -111,8 +126,8 @@
       <input type="hidden" id="editRow">
       <div>
         <div class="flex items-center justify-between mb-1">
-          <label class="block text-xs font-semibold text-slate-600">商品網址（更新自動重解析）</label>
-          <span id="editParsingTag" class="hidden text-xs text-blue-600 font-medium">解析中</span>
+          <label class="block text-xs font-semibold text-slate-600">商品網址</label>
+          <span id="editParsingTag" class="hidden text-blue-600"></span>
         </div>
         <input type="text" id="editUrl" oninput="handleEditUrlChange(this.value)" class="w-full border border-slate-300 rounded px-3 py-2 text-sm">
       </div>
@@ -142,48 +157,24 @@
   </div>
 </div>
 
-<!-- 彙整表 Modal -->
-<div id="summaryModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-  <div class="bg-white rounded-lg max-w-3xl w-full p-5 shadow-lg space-y-4 max-h-[85vh] flex flex-col">
-    <div class="flex justify-between items-center border-b pb-3">
-      <h2 class="text-base font-bold text-slate-900">採購彙整表</h2>
-      <div class="flex gap-2">
-        <button onclick="copySummaryText()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-1.5 rounded font-medium">複製清單</button>
-        <button onclick="closeModal('summaryModal')" class="text-slate-500 hover:text-slate-800 text-sm px-2">關閉</button>
-      </div>
-    </div>
-    <div class="overflow-y-auto flex-1">
-      <table class="w-full text-left border-collapse text-sm">
-        <thead>
-          <tr class="bg-slate-50 border-b text-xs font-semibold text-slate-600">
-            <th class="py-2 px-3">商品名稱</th>
-            <th class="py-2 px-3 text-right">單價</th>
-            <th class="py-2 px-3 text-center">總數量</th>
-            <th class="py-2 px-3 text-right">總金額</th>
-            <th class="py-2 px-3">備註彙整</th>
-          </tr>
-        </thead>
-        <tbody id="summaryTableBody" class="divide-y divide-slate-100"></tbody>
-      </table>
-    </div>
-  </div>
-</div>
-
 <!-- 統計人管理 Modal -->
 <div id="adminModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
   <div class="bg-white rounded-lg max-w-5xl w-full p-5 shadow-lg space-y-4 max-h-[88vh] flex flex-col">
     <div class="flex justify-between items-center border-b pb-2">
-      <h2 class="text-base font-bold text-slate-900">統計人管理</h2>
+      <h2 class="text-base font-bold text-slate-900">統計人管理（需登入 @lctech.com.tw + 密碼）</h2>
       <button onclick="closeModal('adminModal')" class="text-slate-500 hover:text-slate-800 text-sm">關閉</button>
     </div>
+
+    <div id="adminAuthHint" class="text-xs text-red-600 font-medium hidden">請先登入 @lctech.com.tw Google 帳號才能使用統計人管理功能。</div>
 
     <div class="flex flex-wrap items-end gap-3">
       <div>
         <label class="block text-xs font-semibold text-slate-600 mb-1">統計人密碼</label>
         <input type="password" id="adminPwd" class="border border-slate-300 rounded px-3 py-1.5 text-sm">
       </div>
-      <button onclick="adminLoadPreview()" class="bg-blue-600 hover:bg-blue-700 text-white text-sm px-4 py-1.5 rounded font-medium">預覽全部清單</button>
-      <button onclick="adminToggleLock()" id="toggleLockBtn" class="bg-red-600 hover:bg-red-700 text-white text-sm px-4 py-1.5 rounded font-medium">本月結單</button>
+      <button onclick="adminLoadPreview()" id="adminPreviewBtn" class="bg-blue-600 hover:bg-blue-700 disabled:bg-slate-400 text-white text-sm px-4 py-1.5 rounded font-medium">預覽全部清單</button>
+      <button onclick="adminOpenSummary()" id="adminSummaryBtn" class="bg-slate-700 hover:bg-slate-600 disabled:bg-slate-400 text-white text-sm px-4 py-1.5 rounded font-medium">全體彙整表</button>
+      <button onclick="adminToggleLock()" id="toggleLockBtn" class="bg-red-600 hover:bg-red-700 disabled:bg-slate-400 text-white text-sm px-4 py-1.5 rounded font-medium">本月結單</button>
     </div>
 
     <div class="flex flex-wrap items-end gap-3 pt-2 border-t border-slate-100">
@@ -191,10 +182,31 @@
         <label class="block text-xs font-semibold text-slate-600 mb-1">新增指定月份單（如 12月 或 2026-12）</label>
         <input type="text" id="newMonthInput" placeholder="例如：12月" class="border border-slate-300 rounded px-3 py-1.5 text-sm w-44">
       </div>
-      <button onclick="adminCreateMonth()" class="bg-slate-800 hover:bg-slate-700 text-white text-sm px-4 py-1.5 rounded font-medium">建立月份分頁</button>
+      <button onclick="adminCreateMonth()" id="adminCreateMonthBtn" class="bg-slate-800 hover:bg-slate-700 disabled:bg-slate-400 text-white text-sm px-4 py-1.5 rounded font-medium">建立月份分頁</button>
     </div>
 
     <div id="adminPreviewMeta" class="hidden text-sm font-semibold text-slate-700 bg-slate-50 px-3 py-2 rounded border border-slate-200"></div>
+
+    <div id="adminSummaryBox" class="hidden border border-blue-200 bg-blue-50/40 rounded p-3 space-y-2">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold text-slate-700">全體商品彙整</span>
+        <button onclick="copyAdminSummaryText()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-1 rounded font-medium">複製彙整</button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b text-slate-600">
+              <th class="py-1.5 px-2">商品名稱</th>
+              <th class="py-1.5 px-2 text-right">單價</th>
+              <th class="py-1.5 px-2 text-center">總數量</th>
+              <th class="py-1.5 px-2 text-right">總金額</th>
+              <th class="py-1.5 px-2">備註彙整</th>
+            </tr>
+          </thead>
+          <tbody id="adminSummaryBody" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+    </div>
 
     <div class="overflow-y-auto flex-1 border border-slate-200 rounded">
       <table class="w-full text-left border-collapse text-sm">
@@ -209,9 +221,7 @@
             <th class="py-2 px-3 text-center">操作</th>
           </tr>
         </thead>
-        <tbody id="adminPreviewBody" class="divide-y divide-slate-100">
-          <tr><td colspan="7" class="py-4 text-center text-slate-400">輸入密碼後點擊「預覽全部清單」</td></tr>
-        </tbody>
+        <tbody id="adminPreviewBody" class="divide-y divide-slate-100"></tbody>
       </table>
     </div>
   </div>
@@ -220,13 +230,22 @@
 <script>
   let currentUser = null;
   let currentItems = [];
+  let adminAllItems = [];
   let isLocked = false;
   const rowLastParsedUrl = {};
   const rowParseTimers = {};
   let editLastParsedUrl = "";
   let editParseTimer = null;
 
+  const FUNNEL_SVG = `
+    <svg class="w-4 h-4 text-blue-600 inline-block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polygon class="funnel-anim" points="3 4 21 4 14 12.5 14 18 10 20 10 12.5 3 4"></polygon>
+      <circle class="funnel-drop" cx="12" cy="22" r="1.2" fill="currentColor" stroke="none"></circle>
+    </svg>
+  `;
+
   window.onload = () => {
+    document.getElementById("editParsingTag").innerHTML = FUNNEL_SVG;
     renderBatchRows();
     initGoogleAuth();
     restoreUser();
@@ -235,6 +254,15 @@
     });
   };
 
+  function stripQuery(rawUrl) {
+    const m = String(rawUrl || "").trim().match(/https?:\/\/[^\s?#]+/i);
+    return m ? m[0] : "";
+  }
+
+  function isSafeHttpUrl(url) {
+    return /^https?:\/\/[^\s"'<>]+$/i.test(String(url || "").trim());
+  }
+
   function renderBatchRows() {
     const container = document.getElementById("batchRowsContainer");
     let html = "";
@@ -242,8 +270,8 @@
       html += `
         <div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-center p-2.5 rounded border border-slate-200 bg-slate-50/60">
           <div class="md:col-span-3 relative">
-            <input type="text" id="url_${i}" oninput="onRowUrlInput(${i}, this.value)" placeholder="商品網址（更新自動解析）" class="w-full border border-slate-300 rounded px-2.5 py-1.5 text-sm bg-white">
-            <span id="parsing_${i}" class="hidden absolute right-2 top-1.5 text-xs text-blue-600 font-medium">解析中</span>
+            <input type="text" id="url_${i}" oninput="onRowUrlInput(${i}, this.value)" placeholder="商品網址" class="w-full border border-slate-300 rounded px-2.5 py-1.5 text-sm bg-white pr-8">
+            <span id="parsing_${i}" class="hidden absolute right-2 top-1.5">${FUNNEL_SVG}</span>
           </div>
           <div class="md:col-span-3">
             <input type="text" id="name_${i}" oninput="calcBatchTotal()" placeholder="商品名稱" class="w-full border border-slate-300 rounded px-2.5 py-1.5 text-sm bg-white">
@@ -280,9 +308,10 @@
     let sum = 0;
     for (let i = 0; i < ROW_COUNT; i++) {
       const name = document.getElementById(`name_${i}`).value.trim();
+      const url = document.getElementById(`url_${i}`).value.trim();
       const price = Math.max(0, Number(document.getElementById(`price_${i}`).value) || 0);
       const qty = Math.max(1, Number(document.getElementById(`qty_${i}`).value) || 1);
-      const sub = name ? price * qty : 0;
+      const sub = (name || url) ? price * qty : 0;
       document.getElementById(`sub_${i}`).textContent = "$" + sub.toLocaleString();
       sum += sub;
     }
@@ -291,10 +320,14 @@
 
   function onRowUrlInput(idx, val) {
     clearTimeout(rowParseTimers[idx]);
-    const match = String(val || "").match(/https?:\/\/[^\s]+/i);
-    if (!match) return;
-    const cleanUrl = match[0];
-    if (cleanUrl !== val) {
+    const rawStr = String(val || "").trim();
+    if (!rawStr) {
+      rowLastParsedUrl[idx] = "";
+      return;
+    }
+    const cleanUrl = stripQuery(rawStr);
+    if (!cleanUrl) return;
+    if (cleanUrl !== rawStr) {
       document.getElementById(`url_${idx}`).value = cleanUrl;
     }
     if (cleanUrl === rowLastParsedUrl[idx]) return;
@@ -307,12 +340,12 @@
       try {
         const res = await apiCall({ action: "parseUrl", idToken: currentUser.idToken, url: cleanUrl });
         if (res.status === "success" && res.data) {
-          if (res.data.name) {
-            document.getElementById(`name_${idx}`).value = res.data.name;
+          if (res.data.cleanUrl) {
+            rowLastParsedUrl[idx] = res.data.cleanUrl;
+            document.getElementById(`url_${idx}`).value = res.data.cleanUrl;
           }
-          if (res.data.price) {
-            document.getElementById(`price_${idx}`).value = res.data.price;
-          }
+          if (res.data.name) document.getElementById(`name_${idx}`).value = res.data.name;
+          if (res.data.price) document.getElementById(`price_${idx}`).value = res.data.price;
           calcBatchTotal();
         }
       } catch (e) {}
@@ -324,10 +357,14 @@
 
   function handleEditUrlChange(val) {
     clearTimeout(editParseTimer);
-    const match = String(val || "").match(/https?:\/\/[^\s]+/i);
-    if (!match) return;
-    const cleanUrl = match[0];
-    if (cleanUrl !== val) {
+    const rawStr = String(val || "").trim();
+    if (!rawStr) {
+      editLastParsedUrl = "";
+      return;
+    }
+    const cleanUrl = stripQuery(rawStr);
+    if (!cleanUrl) return;
+    if (cleanUrl !== rawStr) {
       document.getElementById("editUrl").value = cleanUrl;
     }
     if (cleanUrl === editLastParsedUrl) return;
@@ -340,6 +377,10 @@
       try {
         const res = await apiCall({ action: "parseUrl", idToken: currentUser.idToken, url: cleanUrl });
         if (res.status === "success" && res.data) {
+          if (res.data.cleanUrl) {
+            editLastParsedUrl = res.data.cleanUrl;
+            document.getElementById("editUrl").value = res.data.cleanUrl;
+          }
           if (res.data.name) document.getElementById("editName").value = res.data.name;
           if (res.data.price) {
             document.getElementById("editPrice").value = res.data.price;
@@ -422,6 +463,7 @@
   function logout() {
     currentUser = null;
     currentItems = [];
+    adminAllItems = [];
     localStorage.removeItem("snack_user");
     updateUserUI();
   }
@@ -432,6 +474,13 @@
     const display = document.getElementById("userDisplay");
     const gate = document.getElementById("authGateCard");
     const main = document.getElementById("mainContent");
+    const adminHint = document.getElementById("adminAuthHint");
+    const adminBtns = [
+      document.getElementById("adminPreviewBtn"),
+      document.getElementById("adminSummaryBtn"),
+      document.getElementById("toggleLockBtn"),
+      document.getElementById("adminCreateMonthBtn")
+    ];
 
     if (currentUser) {
       btn.classList.add("hidden");
@@ -439,12 +488,16 @@
       display.textContent = currentUser.name;
       gate.classList.add("hidden");
       main.classList.remove("hidden");
+      adminHint.classList.add("hidden");
+      adminBtns.forEach(b => { if (b) b.disabled = false; });
     } else {
       btn.classList.remove("hidden");
       info.classList.add("hidden");
       display.textContent = "";
       gate.classList.remove("hidden");
       main.classList.add("hidden");
+      adminHint.classList.remove("hidden");
+      adminBtns.forEach(b => { if (b) b.disabled = true; });
     }
   }
 
@@ -477,13 +530,19 @@
     }
   }
 
+  function handleAuthErrorIfNeeded(msg) {
+    if (msg && (msg.includes("登入") || msg.includes("lctech.com.tw"))) {
+      logout();
+    }
+  }
+
   async function loadData(month = "") {
     if (!currentUser) return;
     try {
       const res = await apiCall({ action: "get", month: month, idToken: currentUser.idToken });
       if (res.status !== "success") {
         showBanner(res.message || "讀取資料失敗", true);
-        if (res.message && res.message.includes("lctech.com.tw")) logout();
+        handleAuthErrorIfNeeded(res.message);
         return;
       }
       hideBanner();
@@ -530,7 +589,7 @@
     const rowsToAdd = [];
     for (let i = 0; i < ROW_COUNT; i++) {
       const name = document.getElementById(`name_${i}`).value.trim();
-      const url = document.getElementById(`url_${i}`).value.trim();
+      const url = stripQuery(document.getElementById(`url_${i}`).value);
       const price = document.getElementById(`price_${i}`).value;
       const qty = document.getElementById(`qty_${i}`).value;
       const note = document.getElementById(`note_${i}`).value.trim();
@@ -568,6 +627,7 @@
         renderTable();
       } else {
         showBanner(res.message || "登記失敗", true);
+        handleAuthErrorIfNeeded(res.message);
       }
     } catch (err) {
       showBanner(err.message || "送出失敗", true);
@@ -580,8 +640,9 @@
     const item = currentItems.find(x => x.row === rowIndex);
     if (!item) return;
     document.getElementById("editRow").value = item.row;
-    document.getElementById("editUrl").value = item.url || "";
-    editLastParsedUrl = item.url || "";
+    const cleanUrl = stripQuery(item.url || "");
+    document.getElementById("editUrl").value = cleanUrl;
+    editLastParsedUrl = cleanUrl;
     document.getElementById("editName").value = item.itemName || "";
     document.getElementById("editPrice").value = item.price || 0;
     document.getElementById("editQty").value = item.qty || 1;
@@ -610,7 +671,7 @@
         month: month,
         idToken: currentUser.idToken,
         row: Number(document.getElementById("editRow").value),
-        url: document.getElementById("editUrl").value,
+        url: stripQuery(document.getElementById("editUrl").value),
         name: document.getElementById("editName").value,
         price: document.getElementById("editPrice").value,
         qty: document.getElementById("editQty").value,
@@ -624,6 +685,7 @@
         renderTable();
       } else {
         showBanner(res.message || "修改失敗", true);
+        handleAuthErrorIfNeeded(res.message);
       }
     } catch (err) {
       showBanner(err.message || "修改失敗", true);
@@ -648,6 +710,7 @@
         renderTable();
       } else {
         showBanner(res.message || "刪除失敗", true);
+        handleAuthErrorIfNeeded(res.message);
       }
     } catch (err) {
       showBanner(err.message || "刪除失敗", true);
@@ -664,8 +727,9 @@
       tbody.innerHTML = currentItems.map(item => {
         total += item.subtotal;
         const canModify = !isLocked;
-        const nameCell = item.url
-          ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline font-medium">${escapeHtml(item.itemName)}</a>`
+        const safeUrl = isSafeHttpUrl(item.url) ? stripQuery(item.url) : "";
+        const nameCell = safeUrl
+          ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline font-medium">${escapeHtml(item.itemName)}</a>`
           : `<span class="font-medium">${escapeHtml(item.itemName)}</span>`;
 
         const actionCell = canModify
@@ -689,14 +753,15 @@
     document.getElementById("totalAmount").textContent = "$" + total.toLocaleString();
   }
 
-  function getAggregatedData() {
+  function getAggregatedData(itemsList) {
     const map = new Map();
-    currentItems.forEach(item => {
-      const key = (item.url || item.itemName).trim();
+    (itemsList || []).forEach(item => {
+      const cleanUrl = stripQuery(item.url || "");
+      const key = (cleanUrl || item.itemName).trim();
       if (!map.has(key)) {
         map.set(key, {
           name: item.itemName,
-          url: item.url,
+          url: cleanUrl,
           price: item.price,
           qty: 0,
           total: 0,
@@ -713,42 +778,8 @@
     return Array.from(map.values());
   }
 
-  function openSummaryModal() {
-    if (!currentUser) {
-      showBanner("請先登入 @lctech.com.tw 帳號", true);
-      return;
-    }
-    const list = getAggregatedData();
-    const tbody = document.getElementById("summaryTableBody");
-    tbody.innerHTML = list.length ? list.map(item => {
-      const noteText = Object.entries(item.notes).map(([k, v]) => `${k}×${v}`).join("、");
-      const nameCell = item.url
-        ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline font-medium">${escapeHtml(item.name)}</a>`
-        : escapeHtml(item.name);
-      return `
-        <tr>
-          <td class="py-2 px-3">${nameCell}</td>
-          <td class="py-2 px-3 text-right">$${item.price.toLocaleString()}</td>
-          <td class="py-2 px-3 text-center font-bold">${item.qty}</td>
-          <td class="py-2 px-3 text-right font-semibold">$${item.total.toLocaleString()}</td>
-          <td class="py-2 px-3 text-slate-600">${escapeHtml(noteText)}</td>
-        </tr>
-      `;
-    }).join("") : `<tr><td colspan="5" class="py-4 text-center text-slate-400">尚無資料</td></tr>`;
-    document.getElementById("summaryModal").classList.remove("hidden");
-  }
-
-  function copySummaryText() {
-    const list = getAggregatedData();
-    const lines = list.map(item => {
-      const noteText = Object.entries(item.notes).map(([k, v]) => `${k}×${v}`).join("、");
-      return `${item.name} × ${item.qty} ($${item.total.toLocaleString()})${noteText ? "｜備註：" + noteText : ""}`;
-    });
-    navigator.clipboard.writeText(lines.join("\n"));
-    showBanner("已複製彙整清單", false);
-  }
-
   function openAdminModal() {
+    updateUserUI();
     document.getElementById("adminModal").classList.remove("hidden");
   }
 
@@ -756,22 +787,80 @@
     document.getElementById(id).classList.add("hidden");
   }
 
-  async function adminLoadPreview() {
+  function checkAdminReady() {
+    if (!currentUser || !currentUser.idToken) {
+      showBanner("請先登入 @lctech.com.tw Google 帳號", true);
+      return false;
+    }
     const pwd = document.getElementById("adminPwd").value;
+    if (!pwd) {
+      showBanner("請輸入統計人密碼", true);
+      return false;
+    }
+    return pwd;
+  }
+
+  async function adminLoadPreview() {
+    const pwd = checkAdminReady();
+    if (!pwd) return;
     const month = document.getElementById("monthSelect").value;
     try {
-      const res = await apiCall({ action: "adminPreview", month: month, password: pwd });
+      const res = await apiCall({
+        action: "adminPreview",
+        month: month,
+        idToken: currentUser.idToken,
+        password: pwd
+      });
       if (res.status !== "success") {
         showBanner(res.message || "密碼錯誤", true);
+        handleAuthErrorIfNeeded(res.message);
         return;
       }
       hideBanner();
       isLocked = Boolean(res.isLocked);
+      adminAllItems = res.items || [];
       updateLockUI();
-      renderAdminTable(res.month, res.items || []);
+      renderAdminTable(res.month, adminAllItems);
     } catch (err) {
       showBanner(err.message || "預覽讀取失敗", true);
     }
+  }
+
+  async function adminOpenSummary() {
+    const pwd = checkAdminReady();
+    if (!pwd) return;
+    if (!adminAllItems.length) {
+      await adminLoadPreview();
+    }
+    const list = getAggregatedData(adminAllItems);
+    const tbody = document.getElementById("adminSummaryBody");
+    tbody.innerHTML = list.length ? list.map(item => {
+      const noteText = Object.entries(item.notes).map(([k, v]) => `${k}×${v}`).join("、");
+      const safeUrl = isSafeHttpUrl(item.url) ? item.url : "";
+      const nameCell = safeUrl
+        ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline font-medium">${escapeHtml(item.name)}</a>`
+        : escapeHtml(item.name);
+      return `
+        <tr>
+          <td class="py-1.5 px-2">${nameCell}</td>
+          <td class="py-1.5 px-2 text-right">$${item.price.toLocaleString()}</td>
+          <td class="py-1.5 px-2 text-center font-bold">${item.qty}</td>
+          <td class="py-1.5 px-2 text-right font-semibold">$${item.total.toLocaleString()}</td>
+          <td class="py-1.5 px-2 text-slate-600">${escapeHtml(noteText)}</td>
+        </tr>
+      `;
+    }).join("") : `<tr><td colspan="5" class="py-3 text-center text-slate-400">尚無資料</td></tr>`;
+    document.getElementById("adminSummaryBox").classList.remove("hidden");
+  }
+
+  function copyAdminSummaryText() {
+    const list = getAggregatedData(adminAllItems);
+    const lines = list.map(item => {
+      const noteText = Object.entries(item.notes).map(([k, v]) => `${k}×${v}`).join("、");
+      return `${item.name} × ${item.qty} ($${item.total.toLocaleString()})${noteText ? "｜備註：" + noteText : ""}`;
+    });
+    navigator.clipboard.writeText(lines.join("\n"));
+    showBanner("已複製全體彙整清單", false);
   }
 
   function renderAdminTable(monthStr, items) {
@@ -797,16 +886,28 @@
   }
 
   async function adminDeleteItem(row) {
-    const pwd = document.getElementById("adminPwd").value;
+    const pwd = checkAdminReady();
+    if (!pwd) return;
     const month = document.getElementById("monthSelect").value;
     try {
-      const res = await apiCall({ action: "adminDelete", month: month, row: row, password: pwd });
+      const res = await apiCall({
+        action: "adminDelete",
+        month: month,
+        row: row,
+        idToken: currentUser.idToken,
+        password: pwd
+      });
       if (res.status === "success") {
         hideBanner();
-        renderAdminTable(month, res.items || []);
+        adminAllItems = res.items || [];
+        renderAdminTable(month, adminAllItems);
+        if (!document.getElementById("adminSummaryBox").classList.contains("hidden")) {
+          adminOpenSummary();
+        }
         if (currentUser) loadData(month);
       } else {
         showBanner(res.message || "刪除失敗", true);
+        handleAuthErrorIfNeeded(res.message);
       }
     } catch (err) {
       showBanner(err.message || "刪除失敗", true);
@@ -814,19 +915,27 @@
   }
 
   async function adminToggleLock() {
-    const pwd = document.getElementById("adminPwd").value;
+    const pwd = checkAdminReady();
+    if (!pwd) return;
     const month = document.getElementById("monthSelect").value;
     try {
-      const res = await apiCall({ action: "toggleLock", month: month, password: pwd });
+      const res = await apiCall({
+        action: "toggleLock",
+        month: month,
+        idToken: currentUser.idToken,
+        password: pwd
+      });
       if (res.status === "success") {
         hideBanner();
         isLocked = res.isLocked;
+        adminAllItems = res.items || adminAllItems;
         updateLockUI();
         if (currentUser) loadData(month);
-        adminLoadPreview();
+        renderAdminTable(month, adminAllItems);
         showBanner(isLocked ? `已將 ${month} 設為已結單` : `已取消 ${month} 結單`, false);
       } else {
         showBanner(res.message, true);
+        handleAuthErrorIfNeeded(res.message);
       }
     } catch (err) {
       showBanner(err.message || "操作失敗", true);
@@ -834,7 +943,8 @@
   }
 
   async function adminCreateMonth() {
-    const pwd = document.getElementById("adminPwd").value;
+    const pwd = checkAdminReady();
+    if (!pwd) return;
     const currentMonth = document.getElementById("monthSelect").value;
     const newMonthRaw = document.getElementById("newMonthInput").value;
     try {
@@ -842,10 +952,12 @@
         action: "createMonth",
         month: currentMonth,
         newMonth: newMonthRaw,
+        idToken: currentUser.idToken,
         password: pwd
       });
       if (res.status === "success") {
         isLocked = Boolean(res.isLocked);
+        adminAllItems = res.items || [];
         const select = document.getElementById("monthSelect");
         const months = res.months && res.months.length ? res.months : [res.month];
         select.innerHTML = months.map(m => `<option value="${m}" ${m === res.month ? "selected" : ""}>${m}</option>`).join("");
@@ -856,6 +968,7 @@
         showBanner(`已建立並切換至 ${res.month} 單`, false);
       } else {
         showBanner(res.message || "建立月份失敗", true);
+        handleAuthErrorIfNeeded(res.message);
       }
     } catch (err) {
       showBanner(err.message || "建立月份失敗", true);
