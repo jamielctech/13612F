@@ -78,6 +78,50 @@
       cursor: not-allowed;
     }
 
+    /* 預設 HTML 表格樣式與欄寬調整：商品數量更窄、備註寬度一半 */
+    .default-html-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 14px;
+    }
+
+    .default-html-table th,
+    .default-html-table td {
+      border: 1px solid var(--border-stone);
+      padding: 8px 10px;
+      vertical-align: middle;
+      word-break: break-word;
+    }
+
+    .default-html-table thead th {
+      background-color: var(--bg-warm-stone);
+      color: var(--ink-charcoal);
+      font-weight: 700;
+    }
+
+    .col-order-name { width: 12%; }
+    .col-order-item { width: 31%; }
+    .col-order-price { width: 11%; }
+    .col-order-qty { width: 8%; }
+    .col-order-sub { width: 12%; }
+    .col-order-note { width: 14%; }
+    .col-order-action { width: 12%; }
+
+    .col-admin-name { width: 12%; }
+    .col-admin-item { width: 31%; }
+    .col-admin-price { width: 11%; }
+    .col-admin-qty { width: 8%; }
+    .col-admin-sub { width: 12%; }
+    .col-admin-note { width: 14%; }
+    .col-admin-action { width: 12%; }
+
+    .col-sum-item { width: 38%; }
+    .col-sum-price { width: 13%; }
+    .col-sum-qty { width: 10%; }
+    .col-sum-total { width: 15%; }
+    .col-sum-note { width: 24%; }
+
     @keyframes funnelPulse {
       0%, 100% { transform: scaleY(0.88); opacity: 0.75; }
       50% { transform: scaleY(1.08); opacity: 1; }
@@ -177,25 +221,32 @@
       </form>
     </section>
 
-    <section class="card-surface rounded-lg border overflow-hidden">
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-sm">
-          <thead>
-            <tr class="border-b text-xs font-semibold" style="background-color: var(--bg-warm-stone); border-color: var(--border-stone); color: var(--ink-muted);">
-              <th class="py-3 px-4">姓名</th>
-              <th class="py-3 px-4">商品名稱</th>
-              <th class="py-3 px-4 text-right">單價</th>
-              <th class="py-3 px-4 text-center">數量</th>
-              <th class="py-3 px-4 text-right">小計</th>
-              <th class="py-3 px-4">備註</th>
-              <th class="py-3 px-4 text-center">操作</th>
-            </tr>
-          </thead>
-          <tbody id="orderTableBody" class="divide-y" style="border-color: var(--border-stone);">
-            <tr><td colspan="7" class="py-6 text-center" style="color: var(--ink-muted);">載入中</td></tr>
-          </tbody>
-        </table>
-      </div>
+    <section class="card-surface rounded-lg border p-3 overflow-x-auto">
+      <table class="default-html-table">
+        <colgroup>
+          <col class="col-order-name">
+          <col class="col-order-item">
+          <col class="col-order-price">
+          <col class="col-order-qty">
+          <col class="col-order-sub">
+          <col class="col-order-note">
+          <col class="col-order-action">
+        </colgroup>
+        <thead>
+          <tr>
+            <th>姓名</th>
+            <th>商品名稱</th>
+            <th style="text-align: right;">單價</th>
+            <th style="text-align: center;">商品數量</th>
+            <th style="text-align: right;">小計</th>
+            <th>備註</th>
+            <th style="text-align: center;">操作</th>
+          </tr>
+        </thead>
+        <tbody id="orderTableBody">
+          <tr><td colspan="7" style="text-align: center; padding: 24px; color: var(--ink-muted);">載入中</td></tr>
+        </tbody>
+      </table>
     </section>
 
   </div>
@@ -215,7 +266,7 @@
           <label class="block text-xs font-semibold" style="color: var(--ink-muted);">商品網址</label>
           <span id="editParsingTag" class="hidden"></span>
         </div>
-        <input type="text" id="editUrl" oninput="handleEditUrlChange(this.value)" placeholder="商品網址" class="w-full rounded px-3 py-2 text-sm border bg-white" style="border-color: var(--border-stone);">
+        <input type="text" id="editUrl" oninput="handleEditUrlChange(this.value)" placeholder="必填資料" class="w-full rounded px-3 py-2 text-sm border bg-white" style="border-color: var(--border-stone);">
       </div>
       <div>
         <label class="block text-xs font-semibold mb-1" style="color: var(--ink-muted);">商品名稱</label>
@@ -227,7 +278,7 @@
           <input type="number" id="editPrice" min="0" placeholder="必填資料" oninput="calcEditSubtotal()" class="w-full rounded px-3 py-2 text-sm border bg-white" style="border-color: var(--border-stone);">
         </div>
         <div>
-          <label class="block text-xs font-semibold mb-1" style="color: var(--ink-muted);">數量</label>
+          <label class="block text-xs font-semibold mb-1" style="color: var(--ink-muted);">商品數量</label>
           <input type="number" id="editQty" min="1" placeholder="必填資料" oninput="calcEditSubtotal()" class="w-full rounded px-3 py-2 text-sm border bg-white" style="border-color: var(--border-stone);">
         </div>
       </div>
@@ -276,35 +327,51 @@
         <button onclick="copyAdminSummaryText()" class="sage-primary-btn text-xs px-3 py-1 rounded font-medium">複製彙整</button>
       </div>
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-xs">
+        <table class="default-html-table">
+          <colgroup>
+            <col class="col-sum-item">
+            <col class="col-sum-price">
+            <col class="col-sum-qty">
+            <col class="col-sum-total">
+            <col class="col-sum-note">
+          </colgroup>
           <thead>
-            <tr class="border-b" style="border-color: var(--border-stone); color: var(--ink-muted);">
-              <th class="py-1.5 px-2">商品名稱</th>
-              <th class="py-1.5 px-2 text-right">單價</th>
-              <th class="py-1.5 px-2 text-center">總數量</th>
-              <th class="py-1.5 px-2 text-right">總金額</th>
-              <th class="py-1.5 px-2">備註彙整</th>
+            <tr>
+              <th>商品名稱</th>
+              <th style="text-align: right;">單價</th>
+              <th style="text-align: center;">商品數量</th>
+              <th style="text-align: right;">總金額</th>
+              <th>備註</th>
             </tr>
           </thead>
-          <tbody id="adminSummaryBody" class="divide-y" style="border-color: var(--border-stone);"></tbody>
+          <tbody id="adminSummaryBody"></tbody>
         </table>
       </div>
     </div>
 
-    <div class="overflow-y-auto flex-1 border rounded" style="border-color: var(--border-stone);">
-      <table class="w-full text-left border-collapse text-sm">
+    <div class="overflow-y-auto flex-1">
+      <table class="default-html-table">
+        <colgroup>
+          <col class="col-admin-name">
+          <col class="col-admin-item">
+          <col class="col-admin-price">
+          <col class="col-admin-qty">
+          <col class="col-admin-sub">
+          <col class="col-admin-note">
+          <col class="col-admin-action">
+        </colgroup>
         <thead>
-          <tr class="border-b text-xs font-semibold" style="background-color: var(--bg-warm-stone); border-color: var(--border-stone); color: var(--ink-muted);">
-            <th class="py-2 px-3">姓名</th>
-            <th class="py-2 px-3">商品名稱</th>
-            <th class="py-2 px-3 text-right">單價</th>
-            <th class="py-2 px-3 text-center">數量</th>
-            <th class="py-2 px-3 text-right">小計</th>
-            <th class="py-2 px-3">備註</th>
-            <th class="py-2 px-3 text-center">操作</th>
+          <tr>
+            <th>姓名</th>
+            <th>商品名稱</th>
+            <th style="text-align: right;">單價</th>
+            <th style="text-align: center;">商品數量</th>
+            <th style="text-align: right;">小計</th>
+            <th>備註</th>
+            <th style="text-align: center;">操作</th>
           </tr>
         </thead>
-        <tbody id="adminPreviewBody" class="divide-y" style="border-color: var(--border-stone);"></tbody>
+        <tbody id="adminPreviewBody"></tbody>
       </table>
     </div>
   </div>
@@ -380,7 +447,7 @@
       html += `
         <div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-center p-2.5 rounded border" style="border-color: var(--border-stone); background-color: var(--bg-warm-stone);">
           <div class="md:col-span-3 relative">
-            <input type="text" id="url_${i}" oninput="onRowUrlInput(${i}, this.value)" placeholder="商品網址" class="w-full rounded px-2.5 py-1.5 text-sm bg-white border pr-8" style="border-color: var(--border-stone);">
+            <input type="text" id="url_${i}" oninput="onRowUrlInput(${i}, this.value)" placeholder="商品網址（必填資料）" class="w-full rounded px-2.5 py-1.5 text-sm bg-white border pr-8" style="border-color: var(--border-stone);">
             <span id="parsing_${i}" class="hidden absolute right-2 top-1.5">${FUNNEL_SVG}</span>
           </div>
           <div class="md:col-span-3">
@@ -453,6 +520,7 @@
   }
 
   function onRowUrlInput(idx, val) {
+    clearSubmitError();
     clearTimeout(rowParseTimers[idx]);
     const rawStr = String(val || "").trim();
     if (!rawStr) {
@@ -493,6 +561,7 @@
   }
 
   function handleEditUrlChange(val) {
+    clearEditError();
     clearTimeout(editParseTimer);
     const rawStr = String(val || "").trim();
     if (!rawStr) {
@@ -754,7 +823,7 @@
 
       const hasAnyInput = Boolean(name || url || priceRaw !== "" || note);
       if (hasAnyInput) {
-        if (!name || priceRaw === "" || isNaN(Number(priceRaw)) || Number(priceRaw) < 0 || qtyRaw === "" || isNaN(Number(qtyRaw)) || Number(qtyRaw) < 1) {
+        if (!url || !name || priceRaw === "" || isNaN(Number(priceRaw)) || Number(priceRaw) < 0 || qtyRaw === "" || isNaN(Number(qtyRaw)) || Number(qtyRaw) < 1) {
           setSubmitError("缺少必填資料");
           return;
         }
@@ -842,10 +911,11 @@
     }
     if (isLocked) return;
 
+    const url = stripQuery(document.getElementById("editUrl").value);
     const name = document.getElementById("editName").value.trim();
     const priceRaw = document.getElementById("editPrice").value.trim();
     const qtyRaw = document.getElementById("editQty").value.trim();
-    if (!name || priceRaw === "" || isNaN(Number(priceRaw)) || Number(priceRaw) < 0 || qtyRaw === "" || isNaN(Number(qtyRaw)) || Number(qtyRaw) < 1) {
+    if (!url || !name || priceRaw === "" || isNaN(Number(priceRaw)) || Number(priceRaw) < 0 || qtyRaw === "" || isNaN(Number(qtyRaw)) || Number(qtyRaw) < 1) {
       setEditError("缺少必填資料");
       return;
     }
@@ -860,7 +930,7 @@
         month: month,
         idToken: currentUser.idToken,
         row: Number(document.getElementById("editRow").value),
-        url: stripQuery(document.getElementById("editUrl").value),
+        url: url,
         name: name,
         price: Number(priceRaw),
         qty: Number(qtyRaw),
@@ -920,29 +990,29 @@
     let total = 0;
 
     if (!currentItems || currentItems.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center" style="color: var(--ink-muted);">尚無登記資料</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 24px; color: var(--ink-muted);">尚無登記資料</td></tr>`;
     } else {
       tbody.innerHTML = currentItems.map(item => {
         total += item.subtotal;
         const canModify = !isLocked;
         const safeUrl = isSafeHttpUrl(item.url) ? stripQuery(item.url) : "";
         const nameCell = safeUrl
-          ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="underline font-medium" style="color: var(--sage-deep);">${escapeHtml(item.itemName)}</a>`
-          : `<span class="font-medium">${escapeHtml(item.itemName)}</span>`;
+          ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" style="color: var(--sage-deep); font-weight: 600; text-decoration: underline;">${escapeHtml(item.itemName)}</a>`
+          : `<span style="font-weight: 600;">${escapeHtml(item.itemName)}</span>`;
 
         const actionCell = canModify
-          ? `<button onclick="openEditModal(${item.row})" class="text-xs underline mr-2" style="color: var(--sage-deep);">編輯</button><button onclick="deleteItem(${item.row})" class="text-xs underline" style="color: var(--ink-charcoal);">刪除</button>`
+          ? `<button onclick="openEditModal(${item.row})" style="color: var(--sage-deep); text-decoration: underline; margin-right: 8px; font-size: 12px;">編輯</button><button onclick="deleteItem(${item.row})" style="color: var(--ink-charcoal); text-decoration: underline; font-size: 12px;">刪除</button>`
           : "-";
 
         return `
-          <tr class="hover:opacity-90">
-            <td class="py-2.5 px-4 whitespace-nowrap">${escapeHtml(item.name)}</td>
-            <td class="py-2.5 px-4">${nameCell}</td>
-            <td class="py-2.5 px-4 text-right whitespace-nowrap">$${item.price.toLocaleString()}</td>
-            <td class="py-2.5 px-4 text-center whitespace-nowrap">${item.qty}</td>
-            <td class="py-2.5 px-4 text-right font-semibold whitespace-nowrap">$${item.subtotal.toLocaleString()}</td>
-            <td class="py-2.5 px-4" style="color: var(--ink-muted);">${escapeHtml(item.note)}</td>
-            <td class="py-2.5 px-4 text-center whitespace-nowrap">${actionCell}</td>
+          <tr>
+            <td>${escapeHtml(item.name)}</td>
+            <td>${nameCell}</td>
+            <td style="text-align: right;">$${item.price.toLocaleString()}</td>
+            <td style="text-align: center;">${item.qty}</td>
+            <td style="text-align: right; font-weight: 600;">$${item.subtotal.toLocaleString()}</td>
+            <td style="color: var(--ink-muted);">${escapeHtml(item.note)}</td>
+            <td style="text-align: center;">${actionCell}</td>
           </tr>
         `;
       }).join("");
@@ -1027,18 +1097,18 @@
       const noteText = Object.entries(item.notes).map(([k, v]) => `${k}×${v}`).join("、");
       const safeUrl = isSafeHttpUrl(item.url) ? item.url : "";
       const nameCell = safeUrl
-        ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="underline font-medium" style="color: var(--sage-deep);">${escapeHtml(item.name)}</a>`
+        ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" style="color: var(--sage-deep); font-weight: 600; text-decoration: underline;">${escapeHtml(item.name)}</a>`
         : escapeHtml(item.name);
       return `
         <tr>
-          <td class="py-1.5 px-2">${nameCell}</td>
-          <td class="py-1.5 px-2 text-right">$${item.price.toLocaleString()}</td>
-          <td class="py-1.5 px-2 text-center font-bold">${item.qty}</td>
-          <td class="py-1.5 px-2 text-right font-semibold">$${item.total.toLocaleString()}</td>
-          <td class="py-1.5 px-2" style="color: var(--ink-muted);">${escapeHtml(noteText)}</td>
+          <td>${nameCell}</td>
+          <td style="text-align: right;">$${item.price.toLocaleString()}</td>
+          <td style="text-align: center; font-weight: 700;">${item.qty}</td>
+          <td style="text-align: right; font-weight: 600;">$${item.total.toLocaleString()}</td>
+          <td style="color: var(--ink-muted);">${escapeHtml(noteText)}</td>
         </tr>
       `;
-    }).join("") : `<tr><td colspan="5" class="py-3 text-center" style="color: var(--ink-muted);">尚無資料</td></tr>`;
+    }).join("") : `<tr><td colspan="5" style="text-align: center; padding: 12px; color: var(--ink-muted);">尚無資料</td></tr>`;
     document.getElementById("adminSummaryBox").classList.remove("hidden");
   }
 
@@ -1061,17 +1131,17 @@
     const tbody = document.getElementById("adminPreviewBody");
     tbody.innerHTML = items.length ? items.map(item => `
       <tr>
-        <td class="py-2 px-3 whitespace-nowrap">${escapeHtml(item.name)}</td>
-        <td class="py-2 px-3">${escapeHtml(item.itemName)}</td>
-        <td class="py-2 px-3 text-right">$${item.price.toLocaleString()}</td>
-        <td class="py-2 px-3 text-center">${item.qty}</td>
-        <td class="py-2 px-3 text-right font-semibold">$${item.subtotal.toLocaleString()}</td>
-        <td class="py-2 px-3">${escapeHtml(item.note)}</td>
-        <td class="py-2 px-3 text-center">
-          <button onclick="adminDeleteItem(${item.row})" class="text-xs underline" style="color: var(--ink-charcoal);">刪除</button>
+        <td>${escapeHtml(item.name)}</td>
+        <td>${escapeHtml(item.itemName)}</td>
+        <td style="text-align: right;">$${item.price.toLocaleString()}</td>
+        <td style="text-align: center;">${item.qty}</td>
+        <td style="text-align: right; font-weight: 600;">$${item.subtotal.toLocaleString()}</td>
+        <td style="color: var(--ink-muted);">${escapeHtml(item.note)}</td>
+        <td style="text-align: center;">
+          <button onclick="adminDeleteItem(${item.row})" style="color: var(--ink-charcoal); text-decoration: underline; font-size: 12px;">刪除</button>
         </td>
       </tr>
-    `).join("") : `<tr><td colspan="7" class="py-4 text-center" style="color: var(--ink-muted);">本月尚無資料</td></tr>`;
+    `).join("") : `<tr><td colspan="7" style="text-align: center; padding: 16px; color: var(--ink-muted);">本月尚無資料</td></tr>`;
   }
 
   async function adminDeleteItem(row) {
