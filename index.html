@@ -445,28 +445,28 @@
     let html = "";
     for (let i = 0; i < ROW_COUNT; i++) {
       html += `
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-center p-2.5 rounded border" style="border-color: var(--border-stone); background-color: var(--bg-warm-stone);">
-          <div class="md:col-span-3 relative">
+        <div class="flex flex-col md:flex-row md:items-center gap-2 p-2.5 rounded border" style="border-color: var(--border-stone); background-color: var(--bg-warm-stone);">
+          <div class="relative md:w-[24%] min-w-0">
             <input type="text" id="url_${i}" oninput="onRowUrlInput(${i}, this.value)" placeholder="商品網址（必填資料）" class="w-full rounded px-2.5 py-1.5 text-sm bg-white border pr-8" style="border-color: var(--border-stone);">
             <span id="parsing_${i}" class="hidden absolute right-2 top-1.5">${FUNNEL_SVG}</span>
           </div>
-          <div class="md:col-span-3">
+          <div class="md:w-[29%] min-w-0">
             <input type="text" id="name_${i}" oninput="clearSubmitError(); calcBatchTotal();" placeholder="商品名稱（必填資料）" class="w-full rounded px-2.5 py-1.5 text-sm bg-white border" style="border-color: var(--border-stone);">
           </div>
-          <div class="md:col-span-1">
+          <div class="md:w-[11%] min-w-0">
             <input type="number" id="price_${i}" min="0" oninput="clearSubmitError(); calcBatchTotal();" placeholder="單價（必填資料）" class="w-full rounded px-2 py-1.5 text-sm bg-white border" style="border-color: var(--border-stone);">
           </div>
-          <div class="md:col-span-2">
+          <div class="md:w-[92px] shrink-0">
             <div class="flex items-center rounded overflow-hidden bg-white border" style="border-color: var(--border-stone);">
-              <button type="button" onclick="changeRowQty(${i}, -1)" class="px-2 py-1.5 text-xs font-bold" style="background-color: var(--surface-card); color: var(--ink-charcoal);">-</button>
-              <input type="number" id="qty_${i}" value="1" min="1" oninput="clearSubmitError(); calcBatchTotal();" placeholder="必填資料" class="w-full text-center text-sm py-1.5 focus:outline-none">
-              <button type="button" onclick="changeRowQty(${i}, 1)" class="px-2 py-1.5 text-xs font-bold" style="background-color: var(--surface-card); color: var(--ink-charcoal);">+</button>
+              <button type="button" onclick="changeRowQty(${i}, -1)" class="px-1.5 py-1.5 text-xs font-bold shrink-0" style="background-color: var(--surface-card); color: var(--ink-charcoal);">-</button>
+              <input type="number" id="qty_${i}" value="1" min="1" oninput="clearSubmitError(); calcBatchTotal();" placeholder="必填資料" class="w-full text-center text-sm py-1.5 px-0.5 focus:outline-none">
+              <button type="button" onclick="changeRowQty(${i}, 1)" class="px-1.5 py-1.5 text-xs font-bold shrink-0" style="background-color: var(--surface-card); color: var(--ink-charcoal);">+</button>
             </div>
           </div>
-          <div class="md:col-span-2">
+          <div class="md:w-[13%] min-w-0">
             <input type="text" id="note_${i}" placeholder="備註" class="w-full rounded px-2.5 py-1.5 text-sm bg-white border" style="border-color: var(--border-stone);">
           </div>
-          <div class="md:col-span-1 text-right font-semibold text-xs" style="color: var(--ink-charcoal);">
+          <div class="md:flex-1 text-right font-semibold text-xs whitespace-nowrap" style="color: var(--ink-charcoal);">
             <span id="sub_${i}">$0</span>
           </div>
         </div>
