@@ -31,6 +31,7 @@
   const GAS_API_URL = "https://script.google.com/macros/s/AKfycbyZbAsLfC5bUMb60BpA5m0ilzUfCRKpkaBNPASi-5QP1g16H3VIK4CzqaI1gU1CLSvd1g/exec";
   const GOOGLE_CLIENT_ID = "336585754337-qcpm11ihrgafvlpinatipmsnbs5nmuci.apps.googleusercontent.com";
   const ALLOWED_DOMAIN = "lctech.com.tw";
+  const ADMIN_EMAIL = "jamie@lctech.com.tw";
   const ROW_COUNT = 5;
 </script>
 
@@ -51,13 +52,13 @@
         <span id="userDisplay" class="font-medium text-slate-700"></span>
         <button onclick="logout()" class="text-xs text-slate-500 hover:text-slate-800 underline">登出</button>
       </div>
-      <button onclick="openAdminModal()" class="border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm px-3 py-1.5 rounded font-medium">統計人管理</button>
+      <button onclick="openAdminModal()" id="adminOpenBtn" class="hidden border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm px-3 py-1.5 rounded font-medium">統計人管理</button>
     </div>
   </header>
 
   <section id="authGateCard" class="bg-white rounded-lg shadow-sm p-8 text-center border border-slate-200 space-y-2">
     <p class="text-base font-semibold text-slate-800">此頁面僅限 @lctech.com.tw 帳號檢視與登記</p>
-    <p class="text-sm text-slate-500">請先點選右上角 Google 登入按鈕驗證公司帳號。</p>
+    <p class="text-sm text-slate-500">請點選右上角 Google 登入按鈕。</p>
   </section>
 
   <div id="mainContent" class="hidden space-y-5">
@@ -69,7 +70,7 @@
 
     <section id="formSection" class="bg-white rounded-lg shadow-sm p-4 border border-slate-200">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <span class="text-xs font-semibold text-slate-600">登記品項（預設 5 列，可只填其中 1～5 列）</span>
+        <span class="text-xs font-semibold text-slate-600">登記品項（5 列）</span>
         <div class="flex items-center gap-2 text-xs">
           <a href="https://online.uni-prosperity.com.tw/" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline font-medium">萬家福</a>
           <span class="text-slate-300">|</span>
@@ -132,7 +133,7 @@
         <input type="text" id="editUrl" oninput="handleEditUrlChange(this.value)" class="w-full border border-slate-300 rounded px-3 py-2 text-sm">
       </div>
       <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1">商品名稱 *</label>
+        <label class="block text-xs font-semibold text-slate-600">商品名稱 *</label>
         <input type="text" id="editName" required class="w-full border border-slate-300 rounded px-3 py-2 text-sm">
       </div>
       <div class="grid grid-cols-2 gap-3">
@@ -146,7 +147,7 @@
         </div>
       </div>
       <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1">備註（選填）</label>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">備註</label>
         <input type="text" id="editNote" class="w-full border border-slate-300 rounded px-3 py-2 text-sm">
       </div>
       <div class="flex items-center justify-between pt-2 border-t">
@@ -161,28 +162,22 @@
 <div id="adminModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
   <div class="bg-white rounded-lg max-w-5xl w-full p-5 shadow-lg space-y-4 max-h-[88vh] flex flex-col">
     <div class="flex justify-between items-center border-b pb-2">
-      <h2 class="text-base font-bold text-slate-900">統計人管理（需登入 @lctech.com.tw + 密碼）</h2>
+      <h2 class="text-base font-bold text-slate-900">統計人管理</h2>
       <button onclick="closeModal('adminModal')" class="text-slate-500 hover:text-slate-800 text-sm">關閉</button>
     </div>
 
-    <div id="adminAuthHint" class="text-xs text-red-600 font-medium hidden">請先登入 @lctech.com.tw Google 帳號才能使用統計人管理功能。</div>
-
-    <div class="flex flex-wrap items-end gap-3">
-      <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1">統計人密碼</label>
-        <input type="password" id="adminPwd" class="border border-slate-300 rounded px-3 py-1.5 text-sm">
-      </div>
-      <button onclick="adminLoadPreview()" id="adminPreviewBtn" class="bg-blue-600 hover:bg-blue-700 disabled:bg-slate-400 text-white text-sm px-4 py-1.5 rounded font-medium">預覽全部清單</button>
-      <button onclick="adminOpenSummary()" id="adminSummaryBtn" class="bg-slate-700 hover:bg-slate-600 disabled:bg-slate-400 text-white text-sm px-4 py-1.5 rounded font-medium">全體彙整表</button>
-      <button onclick="adminToggleLock()" id="toggleLockBtn" class="bg-red-600 hover:bg-red-700 disabled:bg-slate-400 text-white text-sm px-4 py-1.5 rounded font-medium">本月結單</button>
+    <div class="flex flex-wrap items-center gap-3">
+      <button onclick="adminLoadPreview()" class="bg-blue-600 hover:bg-blue-700 text-white text-sm px-4 py-1.5 rounded font-medium">預覽全部清單</button>
+      <button onclick="adminOpenSummary()" class="bg-slate-700 hover:bg-slate-600 text-white text-sm px-4 py-1.5 rounded font-medium">全體彙整表</button>
+      <button onclick="adminToggleLock()" id="toggleLockBtn" class="bg-red-600 hover:bg-red-700 text-white text-sm px-4 py-1.5 rounded font-medium">本月結單</button>
     </div>
 
     <div class="flex flex-wrap items-end gap-3 pt-2 border-t border-slate-100">
       <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1">新增指定月份單（如 12月 或 2026-12）</label>
-        <input type="text" id="newMonthInput" placeholder="例如：12月" class="border border-slate-300 rounded px-3 py-1.5 text-sm w-44">
+        <label class="block text-xs font-semibold text-slate-600 mb-1">新增月份單（如 12月 或 2026-12）</label>
+        <input type="text" id="newMonthInput" placeholder="12月" class="border border-slate-300 rounded px-3 py-1.5 text-sm w-44">
       </div>
-      <button onclick="adminCreateMonth()" id="adminCreateMonthBtn" class="bg-slate-800 hover:bg-slate-700 disabled:bg-slate-400 text-white text-sm px-4 py-1.5 rounded font-medium">建立月份分頁</button>
+      <button onclick="adminCreateMonth()" class="bg-slate-800 hover:bg-slate-700 text-white text-sm px-4 py-1.5 rounded font-medium">建立月份分頁</button>
     </div>
 
     <div id="adminPreviewMeta" class="hidden text-sm font-semibold text-slate-700 bg-slate-50 px-3 py-2 rounded border border-slate-200"></div>
@@ -232,6 +227,7 @@
   let currentItems = [];
   let adminAllItems = [];
   let isLocked = false;
+  let pendingAction = null;
   const rowLastParsedUrl = {};
   const rowParseTimers = {};
   let editLastParsedUrl = "";
@@ -253,6 +249,32 @@
       if (currentUser) loadData(e.target.value);
     });
   };
+
+  function isTokenExpired(token) {
+    try {
+      const payload = parseJwt(token);
+      if (!payload || !payload.exp) return true;
+      const nowSec = Math.floor(Date.now() / 1000);
+      return Number(payload.exp) <= (nowSec + 15);
+    } catch (e) {
+      return true;
+    }
+  }
+
+  function triggerGoogleSignIn(nextAction = null) {
+    pendingAction = nextAction;
+    if (window.google && google.accounts && google.accounts.id) {
+      google.accounts.id.prompt((notification) => {
+        if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
+          const btnEl = document.getElementById("googleBtnContainer");
+          if (btnEl) {
+            btnEl.classList.remove("hidden");
+            btnEl.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        }
+      });
+    }
+  }
 
   function stripQuery(rawUrl) {
     const m = String(rawUrl || "").trim().match(/https?:\/\/[^\s?#]+/i);
@@ -287,7 +309,7 @@
             </div>
           </div>
           <div class="md:col-span-2">
-            <input type="text" id="note_${i}" placeholder="備註（選填）" class="w-full border border-slate-300 rounded px-2.5 py-1.5 text-sm bg-white">
+            <input type="text" id="note_${i}" placeholder="備註" class="w-full border border-slate-300 rounded px-2.5 py-1.5 text-sm bg-white">
           </div>
           <div class="md:col-span-1 text-right font-semibold text-xs text-slate-700">
             <span id="sub_${i}">$0</span>
@@ -308,10 +330,9 @@
     let sum = 0;
     for (let i = 0; i < ROW_COUNT; i++) {
       const name = document.getElementById(`name_${i}`).value.trim();
-      const url = document.getElementById(`url_${i}`).value.trim();
       const price = Math.max(0, Number(document.getElementById(`price_${i}`).value) || 0);
       const qty = Math.max(1, Number(document.getElementById(`qty_${i}`).value) || 1);
-      const sub = (name || url) ? price * qty : 0;
+      const sub = name ? price * qty : 0;
       document.getElementById(`sub_${i}`).textContent = "$" + sub.toLocaleString();
       sum += sub;
     }
@@ -333,7 +354,10 @@
     if (cleanUrl === rowLastParsedUrl[idx]) return;
 
     rowParseTimers[idx] = setTimeout(async () => {
-      if (!currentUser) return;
+      if (!currentUser || isTokenExpired(currentUser.idToken)) {
+        triggerGoogleSignIn(() => onRowUrlInput(idx, cleanUrl));
+        return;
+      }
       rowLastParsedUrl[idx] = cleanUrl;
       const tag = document.getElementById(`parsing_${idx}`);
       tag.classList.remove("hidden");
@@ -370,7 +394,10 @@
     if (cleanUrl === editLastParsedUrl) return;
 
     editParseTimer = setTimeout(async () => {
-      if (!currentUser) return;
+      if (!currentUser || isTokenExpired(currentUser.idToken)) {
+        triggerGoogleSignIn(() => handleEditUrlChange(cleanUrl));
+        return;
+      }
       editLastParsedUrl = cleanUrl;
       const tag = document.getElementById("editParsingTag");
       tag.classList.remove("hidden");
@@ -430,18 +457,24 @@
       currentUser = null;
       localStorage.removeItem("snack_user");
       updateUserUI();
-      showBanner("僅允許 @" + ALLOWED_DOMAIN + " 帳號檢視與登入", true);
+      showBanner("僅允許 @" + ALLOWED_DOMAIN + " 帳號", true);
       return;
     }
     hideBanner();
     const rawName = payload.name ? payload.name.trim() : email.split("@")[0];
     currentUser = {
       idToken: token,
+      email: email,
       name: rawName
     };
     localStorage.setItem("snack_user", JSON.stringify(currentUser));
     updateUserUI();
     loadData();
+    if (typeof pendingAction === "function") {
+      const fn = pendingAction;
+      pendingAction = null;
+      fn();
+    }
   }
 
   function restoreUser() {
@@ -449,10 +482,14 @@
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
-        if (parsed && parsed.idToken && parsed.name) {
+        if (parsed && parsed.idToken && parsed.name && parsed.email) {
           currentUser = parsed;
           updateUserUI();
-          loadData();
+          if (isTokenExpired(currentUser.idToken)) {
+            triggerGoogleSignIn(() => loadData());
+          } else {
+            loadData();
+          }
           return;
         }
       } catch (e) {}
@@ -464,7 +501,11 @@
     currentUser = null;
     currentItems = [];
     adminAllItems = [];
+    pendingAction = null;
     localStorage.removeItem("snack_user");
+    if (window.google && google.accounts && google.accounts.id) {
+      google.accounts.id.disableAutoSelect();
+    }
     updateUserUI();
   }
 
@@ -474,13 +515,7 @@
     const display = document.getElementById("userDisplay");
     const gate = document.getElementById("authGateCard");
     const main = document.getElementById("mainContent");
-    const adminHint = document.getElementById("adminAuthHint");
-    const adminBtns = [
-      document.getElementById("adminPreviewBtn"),
-      document.getElementById("adminSummaryBtn"),
-      document.getElementById("toggleLockBtn"),
-      document.getElementById("adminCreateMonthBtn")
-    ];
+    const adminBtn = document.getElementById("adminOpenBtn");
 
     if (currentUser) {
       btn.classList.add("hidden");
@@ -488,16 +523,20 @@
       display.textContent = currentUser.name;
       gate.classList.add("hidden");
       main.classList.remove("hidden");
-      adminHint.classList.add("hidden");
-      adminBtns.forEach(b => { if (b) b.disabled = false; });
+      if (currentUser.email === ADMIN_EMAIL) {
+        adminBtn.classList.remove("hidden");
+      } else {
+        adminBtn.classList.add("hidden");
+        closeModal("adminModal");
+      }
     } else {
       btn.classList.remove("hidden");
       info.classList.add("hidden");
       display.textContent = "";
       gate.classList.remove("hidden");
       main.classList.add("hidden");
-      adminHint.classList.remove("hidden");
-      adminBtns.forEach(b => { if (b) b.disabled = true; });
+      adminBtn.classList.add("hidden");
+      closeModal("adminModal");
     }
   }
 
@@ -520,29 +559,30 @@
       body: JSON.stringify(payload)
     });
     if (!res.ok) {
-      throw new Error("後端回應異常 (HTTP " + res.status + ")");
+      throw new Error("後端回應異常");
     }
     const text = await res.text();
     try {
       return JSON.parse(text);
     } catch (e) {
-      throw new Error("後端未回傳 JSON，請確認 GAS 部署存取權限已設為「所有人」");
-    }
-  }
-
-  function handleAuthErrorIfNeeded(msg) {
-    if (msg && (msg.includes("登入") || msg.includes("lctech.com.tw"))) {
-      logout();
+      throw new Error("後端回應格式錯誤");
     }
   }
 
   async function loadData(month = "") {
     if (!currentUser) return;
+    if (isTokenExpired(currentUser.idToken)) {
+      triggerGoogleSignIn(() => loadData(month));
+      return;
+    }
     try {
       const res = await apiCall({ action: "get", month: month, idToken: currentUser.idToken });
       if (res.status !== "success") {
-        showBanner(res.message || "讀取資料失敗", true);
-        handleAuthErrorIfNeeded(res.message);
+        if (res.code === "AUTH_REQUIRED") {
+          triggerGoogleSignIn(() => loadData(month));
+          return;
+        }
+        showBanner(res.message || "讀取失敗", true);
         return;
       }
       hideBanner();
@@ -556,7 +596,7 @@
       updateLockUI();
       renderTable();
     } catch (err) {
-      showBanner(err.message || "無法連線至 GAS 後端", true);
+      showBanner(err.message || "連線失敗", true);
     }
   }
 
@@ -577,12 +617,12 @@
 
   async function submitBatchOrder(e) {
     e.preventDefault();
-    if (!currentUser) {
-      showBanner("請先登入 @lctech.com.tw 帳號", true);
+    if (!currentUser || isTokenExpired(currentUser.idToken)) {
+      triggerGoogleSignIn(() => submitBatchOrder(e));
       return;
     }
     if (isLocked) {
-      showBanner("目前月份已結單，需先由統計人取消結單", true);
+      showBanner("本月已結單", true);
       return;
     }
 
@@ -590,16 +630,28 @@
     for (let i = 0; i < ROW_COUNT; i++) {
       const name = document.getElementById(`name_${i}`).value.trim();
       const url = stripQuery(document.getElementById(`url_${i}`).value);
-      const price = document.getElementById(`price_${i}`).value;
-      const qty = document.getElementById(`qty_${i}`).value;
+      const priceRaw = document.getElementById(`price_${i}`).value.trim();
+      const qtyRaw = document.getElementById(`qty_${i}`).value.trim();
       const note = document.getElementById(`note_${i}`).value.trim();
-      if (name || url) {
-        rowsToAdd.push({ name: name || url, url, price, qty, note });
+
+      const hasAnyInput = Boolean(name || url || priceRaw !== "" || note);
+      if (hasAnyInput) {
+        if (!name || priceRaw === "" || Number(priceRaw) < 0 || Number(qtyRaw) < 1) {
+          showBanner("缺少必填資料", true);
+          return;
+        }
+        rowsToAdd.push({
+          name: name,
+          url: url,
+          price: Number(priceRaw),
+          qty: Number(qtyRaw) || 1,
+          note: note
+        });
       }
     }
 
     if (rowsToAdd.length === 0) {
-      showBanner("請至少填寫一筆商品名稱或網址", true);
+      showBanner("缺少必填資料", true);
       return;
     }
 
@@ -626,8 +678,11 @@
         calcBatchTotal();
         renderTable();
       } else {
-        showBanner(res.message || "登記失敗", true);
-        handleAuthErrorIfNeeded(res.message);
+        if (res.code === "AUTH_REQUIRED") {
+          triggerGoogleSignIn(() => submitBatchOrder(e));
+          return;
+        }
+        showBanner(res.message || "缺少必填資料", true);
       }
     } catch (err) {
       showBanner(err.message || "送出失敗", true);
@@ -659,7 +714,19 @@
 
   async function saveEditItem(e) {
     e.preventDefault();
-    if (!currentUser || isLocked) return;
+    if (!currentUser || isTokenExpired(currentUser.idToken)) {
+      triggerGoogleSignIn(() => saveEditItem(e));
+      return;
+    }
+    if (isLocked) return;
+
+    const name = document.getElementById("editName").value.trim();
+    const priceRaw = document.getElementById("editPrice").value.trim();
+    const qtyRaw = document.getElementById("editQty").value.trim();
+    if (!name || priceRaw === "" || Number(priceRaw) < 0 || Number(qtyRaw) < 1) {
+      showBanner("缺少必填資料", true);
+      return;
+    }
 
     const btn = document.getElementById("saveEditBtn");
     btn.disabled = true;
@@ -672,10 +739,10 @@
         idToken: currentUser.idToken,
         row: Number(document.getElementById("editRow").value),
         url: stripQuery(document.getElementById("editUrl").value),
-        name: document.getElementById("editName").value,
-        price: document.getElementById("editPrice").value,
-        qty: document.getElementById("editQty").value,
-        note: document.getElementById("editNote").value
+        name: name,
+        price: Number(priceRaw),
+        qty: Number(qtyRaw),
+        note: document.getElementById("editNote").value.trim()
       });
 
       if (res.status === "success") {
@@ -684,8 +751,11 @@
         closeModal("editModal");
         renderTable();
       } else {
-        showBanner(res.message || "修改失敗", true);
-        handleAuthErrorIfNeeded(res.message);
+        if (res.code === "AUTH_REQUIRED") {
+          triggerGoogleSignIn(() => saveEditItem(e));
+          return;
+        }
+        showBanner(res.message || "缺少必填資料", true);
       }
     } catch (err) {
       showBanner(err.message || "修改失敗", true);
@@ -695,7 +765,11 @@
   }
 
   async function deleteItem(row) {
-    if (!currentUser || isLocked) return;
+    if (!currentUser || isTokenExpired(currentUser.idToken)) {
+      triggerGoogleSignIn(() => deleteItem(row));
+      return;
+    }
+    if (isLocked) return;
     const month = document.getElementById("monthSelect").value;
     try {
       const res = await apiCall({
@@ -708,9 +782,10 @@
         hideBanner();
         currentItems = res.items || [];
         renderTable();
+      } else if (res.code === "AUTH_REQUIRED") {
+        triggerGoogleSignIn(() => deleteItem(row));
       } else {
         showBanner(res.message || "刪除失敗", true);
-        handleAuthErrorIfNeeded(res.message);
       }
     } catch (err) {
       showBanner(err.message || "刪除失敗", true);
@@ -722,7 +797,7 @@
     let total = 0;
 
     if (!currentItems || currentItems.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400">尚無你的登記資料</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400">尚無登記資料</td></tr>`;
     } else {
       tbody.innerHTML = currentItems.map(item => {
         total += item.subtotal;
@@ -779,7 +854,7 @@
   }
 
   function openAdminModal() {
-    updateUserUI();
+    if (!currentUser || currentUser.email !== ADMIN_EMAIL) return;
     document.getElementById("adminModal").classList.remove("hidden");
   }
 
@@ -787,33 +862,25 @@
     document.getElementById(id).classList.add("hidden");
   }
 
-  function checkAdminReady() {
-    if (!currentUser || !currentUser.idToken) {
-      showBanner("請先登入 @lctech.com.tw Google 帳號", true);
-      return false;
-    }
-    const pwd = document.getElementById("adminPwd").value;
-    if (!pwd) {
-      showBanner("請輸入統計人密碼", true);
-      return false;
-    }
-    return pwd;
-  }
-
   async function adminLoadPreview() {
-    const pwd = checkAdminReady();
-    if (!pwd) return;
+    if (!currentUser || currentUser.email !== ADMIN_EMAIL) return;
+    if (isTokenExpired(currentUser.idToken)) {
+      triggerGoogleSignIn(() => adminLoadPreview());
+      return;
+    }
     const month = document.getElementById("monthSelect").value;
     try {
       const res = await apiCall({
         action: "adminPreview",
         month: month,
-        idToken: currentUser.idToken,
-        password: pwd
+        idToken: currentUser.idToken
       });
       if (res.status !== "success") {
-        showBanner(res.message || "密碼錯誤", true);
-        handleAuthErrorIfNeeded(res.message);
+        if (res.code === "AUTH_REQUIRED") {
+          triggerGoogleSignIn(() => adminLoadPreview());
+          return;
+        }
+        showBanner(res.message || "讀取失敗", true);
         return;
       }
       hideBanner();
@@ -822,13 +889,12 @@
       updateLockUI();
       renderAdminTable(res.month, adminAllItems);
     } catch (err) {
-      showBanner(err.message || "預覽讀取失敗", true);
+      showBanner(err.message || "讀取失敗", true);
     }
   }
 
   async function adminOpenSummary() {
-    const pwd = checkAdminReady();
-    if (!pwd) return;
+    if (!currentUser || currentUser.email !== ADMIN_EMAIL) return;
     if (!adminAllItems.length) {
       await adminLoadPreview();
     }
@@ -886,16 +952,18 @@
   }
 
   async function adminDeleteItem(row) {
-    const pwd = checkAdminReady();
-    if (!pwd) return;
+    if (!currentUser || currentUser.email !== ADMIN_EMAIL) return;
+    if (isTokenExpired(currentUser.idToken)) {
+      triggerGoogleSignIn(() => adminDeleteItem(row));
+      return;
+    }
     const month = document.getElementById("monthSelect").value;
     try {
       const res = await apiCall({
         action: "adminDelete",
         month: month,
         row: row,
-        idToken: currentUser.idToken,
-        password: pwd
+        idToken: currentUser.idToken
       });
       if (res.status === "success") {
         hideBanner();
@@ -905,9 +973,10 @@
           adminOpenSummary();
         }
         if (currentUser) loadData(month);
+      } else if (res.code === "AUTH_REQUIRED") {
+        triggerGoogleSignIn(() => adminDeleteItem(row));
       } else {
         showBanner(res.message || "刪除失敗", true);
-        handleAuthErrorIfNeeded(res.message);
       }
     } catch (err) {
       showBanner(err.message || "刪除失敗", true);
@@ -915,15 +984,17 @@
   }
 
   async function adminToggleLock() {
-    const pwd = checkAdminReady();
-    if (!pwd) return;
+    if (!currentUser || currentUser.email !== ADMIN_EMAIL) return;
+    if (isTokenExpired(currentUser.idToken)) {
+      triggerGoogleSignIn(() => adminToggleLock());
+      return;
+    }
     const month = document.getElementById("monthSelect").value;
     try {
       const res = await apiCall({
         action: "toggleLock",
         month: month,
-        idToken: currentUser.idToken,
-        password: pwd
+        idToken: currentUser.idToken
       });
       if (res.status === "success") {
         hideBanner();
@@ -933,9 +1004,10 @@
         if (currentUser) loadData(month);
         renderAdminTable(month, adminAllItems);
         showBanner(isLocked ? `已將 ${month} 設為已結單` : `已取消 ${month} 結單`, false);
+      } else if (res.code === "AUTH_REQUIRED") {
+        triggerGoogleSignIn(() => adminToggleLock());
       } else {
-        showBanner(res.message, true);
-        handleAuthErrorIfNeeded(res.message);
+        showBanner(res.message || "操作失敗", true);
       }
     } catch (err) {
       showBanner(err.message || "操作失敗", true);
@@ -943,8 +1015,11 @@
   }
 
   async function adminCreateMonth() {
-    const pwd = checkAdminReady();
-    if (!pwd) return;
+    if (!currentUser || currentUser.email !== ADMIN_EMAIL) return;
+    if (isTokenExpired(currentUser.idToken)) {
+      triggerGoogleSignIn(() => adminCreateMonth());
+      return;
+    }
     const currentMonth = document.getElementById("monthSelect").value;
     const newMonthRaw = document.getElementById("newMonthInput").value;
     try {
@@ -952,8 +1027,7 @@
         action: "createMonth",
         month: currentMonth,
         newMonth: newMonthRaw,
-        idToken: currentUser.idToken,
-        password: pwd
+        idToken: currentUser.idToken
       });
       if (res.status === "success") {
         isLocked = Boolean(res.isLocked);
@@ -966,9 +1040,10 @@
         if (currentUser) loadData(res.month);
         closeModal("adminModal");
         showBanner(`已建立並切換至 ${res.month} 單`, false);
+      } else if (res.code === "AUTH_REQUIRED") {
+        triggerGoogleSignIn(() => adminCreateMonth());
       } else {
         showBanner(res.message || "建立月份失敗", true);
-        handleAuthErrorIfNeeded(res.message);
       }
     } catch (err) {
       showBanner(err.message || "建立月份失敗", true);
