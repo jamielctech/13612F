@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>136-12F 零食採購統計</title>
+  <title>136-12F</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -13,9 +13,10 @@
   const GAS_API_URL = "https://script.google.com/macros/s/AKfycbyZbAsLfC5bUMb60BpA5m0ilzUfCRKpkaBNPASi-5QP1g16H3VIK4CzqaI1gU1CLSvd1g/exec";
   const GOOGLE_CLIENT_ID = "336585754337-qcpm11ihrgafvlpinatipmsnbs5nmuci.apps.googleusercontent.com";
   const ALLOWED_DOMAIN = "lctech.com.tw";
+  const ROW_COUNT = 8;
 </script>
 
-<div class="max-w-5xl mx-auto p-4 md:p-6 space-y-5">
+<div class="max-w-6xl mx-auto p-4 md:p-6 space-y-5">
 
   <div id="statusBanner" class="hidden rounded-lg px-4 py-2.5 text-sm font-medium border"></div>
 
@@ -37,94 +38,69 @@
     </div>
   </header>
 
-  <section class="bg-white rounded-lg shadow-sm p-4 border border-slate-200">
-    <div class="flex justify-between items-end mb-2">
+  <!-- 未登入或非公司帳號鎖定畫面 -->
+  <section id="authGateCard" class="bg-white rounded-lg shadow-sm p-8 text-center border border-slate-200 space-y-2">
+    <p class="text-base font-semibold text-slate-800">此頁面僅限 @lctech.com.tw 帳號檢視與登記</p>
+    <p class="text-sm text-slate-500">請先點選右上角 Google 登入按鈕驗證公司帳號。</p>
+  </section>
+
+  <!-- 已驗證主內容 -->
+  <div id="mainContent" class="hidden space-y-5">
+
+    <section class="bg-white rounded-lg shadow-sm p-4 border border-slate-200 flex items-center justify-between">
       <span class="text-sm font-semibold text-slate-600">本月累計金額</span>
-      <div class="text-right">
-        <span id="totalAmount" class="text-2xl font-bold text-blue-600">$0</span>
-        <span class="text-sm text-slate-500"> / <span id="budgetAmount">$5,000</span></span>
-      </div>
-    </div>
-    <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
-      <div id="budgetBar" class="bg-blue-600 h-2.5 transition-all duration-300" style="width: 0%"></div>
-    </div>
-  </section>
+      <span id="totalAmount" class="text-2xl font-bold text-blue-600">$0</span>
+    </section>
 
-  <section id="formSection" class="bg-white rounded-lg shadow-sm p-4 border border-slate-200">
-    <form id="orderForm" onsubmit="submitOrder(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-      <div class="md:col-span-4">
-        <div class="flex items-center justify-between mb-1">
-          <label class="block text-xs font-semibold text-slate-600">商品網址</label>
-          <div class="flex items-center gap-2 text-xs">
-            <a href="https://online.uni-prosperity.com.tw/" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline font-medium">萬家福</a>
-            <span class="text-slate-300">|</span>
-            <a href="https://www.momoshop.com.tw/" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline font-medium">momo</a>
+    <section id="formSection" class="bg-white rounded-lg shadow-sm p-4 border border-slate-200">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <span class="text-xs font-semibold text-slate-600">登記品項（預設 8 列，可只填其中 1～8 列）</span>
+        <div class="flex items-center gap-2 text-xs">
+          <a href="https://online.uni-prosperity.com.tw/" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline font-medium">萬家福</a>
+          <span class="text-slate-300">|</span>
+          <a href="https://www.momoshop.com.tw/" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline font-medium">momo</a>
+        </div>
+      </div>
+
+      <form id="batchOrderForm" onsubmit="submitBatchOrder(event)" class="space-y-3">
+        <div id="batchRowsContainer" class="space-y-2"></div>
+
+        <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+          <div class="text-sm font-semibold text-slate-700">
+            本次填寫合計：<span id="batchTotalDisplay" class="text-lg font-bold text-slate-900">$0</span>
           </div>
+          <button type="submit" id="submitBtn" class="bg-blue-600 hover:bg-blue-700 disabled:bg-slate-400 text-white text-sm font-semibold px-5 py-2 rounded">
+            送出登記
+          </button>
         </div>
-        <div class="relative">
-          <input type="text" id="itemUrl" oninput="handleUrlInput(this.value)" placeholder="貼上商品連結" class="w-full border border-slate-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-blue-500">
-          <span id="parsingTag" class="hidden absolute right-2 top-2 text-xs text-blue-600 font-medium">解析中</span>
-        </div>
+      </form>
+    </section>
+
+    <section class="bg-white rounded-lg shadow-sm border border-slate-200 overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+              <th class="py-3 px-4">姓名</th>
+              <th class="py-3 px-4">商品名稱</th>
+              <th class="py-3 px-4 text-right">單價</th>
+              <th class="py-3 px-4 text-center">數量</th>
+              <th class="py-3 px-4 text-right">小計</th>
+              <th class="py-3 px-4">備註</th>
+              <th class="py-3 px-4 text-center">操作</th>
+            </tr>
+          </thead>
+          <tbody id="orderTableBody" class="divide-y divide-slate-100">
+            <tr><td colspan="7" class="py-6 text-center text-slate-400">載入中</td></tr>
+          </tbody>
+        </table>
       </div>
+    </section>
 
-      <div class="md:col-span-3">
-        <label class="block text-xs font-semibold text-slate-600 mb-1">商品名稱 *</label>
-        <input type="text" id="itemName" required class="w-full border border-slate-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-blue-500">
-      </div>
-
-      <div class="md:col-span-1">
-        <label class="block text-xs font-semibold text-slate-600 mb-1">單價 *</label>
-        <input type="number" id="itemPrice" required min="0" oninput="calcSubtotal()" class="w-full border border-slate-300 rounded px-2.5 py-2 text-sm focus:outline-none focus:border-blue-500">
-      </div>
-
-      <div class="md:col-span-2">
-        <label class="block text-xs font-semibold text-slate-600 mb-1">數量 *</label>
-        <div class="flex items-center border border-slate-300 rounded overflow-hidden">
-          <button type="button" onclick="changeQty(-1)" class="px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-sm font-bold">-</button>
-          <input type="number" id="itemQty" value="1" min="1" required oninput="calcSubtotal()" class="w-full text-center text-sm py-2 focus:outline-none">
-          <button type="button" onclick="changeQty(1)" class="px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-sm font-bold">+</button>
-        </div>
-      </div>
-
-      <div class="md:col-span-2">
-        <label class="block text-xs font-semibold text-slate-600 mb-1">備註（選填）</label>
-        <input type="text" id="itemNote" placeholder="可不填" class="w-full border border-slate-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-blue-500">
-      </div>
-
-      <div class="md:col-span-12 flex items-center justify-between pt-2 border-t border-slate-100">
-        <div class="text-sm font-semibold text-slate-700">
-          小計：<span id="subtotalDisplay" class="text-lg font-bold text-slate-900">$0</span>
-        </div>
-        <button type="submit" id="submitBtn" class="bg-blue-600 hover:bg-blue-700 disabled:bg-slate-400 text-white text-sm font-semibold px-5 py-2 rounded">
-          加入登記
-        </button>
-      </div>
-    </form>
-  </section>
-
-  <section class="bg-white rounded-lg shadow-sm border border-slate-200 overflow-hidden">
-    <div class="overflow-x-auto">
-      <table class="w-full text-left border-collapse text-sm">
-        <thead>
-          <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
-            <th class="py-3 px-4">姓名</th>
-            <th class="py-3 px-4">商品名稱</th>
-            <th class="py-3 px-4 text-right">單價</th>
-            <th class="py-3 px-4 text-center">數量</th>
-            <th class="py-3 px-4 text-right">小計</th>
-            <th class="py-3 px-4">備註</th>
-            <th class="py-3 px-4 text-center">操作</th>
-          </tr>
-        </thead>
-        <tbody id="orderTableBody" class="divide-y divide-slate-100">
-          <tr><td colspan="7" class="py-6 text-center text-slate-400">載入中</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
+  </div>
 </div>
 
+<!-- 編輯 Modal -->
 <div id="editModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
   <div class="bg-white rounded-lg max-w-md w-full p-5 shadow-lg space-y-4">
     <div class="flex justify-between items-center border-b pb-2">
@@ -134,8 +110,11 @@
     <form id="editForm" onsubmit="saveEditItem(event)" class="space-y-3">
       <input type="hidden" id="editRow">
       <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1">商品網址</label>
-        <input type="text" id="editUrl" class="w-full border border-slate-300 rounded px-3 py-2 text-sm">
+        <div class="flex items-center justify-between mb-1">
+          <label class="block text-xs font-semibold text-slate-600">商品網址（更新自動重解析）</label>
+          <span id="editParsingTag" class="hidden text-xs text-blue-600 font-medium">解析中</span>
+        </div>
+        <input type="text" id="editUrl" oninput="handleEditUrlChange(this.value)" class="w-full border border-slate-300 rounded px-3 py-2 text-sm">
       </div>
       <div>
         <label class="block text-xs font-semibold text-slate-600 mb-1">商品名稱 *</label>
@@ -163,6 +142,7 @@
   </div>
 </div>
 
+<!-- 彙整表 Modal -->
 <div id="summaryModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
   <div class="bg-white rounded-lg max-w-3xl w-full p-5 shadow-lg space-y-4 max-h-[85vh] flex flex-col">
     <div class="flex justify-between items-center border-b pb-3">
@@ -189,10 +169,11 @@
   </div>
 </div>
 
+<!-- 統計人管理 Modal -->
 <div id="adminModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-  <div class="bg-white rounded-lg max-w-4xl w-full p-5 shadow-lg space-y-4 max-h-[88vh] flex flex-col">
+  <div class="bg-white rounded-lg max-w-5xl w-full p-5 shadow-lg space-y-4 max-h-[88vh] flex flex-col">
     <div class="flex justify-between items-center border-b pb-2">
-      <h2 class="text-base font-bold text-slate-900">統計人預覽與管理</h2>
+      <h2 class="text-base font-bold text-slate-900">統計人管理</h2>
       <button onclick="closeModal('adminModal')" class="text-slate-500 hover:text-slate-800 text-sm">關閉</button>
     </div>
 
@@ -201,7 +182,7 @@
         <label class="block text-xs font-semibold text-slate-600 mb-1">統計人密碼</label>
         <input type="password" id="adminPwd" class="border border-slate-300 rounded px-3 py-1.5 text-sm">
       </div>
-      <button onclick="adminLoadPreview()" class="bg-blue-600 hover:bg-blue-700 text-white text-sm px-4 py-1.5 rounded font-medium">預覽清單</button>
+      <button onclick="adminLoadPreview()" class="bg-blue-600 hover:bg-blue-700 text-white text-sm px-4 py-1.5 rounded font-medium">預覽全部清單</button>
       <button onclick="adminToggleLock()" id="toggleLockBtn" class="bg-red-600 hover:bg-red-700 text-white text-sm px-4 py-1.5 rounded font-medium">本月結單</button>
     </div>
 
@@ -219,16 +200,17 @@
       <table class="w-full text-left border-collapse text-sm">
         <thead>
           <tr class="bg-slate-50 border-b text-xs font-semibold text-slate-600">
-            <th class="py-2 px-3">登記人</th>
+            <th class="py-2 px-3">姓名</th>
             <th class="py-2 px-3">商品名稱</th>
             <th class="py-2 px-3 text-right">單價</th>
             <th class="py-2 px-3 text-center">數量</th>
             <th class="py-2 px-3 text-right">小計</th>
             <th class="py-2 px-3">備註</th>
+            <th class="py-2 px-3 text-center">操作</th>
           </tr>
         </thead>
         <tbody id="adminPreviewBody" class="divide-y divide-slate-100">
-          <tr><td colspan="6" class="py-4 text-center text-slate-400">輸入密碼後點擊「預覽清單」</td></tr>
+          <tr><td colspan="7" class="py-4 text-center text-slate-400">輸入密碼後點擊「預覽全部清單」</td></tr>
         </tbody>
       </table>
     </div>
@@ -239,17 +221,137 @@
   let currentUser = null;
   let currentItems = [];
   let isLocked = false;
-  let budget = 5000;
-  let lastParsedUrl = "";
+  const rowLastParsedUrl = {};
+  const rowParseTimers = {};
+  let editLastParsedUrl = "";
+  let editParseTimer = null;
 
   window.onload = () => {
+    renderBatchRows();
     initGoogleAuth();
     restoreUser();
-    loadData();
     document.getElementById("monthSelect").addEventListener("change", (e) => {
-      loadData(e.target.value);
+      if (currentUser) loadData(e.target.value);
     });
   };
+
+  function renderBatchRows() {
+    const container = document.getElementById("batchRowsContainer");
+    let html = "";
+    for (let i = 0; i < ROW_COUNT; i++) {
+      html += `
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-center p-2.5 rounded border border-slate-200 bg-slate-50/60">
+          <div class="md:col-span-3 relative">
+            <input type="text" id="url_${i}" oninput="onRowUrlInput(${i}, this.value)" placeholder="商品網址（更新自動解析）" class="w-full border border-slate-300 rounded px-2.5 py-1.5 text-sm bg-white">
+            <span id="parsing_${i}" class="hidden absolute right-2 top-1.5 text-xs text-blue-600 font-medium">解析中</span>
+          </div>
+          <div class="md:col-span-3">
+            <input type="text" id="name_${i}" oninput="calcBatchTotal()" placeholder="商品名稱" class="w-full border border-slate-300 rounded px-2.5 py-1.5 text-sm bg-white">
+          </div>
+          <div class="md:col-span-1">
+            <input type="number" id="price_${i}" min="0" oninput="calcBatchTotal()" placeholder="單價" class="w-full border border-slate-300 rounded px-2 py-1.5 text-sm bg-white">
+          </div>
+          <div class="md:col-span-2">
+            <div class="flex items-center border border-slate-300 rounded overflow-hidden bg-white">
+              <button type="button" onclick="changeRowQty(${i}, -1)" class="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 text-xs font-bold">-</button>
+              <input type="number" id="qty_${i}" value="1" min="1" oninput="calcBatchTotal()" class="w-full text-center text-sm py-1.5 focus:outline-none">
+              <button type="button" onclick="changeRowQty(${i}, 1)" class="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 text-xs font-bold">+</button>
+            </div>
+          </div>
+          <div class="md:col-span-2">
+            <input type="text" id="note_${i}" placeholder="備註（選填）" class="w-full border border-slate-300 rounded px-2.5 py-1.5 text-sm bg-white">
+          </div>
+          <div class="md:col-span-1 text-right font-semibold text-xs text-slate-700">
+            <span id="sub_${i}">$0</span>
+          </div>
+        </div>
+      `;
+    }
+    container.innerHTML = html;
+  }
+
+  function changeRowQty(idx, delta) {
+    const el = document.getElementById(`qty_${idx}`);
+    el.value = Math.max(1, (Number(el.value) || 1) + delta);
+    calcBatchTotal();
+  }
+
+  function calcBatchTotal() {
+    let sum = 0;
+    for (let i = 0; i < ROW_COUNT; i++) {
+      const name = document.getElementById(`name_${i}`).value.trim();
+      const price = Math.max(0, Number(document.getElementById(`price_${i}`).value) || 0);
+      const qty = Math.max(1, Number(document.getElementById(`qty_${i}`).value) || 1);
+      const sub = name ? price * qty : 0;
+      document.getElementById(`sub_${i}`).textContent = "$" + sub.toLocaleString();
+      sum += sub;
+    }
+    document.getElementById("batchTotalDisplay").textContent = "$" + sum.toLocaleString();
+  }
+
+  function onRowUrlInput(idx, val) {
+    clearTimeout(rowParseTimers[idx]);
+    const match = String(val || "").match(/https?:\/\/[^\s]+/i);
+    if (!match) return;
+    const cleanUrl = match[0];
+    if (cleanUrl !== val) {
+      document.getElementById(`url_${idx}`).value = cleanUrl;
+    }
+    if (cleanUrl === rowLastParsedUrl[idx]) return;
+
+    rowParseTimers[idx] = setTimeout(async () => {
+      if (!currentUser) return;
+      rowLastParsedUrl[idx] = cleanUrl;
+      const tag = document.getElementById(`parsing_${idx}`);
+      tag.classList.remove("hidden");
+      try {
+        const res = await apiCall({ action: "parseUrl", idToken: currentUser.idToken, url: cleanUrl });
+        if (res.status === "success" && res.data) {
+          if (res.data.name) {
+            document.getElementById(`name_${idx}`).value = res.data.name;
+          }
+          if (res.data.price) {
+            document.getElementById(`price_${idx}`).value = res.data.price;
+          }
+          calcBatchTotal();
+        }
+      } catch (e) {}
+      finally {
+        tag.classList.add("hidden");
+      }
+    }, 350);
+  }
+
+  function handleEditUrlChange(val) {
+    clearTimeout(editParseTimer);
+    const match = String(val || "").match(/https?:\/\/[^\s]+/i);
+    if (!match) return;
+    const cleanUrl = match[0];
+    if (cleanUrl !== val) {
+      document.getElementById("editUrl").value = cleanUrl;
+    }
+    if (cleanUrl === editLastParsedUrl) return;
+
+    editParseTimer = setTimeout(async () => {
+      if (!currentUser) return;
+      editLastParsedUrl = cleanUrl;
+      const tag = document.getElementById("editParsingTag");
+      tag.classList.remove("hidden");
+      try {
+        const res = await apiCall({ action: "parseUrl", idToken: currentUser.idToken, url: cleanUrl });
+        if (res.status === "success" && res.data) {
+          if (res.data.name) document.getElementById("editName").value = res.data.name;
+          if (res.data.price) {
+            document.getElementById("editPrice").value = res.data.price;
+            calcEditSubtotal();
+          }
+        }
+      } catch (e) {}
+      finally {
+        tag.classList.add("hidden");
+      }
+    }, 350);
+  }
 
   function showBanner(msg, isError = true) {
     const el = document.getElementById("statusBanner");
@@ -284,49 +386,65 @@
     const payload = parseJwt(token);
     const email = (payload.email || "").toLowerCase();
     if (!email.endsWith("@" + ALLOWED_DOMAIN)) {
-      showBanner("僅允許 @" + ALLOWED_DOMAIN + " 帳號登入", true);
+      currentUser = null;
+      localStorage.removeItem("snack_user");
+      updateUserUI();
+      showBanner("僅允許 @" + ALLOWED_DOMAIN + " 帳號檢視與登入", true);
       return;
     }
     hideBanner();
     const rawName = payload.name ? payload.name.trim() : email.split("@")[0];
     currentUser = {
       idToken: token,
-      email: email,
-      displayName: `${rawName} (${email})`
+      name: rawName
     };
     localStorage.setItem("snack_user", JSON.stringify(currentUser));
     updateUserUI();
-    renderTable();
+    loadData();
   }
 
   function restoreUser() {
     const saved = localStorage.getItem("snack_user");
     if (saved) {
       try {
-        currentUser = JSON.parse(saved);
-        updateUserUI();
+        const parsed = JSON.parse(saved);
+        if (parsed && parsed.idToken && parsed.name) {
+          currentUser = parsed;
+          updateUserUI();
+          loadData();
+          return;
+        }
       } catch (e) {}
     }
+    updateUserUI();
   }
 
   function logout() {
     currentUser = null;
+    currentItems = [];
     localStorage.removeItem("snack_user");
     updateUserUI();
-    renderTable();
   }
 
   function updateUserUI() {
     const btn = document.getElementById("googleBtnContainer");
     const info = document.getElementById("userInfo");
     const display = document.getElementById("userDisplay");
+    const gate = document.getElementById("authGateCard");
+    const main = document.getElementById("mainContent");
+
     if (currentUser) {
       btn.classList.add("hidden");
       info.classList.remove("hidden");
-      display.textContent = currentUser.displayName;
+      display.textContent = currentUser.name;
+      gate.classList.add("hidden");
+      main.classList.remove("hidden");
     } else {
       btn.classList.remove("hidden");
       info.classList.add("hidden");
+      display.textContent = "";
+      gate.classList.remove("hidden");
+      main.classList.add("hidden");
     }
   }
 
@@ -360,15 +478,15 @@
   }
 
   async function loadData(month = "") {
+    if (!currentUser) return;
     try {
-      const res = await apiCall({ action: "get", month: month });
+      const res = await apiCall({ action: "get", month: month, idToken: currentUser.idToken });
       if (res.status !== "success") {
         showBanner(res.message || "讀取資料失敗", true);
-        renderTable();
+        if (res.message && res.message.includes("lctech.com.tw")) logout();
         return;
       }
       hideBanner();
-      budget = res.budget || 5000;
       isLocked = Boolean(res.isLocked);
       currentItems = res.items || [];
 
@@ -380,7 +498,6 @@
       renderTable();
     } catch (err) {
       showBanner(err.message || "無法連線至 GAS 後端", true);
-      document.getElementById("orderTableBody").innerHTML = `<tr><td colspan="7" class="py-6 text-center text-red-600">無法載入資料</td></tr>`;
     }
   }
 
@@ -399,56 +516,31 @@
     }
   }
 
-  async function handleUrlInput(val) {
-    const match = val.match(/https?:\/\/[^\s]+/i);
-    if (!match) return;
-    const cleanUrl = match[0];
-    if (cleanUrl !== val) {
-      document.getElementById("itemUrl").value = cleanUrl;
-    }
-    if (cleanUrl === lastParsedUrl) return;
-    lastParsedUrl = cleanUrl;
-
-    const tag = document.getElementById("parsingTag");
-    tag.classList.remove("hidden");
-    try {
-      const res = await apiCall({ action: "parseUrl", url: cleanUrl });
-      if (res.status === "success" && res.data) {
-        if (res.data.name && !document.getElementById("itemName").value) {
-          document.getElementById("itemName").value = res.data.name;
-        }
-        if (res.data.price && !document.getElementById("itemPrice").value) {
-          document.getElementById("itemPrice").value = res.data.price;
-          calcSubtotal();
-        }
-      }
-    } catch (e) {}
-    finally {
-      tag.classList.add("hidden");
-    }
-  }
-
-  function changeQty(delta) {
-    const input = document.getElementById("itemQty");
-    const next = Math.max(1, (Number(input.value) || 1) + delta);
-    input.value = next;
-    calcSubtotal();
-  }
-
-  function calcSubtotal() {
-    const price = Number(document.getElementById("itemPrice").value) || 0;
-    const qty = Math.max(1, Number(document.getElementById("itemQty").value) || 1);
-    document.getElementById("subtotalDisplay").textContent = "$" + (price * qty).toLocaleString();
-  }
-
-  async function submitOrder(e) {
+  async function submitBatchOrder(e) {
     e.preventDefault();
     if (!currentUser) {
-      showBanner("請先登入公司 Google 帳號", true);
+      showBanner("請先登入 @lctech.com.tw 帳號", true);
       return;
     }
     if (isLocked) {
       showBanner("目前月份已結單，需先由統計人取消結單", true);
+      return;
+    }
+
+    const rowsToAdd = [];
+    for (let i = 0; i < ROW_COUNT; i++) {
+      const name = document.getElementById(`name_${i}`).value.trim();
+      const url = document.getElementById(`url_${i}`).value.trim();
+      const price = document.getElementById(`price_${i}`).value;
+      const qty = document.getElementById(`qty_${i}`).value;
+      const note = document.getElementById(`note_${i}`).value.trim();
+      if (name || url) {
+        rowsToAdd.push({ name: name || url, url, price, qty, note });
+      }
+    }
+
+    if (rowsToAdd.length === 0) {
+      showBanner("請至少填寫一筆商品名稱或網址", true);
       return;
     }
 
@@ -458,27 +550,24 @@
 
     try {
       const res = await apiCall({
-        action: "add",
+        action: "addBatch",
         month: month,
         idToken: currentUser.idToken,
-        url: document.getElementById("itemUrl").value,
-        name: document.getElementById("itemName").value,
-        price: document.getElementById("itemPrice").value,
-        qty: document.getElementById("itemQty").value,
-        note: document.getElementById("itemNote").value
+        rows: rowsToAdd
       });
 
       if (res.status === "success") {
         hideBanner();
-        currentItems = res.items;
-        document.getElementById("orderForm").reset();
-        document.getElementById("itemQty").value = 1;
-        lastParsedUrl = "";
-        calcSubtotal();
+        currentItems = res.items || [];
+        document.getElementById("batchOrderForm").reset();
+        for (let i = 0; i < ROW_COUNT; i++) {
+          document.getElementById(`qty_${i}`).value = 1;
+          rowLastParsedUrl[i] = "";
+        }
+        calcBatchTotal();
         renderTable();
       } else {
         showBanner(res.message || "登記失敗", true);
-        if (res.message && res.message.includes("驗證")) logout();
       }
     } catch (err) {
       showBanner(err.message || "送出失敗", true);
@@ -492,7 +581,8 @@
     if (!item) return;
     document.getElementById("editRow").value = item.row;
     document.getElementById("editUrl").value = item.url || "";
-    document.getElementById("editName").value = item.name || "";
+    editLastParsedUrl = item.url || "";
+    document.getElementById("editName").value = item.itemName || "";
     document.getElementById("editPrice").value = item.price || 0;
     document.getElementById("editQty").value = item.qty || 1;
     document.getElementById("editNote").value = item.note || "";
@@ -529,7 +619,7 @@
 
       if (res.status === "success") {
         hideBanner();
-        currentItems = res.items;
+        currentItems = res.items || [];
         closeModal("editModal");
         renderTable();
       } else {
@@ -554,7 +644,7 @@
       });
       if (res.status === "success") {
         hideBanner();
-        currentItems = res.items;
+        currentItems = res.items || [];
         renderTable();
       } else {
         showBanner(res.message || "刪除失敗", true);
@@ -569,22 +659,22 @@
     let total = 0;
 
     if (!currentItems || currentItems.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400">尚無登記資料</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400">尚無你的登記資料</td></tr>`;
     } else {
       tbody.innerHTML = currentItems.map(item => {
         total += item.subtotal;
-        const isOwner = !isLocked && currentUser && currentUser.email === String(item.email || "").toLowerCase();
+        const canModify = !isLocked;
         const nameCell = item.url
-          ? `<a href="${escapeHtml(item.url)}" target="_blank" class="text-blue-600 hover:underline font-medium">${escapeHtml(item.name)}</a>`
-          : `<span class="font-medium">${escapeHtml(item.name)}</span>`;
+          ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline font-medium">${escapeHtml(item.itemName)}</a>`
+          : `<span class="font-medium">${escapeHtml(item.itemName)}</span>`;
 
-        const actionCell = isOwner
+        const actionCell = canModify
           ? `<button onclick="openEditModal(${item.row})" class="text-xs text-blue-600 hover:underline mr-2">編輯</button><button onclick="deleteItem(${item.row})" class="text-xs text-red-600 hover:underline">刪除</button>`
           : "-";
 
         return `
           <tr class="hover:bg-slate-50">
-            <td class="py-2.5 px-4 whitespace-nowrap text-slate-700">${escapeHtml(item.displayName)}</td>
+            <td class="py-2.5 px-4 whitespace-nowrap text-slate-700">${escapeHtml(item.name)}</td>
             <td class="py-2.5 px-4">${nameCell}</td>
             <td class="py-2.5 px-4 text-right whitespace-nowrap">$${item.price.toLocaleString()}</td>
             <td class="py-2.5 px-4 text-center whitespace-nowrap">${item.qty}</td>
@@ -597,20 +687,15 @@
     }
 
     document.getElementById("totalAmount").textContent = "$" + total.toLocaleString();
-    document.getElementById("budgetAmount").textContent = "$" + budget.toLocaleString();
-    const pct = Math.min(100, Math.round((total / budget) * 100));
-    const bar = document.getElementById("budgetBar");
-    bar.style.width = pct + "%";
-    bar.className = `h-2.5 transition-all duration-300 ${total > budget ? "bg-red-600" : "bg-blue-600"}`;
   }
 
   function getAggregatedData() {
     const map = new Map();
     currentItems.forEach(item => {
-      const key = (item.url || item.name).trim();
+      const key = (item.url || item.itemName).trim();
       if (!map.has(key)) {
         map.set(key, {
-          name: item.name,
+          name: item.itemName,
           url: item.url,
           price: item.price,
           qty: 0,
@@ -629,12 +714,16 @@
   }
 
   function openSummaryModal() {
+    if (!currentUser) {
+      showBanner("請先登入 @lctech.com.tw 帳號", true);
+      return;
+    }
     const list = getAggregatedData();
     const tbody = document.getElementById("summaryTableBody");
-    tbody.innerHTML = list.map(item => {
+    tbody.innerHTML = list.length ? list.map(item => {
       const noteText = Object.entries(item.notes).map(([k, v]) => `${k}×${v}`).join("、");
       const nameCell = item.url
-        ? `<a href="${escapeHtml(item.url)}" target="_blank" class="text-blue-600 hover:underline font-medium">${escapeHtml(item.name)}</a>`
+        ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline font-medium">${escapeHtml(item.name)}</a>`
         : escapeHtml(item.name);
       return `
         <tr>
@@ -645,7 +734,7 @@
           <td class="py-2 px-3 text-slate-600">${escapeHtml(noteText)}</td>
         </tr>
       `;
-    }).join("");
+    }).join("") : `<tr><td colspan="5" class="py-4 text-center text-slate-400">尚無資料</td></tr>`;
     document.getElementById("summaryModal").classList.remove("hidden");
   }
 
@@ -677,25 +766,50 @@
         return;
       }
       hideBanner();
-      const items = res.items || [];
-      const total = items.reduce((acc, cur) => acc + (Number(cur.subtotal) || 0), 0);
-      const meta = document.getElementById("adminPreviewMeta");
-      meta.textContent = `月份：${res.month}｜狀態：${res.isLocked ? "已結單" : "進行中"}｜筆數：${items.length}｜總金額：$${total.toLocaleString()} / $${(res.budget || 5000).toLocaleString()}`;
-      meta.classList.remove("hidden");
-
-      const tbody = document.getElementById("adminPreviewBody");
-      tbody.innerHTML = items.length ? items.map(item => `
-        <tr>
-          <td class="py-2 px-3 whitespace-nowrap">${escapeHtml(item.displayName)}</td>
-          <td class="py-2 px-3">${escapeHtml(item.name)}</td>
-          <td class="py-2 px-3 text-right">$${item.price.toLocaleString()}</td>
-          <td class="py-2 px-3 text-center">${item.qty}</td>
-          <td class="py-2 px-3 text-right font-semibold">$${item.subtotal.toLocaleString()}</td>
-          <td class="py-2 px-3">${escapeHtml(item.note)}</td>
-        </tr>
-      `).join("") : `<tr><td colspan="6" class="py-4 text-center text-slate-400">本月尚無資料</td></tr>`;
+      isLocked = Boolean(res.isLocked);
+      updateLockUI();
+      renderAdminTable(res.month, res.items || []);
     } catch (err) {
       showBanner(err.message || "預覽讀取失敗", true);
+    }
+  }
+
+  function renderAdminTable(monthStr, items) {
+    const total = items.reduce((acc, cur) => acc + (Number(cur.subtotal) || 0), 0);
+    const meta = document.getElementById("adminPreviewMeta");
+    meta.textContent = `月份：${monthStr}｜狀態：${isLocked ? "已結單" : "進行中"}｜筆數：${items.length}｜全部總金額：$${total.toLocaleString()}`;
+    meta.classList.remove("hidden");
+
+    const tbody = document.getElementById("adminPreviewBody");
+    tbody.innerHTML = items.length ? items.map(item => `
+      <tr>
+        <td class="py-2 px-3 whitespace-nowrap">${escapeHtml(item.name)}</td>
+        <td class="py-2 px-3">${escapeHtml(item.itemName)}</td>
+        <td class="py-2 px-3 text-right">$${item.price.toLocaleString()}</td>
+        <td class="py-2 px-3 text-center">${item.qty}</td>
+        <td class="py-2 px-3 text-right font-semibold">$${item.subtotal.toLocaleString()}</td>
+        <td class="py-2 px-3">${escapeHtml(item.note)}</td>
+        <td class="py-2 px-3 text-center">
+          <button onclick="adminDeleteItem(${item.row})" class="text-xs text-red-600 hover:underline">刪除</button>
+        </td>
+      </tr>
+    `).join("") : `<tr><td colspan="7" class="py-4 text-center text-slate-400">本月尚無資料</td></tr>`;
+  }
+
+  async function adminDeleteItem(row) {
+    const pwd = document.getElementById("adminPwd").value;
+    const month = document.getElementById("monthSelect").value;
+    try {
+      const res = await apiCall({ action: "adminDelete", month: month, row: row, password: pwd });
+      if (res.status === "success") {
+        hideBanner();
+        renderAdminTable(month, res.items || []);
+        if (currentUser) loadData(month);
+      } else {
+        showBanner(res.message || "刪除失敗", true);
+      }
+    } catch (err) {
+      showBanner(err.message || "刪除失敗", true);
     }
   }
 
@@ -708,7 +822,8 @@
         hideBanner();
         isLocked = res.isLocked;
         updateLockUI();
-        renderTable();
+        if (currentUser) loadData(month);
+        adminLoadPreview();
         showBanner(isLocked ? `已將 ${month} 設為已結單` : `已取消 ${month} 結單`, false);
       } else {
         showBanner(res.message, true);
@@ -730,17 +845,13 @@
         password: pwd
       });
       if (res.status === "success") {
-        budget = res.budget || 5000;
         isLocked = Boolean(res.isLocked);
-        currentItems = res.items || [];
-
         const select = document.getElementById("monthSelect");
         const months = res.months && res.months.length ? res.months : [res.month];
         select.innerHTML = months.map(m => `<option value="${m}" ${m === res.month ? "selected" : ""}>${m}</option>`).join("");
-
         document.getElementById("newMonthInput").value = "";
         updateLockUI();
-        renderTable();
+        if (currentUser) loadData(res.month);
         closeModal("adminModal");
         showBanner(`已建立並切換至 ${res.month} 單`, false);
       } else {
