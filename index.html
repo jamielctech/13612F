@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>辦公室每月零食採購統計系統</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+
+<script>
+  const GAS_API_URL = "https://script.google.com/a/macros/lctech.com.tw/s/AKfycbyZbAsLfC5bUMb60BpA5m0ilzUfCRKpkaBNPASi-5QP1g16H3VIK4CzqaI1gU1CLSvd1g/exec";
+  const GOOGLE_CLIENT_ID = "336585754337-qcpm11ihrgafvlpinatipmsnbs5nmuci.apps.googleusercontent.com";
+  const ALLOWED_DOMAIN = "lctech.com.tw";
+</script>
+
+<div class="max-w-5xl mx-auto p-4 md:p-6 space-y-5">
+
+  <!-- 頂部列 -->
+  <header class="bg-white rounded-lg shadow-sm p-4 flex flex-wrap items-center justify-between gap-4 border border-slate-200">
+    <div class="flex items-center gap-3">
+      <h1 class="text-lg font-bold text-slate-900">辦公室零食採購統計</h1>
+      <select id="monthSelect" class="border border-slate-300 rounded px-2.5 py-1 text-sm font-medium bg-white"></select>
+      <span id="lockBadge" class="hidden px-2.5 py-0.5 text-xs font-semibold rounded bg-red-100 text-red-700">已結單</span>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <div id="g_id_onload"
+           data-client_id=""
+           data-context="signin"
+           data-ux_mode="popup"
+           data-callback="handleCredentialResponse"
+           data-auto_prompt="false">
+      </div>
+      <div id="googleBtnContainer"></div>
+      <div id="userInfo" class="hidden flex items-center gap-2 text-sm">
+        <span id="userDisplay" class="font-medium text-slate-700"></span>
+        <button onclick="logout()" class="text-xs text-slate-500 hover:text-slate-800 underline">登出</button>
+      </div>
+      <button onclick="openSummaryModal()" class="bg-slate-800 hover:bg-slate-700 text-white text-sm px-3 py-1.5 rounded font-medium">彙整表</button>
+      <button onclick="openAdminModal()" class="border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm px-3 py-1.5 rounded font-medium">統計人管理</button>
+    </div>
+  </header>
+
+  <!-- 預算進度 -->
+  <section class="bg-white rounded-lg shadow-sm p-4 border border-slate-200">
+    <div class="flex justify-between items-end mb-2">
+      <span class="text-sm font-semibold text-slate-600">本月累計金額</span>
+      <div class="text-right">
+        <span id="totalAmount" class="text-2xl font-bold text-blue-600">$0</span>
+        <span class="text-sm text-slate-500"> / <span id="budgetAmount">$5,000</span></span>
+      </div>
+    </div>
+    <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+      <div id="budgetBar" class="bg-blue-600 h-2.5 transition-all duration-300" style="width: 0%"></div>
+    </div>
+  </section>
+
+  <!-- 登記表單 -->
+  <section id="formSection" class="bg-white rounded-lg shadow-sm p-4 border border-slate-200">
+    <form id="orderForm" onsubmit="submitOrder(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+      <div class="md:col-span-4">
+        <label class="block text-xs font-semibold text-slate-600 mb-1">商品網址</label>
+        <div class="relative">
+          <input type="text" id="itemUrl" oninput="handleUrlInput(this.value)" placeholder="貼上商品連結" class="w-full border border-slate-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-blue-500">
+          <span id="parsingTag" class="hidden absolute right-2 top-2 text-xs text-blue-600 font-medium">解析中</span>
+        </div>
+      </div>
+
+      <div class="md:col-span-3">
+        <label class="block text-xs font-semibold text-slate-600 mb-1">商品名稱 *</label>
+        <input type="text" id="itemName" required class="w-full border border-slate-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-blue-500">
+      </div>
+
+      <div class="md:col-span-1">
+        <label class="block text-xs font-semibold text-slate-600 mb-1">單價 *</label>
+        <input type="number" id="itemPrice" required min="0" oninput="calcSubtotal()" class="w-full border border-slate-300 rounded px-2.5 py-2 text-sm focus:outline-none focus:border-blue-500">
+      </div>
+
+      <div class="md:col-span-2">
+        <label class="block text-xs font-semibold text-slate-600 mb-1">數量 *</label>
+        <div class="flex items-center border border-slate-300 rounded overflow-hidden">
+          <button type="button" onclick="changeQty(-1)" class="px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-sm font-bold">-</button>
+          <input type="number" id="itemQty" value="1" min="1" required oninput="calcSubtotal()" class="w-full text-center text-sm py-2 focus:outline-none">
+          <button type="button" onclick="changeQty(1)" class="px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-sm font-bold">+</button>
+        </div>
+      </div>
+
+      <div class="md:col-span-2">
+        <label class="block text-xs font-semibold text-slate-600 mb-1">備註</label>
+        <input type="text" id="itemNote" class="w-full border border-slate-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-blue-500">
+      </div>
+
+      <div class="md:col-span-12 flex items-center justify-between pt-2 border-t border-slate-100">
+        <div class="text-sm font-semibold text-slate-700">
+          小計：<span id="subtotalDisplay" class="text-lg font-bold text-slate-900">$0</span>
+        </div>
+        <button type="submit" id="submitBtn" class="bg-blue-600 hover:bg-blue-700 disabled:bg-slate-400 text-white text-sm font-semibold px-5 py-2 rounded">
+          加入登記
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- 登記明細 -->
+  <section class="bg-white rounded-lg shadow-sm border border-slate-200 overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-sm">
+        <thead>
+          <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+            <th class="py-3 px-4">姓名</th>
+            <th class="py-3 px-4">商品名稱</th>
+            <th class="py-3 px-4 text-right">單價</th>
+            <th class="py-3 px-4 text-center">數量</th>
+            <th class="py-3 px-4 text-right">小計</th>
+            <th class="py-3 px-4">備註</th>
+            <th class="py-3 px-4 text-center">操作</th>
+          </tr>
+        </thead>
+        <tbody id="orderTableBody" class="divide-y divide-slate-100"></tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
+
+<!-- 採購彙整表 Modal -->
+<div id="summaryModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+  <div class="bg-white rounded-lg max-w-3xl w-full p-5 shadow-lg space-y-4 max-h-[85vh] flex flex-col">
+    <div class="flex justify-between items-center border-b pb-3">
+      <h2 class="text-base font-bold text-slate-900">採購彙整表</h2>
+      <div class="flex gap-2">
+        <button onclick="copySummaryText()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-1.5 rounded font-medium">複製清單</button>
+        <button onclick="closeModal('summaryModal')" class="text-slate-500 hover:text-slate-800 text-sm px-2">關閉</button>
+      </div>
+    </div>
+    <div class="overflow-y-auto flex-1">
+      <table class="w-full text-left border-collapse text-sm">
+        <thead>
+          <tr class="bg-slate-50 border-b text-xs font-semibold text-slate-600">
+            <th class="py-2 px-3">商品名稱</th>
+            <th class="py-2 px-3 text-right">單價</th>
+            <th class="py-2 px-3 text-center">總數量</th>
+            <th class="py-2 px-3 text-right">總金額</th>
+            <th class="py-2 px-3">備註彙整</th>
+          </tr>
+        </thead>
+        <tbody id="summaryTableBody" class="divide-y divide-slate-100"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- 統計人管理 Modal -->
+<div id="adminModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+  <div class="bg-white rounded-lg max-w-sm w-full p-5 shadow-lg space-y-4">
+    <div class="flex justify-between items-center border-b pb-2">
+      <h2 class="text-base font-bold text-slate-900">統計人管理</h2>
+      <button onclick="closeModal('adminModal')" class="text-slate-500 hover:text-slate-800 text-sm">關閉</button>
+    </div>
+    <div>
+      <label class="block text-xs font-semibold text-slate-600 mb-1">統計人密碼</label>
+      <input type="password" id="adminPwd" class="w-full border border-slate-300 rounded px-3 py-2 text-sm">
+    </div>
+    <div class="grid grid-cols-2 gap-2 pt-2">
+      <button onclick="adminToggleLock()" id="toggleLockBtn" class="bg-red-600 hover:bg-red-700 text-white text-sm py-2 rounded font-medium">本月結單</button>
+      <button onclick="adminCreateNextMonth()" class="bg-slate-800 hover:bg-slate-700 text-white text-sm py-2 rounded font-medium">新增下月分頁</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let currentUser = null;
+  let currentItems = [];
+  let isLocked = false;
+  let budget = 5000;
+  let lastParsedUrl = "";
+
+  window.onload = () => {
+    initGoogleAuth();
+    restoreUser();
+    loadData();
+    document.getElementById("monthSelect").addEventListener("change", (e) => {
+      loadData(e.target.value);
+    });
+  };
+
+  function initGoogleAuth() {
+    if (!window.google || !GOOGLE_CLIENT_ID.includes(".apps.googleusercontent.com")) return;
+    google.accounts.id.initialize({
+      client_id: GOOGLE_CLIENT_ID,
+      callback: handleCredentialResponse,
+      hd: ALLOWED_DOMAIN
+    });
+    google.accounts.id.renderButton(
+      document.getElementById("googleBtnContainer"),
+      { theme: "outline", size: "medium" }
+    );
+  }
+
+  function handleCredentialResponse(response) {
+    const token = response.credential;
+    const payload = parseJwt(token);
+    const email = (payload.email || "").toLowerCase();
+    if (!email.endsWith("@" + ALLOWED_DOMAIN)) {
+      alert("僅允許 @" + ALLOWED_DOMAIN + " 帳號登入");
+      return;
+    }
+    const rawName = payload.name ? payload.name.trim() : email.split("@")[0];
+    currentUser = {
+      idToken: token,
+      email: email,
+      displayName: `${rawName} (${email})`
+    };
+    localStorage.setItem("snack_user", JSON.stringify(currentUser));
+    updateUserUI();
+    renderTable();
+  }
+
+  function restoreUser() {
+    const saved = localStorage.getItem("snack_user");
+    if (saved) {
+      try {
+        currentUser = JSON.parse(saved);
+        updateUserUI();
+      } catch (e) {}
+    }
+  }
+
+  function logout() {
+    currentUser = null;
+    localStorage.removeItem("snack_user");
+    updateUserUI();
+    renderTable();
+  }
+
+  function updateUserUI() {
+    const btn = document.getElementById("googleBtnContainer");
+    const info = document.getElementById("userInfo");
+    const display = document.getElementById("userDisplay");
+    if (currentUser) {
+      btn.classList.add("hidden");
+      info.classList.remove("hidden");
+      display.textContent = currentUser.displayName;
+    } else {
+      btn.classList.remove("hidden");
+      info.classList.add("hidden");
+    }
+  }
+
+  function parseJwt(token) {
+    const base64Url = token.split('.')[1];
+    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    const jsonPayload = decodeURIComponent(atob(base64).split('').map(c =>
+      '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)
+    ).join(''));
+    return JSON.parse(jsonPayload);
+  }
+
+  async function apiCall(payload) {
+    const res = await fetch(GAS_API_URL, {
+      method: "POST",
+      body: JSON.stringify(payload)
+    });
+    return await res.json();
+  }
+
+  async function loadData(month = "") {
+    const res = await apiCall({ action: "get", month: month });
+    if (res.status !== "success") return;
+
+    budget = res.budget || 5000;
+    isLocked = res.isLocked;
+    currentItems = res.items || [];
+
+    const select = document.getElementById("monthSelect");
+    select.innerHTML = res.months.map(m => `<option value="${m}" ${m === res.month ? "selected" : ""}>${m}</option>`).join("");
+
+    updateLockUI();
+    renderTable();
+  }
+
+  function updateLockUI() {
+    const badge = document.getElementById("lockBadge");
+    const submitBtn = document.getElementById("submitBtn");
+    const toggleBtn = document.getElementById("toggleLockBtn");
+    if (isLocked) {
+      badge.classList.remove("hidden");
+      submitBtn.disabled = true;
+      toggleBtn.textContent = "解除結單";
+    } else {
+      badge.classList.add("hidden");
+      submitBtn.disabled = false;
+      toggleBtn.textContent = "本月結單";
+    }
+  }
+
+  async function handleUrlInput(val) {
+    const match = val.match(/https?:\/\/[^\s]+/i);
+    if (!match) return;
+    const cleanUrl = match[0];
+    if (cleanUrl !== val) {
+      document.getElementById("itemUrl").value = cleanUrl;
+    }
+    if (cleanUrl === lastParsedUrl) return;
+    lastParsedUrl = cleanUrl;
+
+    const tag = document.getElementById("parsingTag");
+    tag.classList.remove("hidden");
+    try {
+      const res = await apiCall({ action: "parseUrl", url: cleanUrl });
+      if (res.status === "success" && res.data) {
+        if (res.data.name && !document.getElementById("itemName").value) {
+          document.getElementById("itemName").value = res.data.name;
+        }
+        if (res.data.price && !document.getElementById("itemPrice").value) {
+          document.getElementById("itemPrice").value = res.data.price;
+          calcSubtotal();
+        }
+      }
+    } finally {
+      tag.classList.add("hidden");
+    }
+  }
+
+  function changeQty(delta) {
+    const input = document.getElementById("itemQty");
+    const next = Math.max(1, (Number(input.value) || 1) + delta);
+    input.value = next;
+    calcSubtotal();
+  }
+
+  function calcSubtotal() {
+    const price = Number(document.getElementById("itemPrice").value) || 0;
+    const qty = Math.max(1, Number(document.getElementById("itemQty").value) || 1);
+    document.getElementById("subtotalDisplay").textContent = "$" + (price * qty).toLocaleString();
+  }
+
+  async function submitOrder(e) {
+    e.preventDefault();
+    if (!currentUser) {
+      alert("請先登入公司 Google 帳號");
+      return;
+    }
+    if (isLocked) return;
+
+    const btn = document.getElementById("submitBtn");
+    btn.disabled = true;
+    const month = document.getElementById("monthSelect").value;
+
+    const res = await apiCall({
+      action: "add",
+      month: month,
+      idToken: currentUser.idToken,
+      url: document.getElementById("itemUrl").value,
+      name: document.getElementById("itemName").value,
+      price: document.getElementById("itemPrice").value,
+      qty: document.getElementById("itemQty").value,
+      note: document.getElementById("itemNote").value
+    });
+
+    btn.disabled = false;
+    if (res.status === "success") {
+      currentItems = res.items;
+      document.getElementById("orderForm").reset();
+      document.getElementById("itemQty").value = 1;
+      lastParsedUrl = "";
+      calcSubtotal();
+      renderTable();
+    } else {
+      alert(res.message || "登入已過期，請重新登入");
+      if (res.message && res.message.includes("驗證")) logout();
+    }
+  }
+
+  async function deleteItem(row) {
+    if (!currentUser || isLocked) return;
+    const month = document.getElementById("monthSelect").value;
+    const res = await apiCall({
+      action: "delete",
+      month: month,
+      idToken: currentUser.idToken,
+      row: row
+    });
+    if (res.status === "success") {
+      currentItems = res.items;
+      renderTable();
+    } else {
+      alert(res.message || "刪除失敗");
+    }
+  }
+
+  function renderTable() {
+    const tbody = document.getElementById("orderTableBody");
+    let total = 0;
+
+    tbody.innerHTML = currentItems.map(item => {
+      total += item.subtotal;
+      const canDelete = !isLocked && currentUser && currentUser.email === item.email;
+      const nameCell = item.url
+        ? `<a href="${escapeHtml(item.url)}" target="_blank" class="text-blue-600 hover:underline font-medium">${escapeHtml(item.name)}</a>`
+        : `<span class="font-medium">${escapeHtml(item.name)}</span>`;
+
+      return `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-4 whitespace-nowrap text-slate-700">${escapeHtml(item.displayName)}</td>
+          <td class="py-2.5 px-4">${nameCell}</td>
+          <td class="py-2.5 px-4 text-right whitespace-nowrap">$${item.price.toLocaleString()}</td>
+          <td class="py-2.5 px-4 text-center whitespace-nowrap">${item.qty}</td>
+          <td class="py-2.5 px-4 text-right font-semibold whitespace-nowrap">$${item.subtotal.toLocaleString()}</td>
+          <td class="py-2.5 px-4 text-slate-600">${escapeHtml(item.note)}</td>
+          <td class="py-2.5 px-4 text-center whitespace-nowrap">
+            ${canDelete ? `<button onclick="deleteItem(${item.row})" class="text-xs text-red-600 hover:underline">刪除</button>` : "-"}
+          </td>
+        </tr>
+      `;
+    }).join("");
+
+    document.getElementById("totalAmount").textContent = "$" + total.toLocaleString();
+    document.getElementById("budgetAmount").textContent = "$" + budget.toLocaleString();
+    const pct = Math.min(100, Math.round((total / budget) * 100));
+    const bar = document.getElementById("budgetBar");
+    bar.style.width = pct + "%";
+    bar.className = `h-2.5 transition-all duration-300 ${total > budget ? "bg-red-600" : "bg-blue-600"}`;
+  }
+
+  function getAggregatedData() {
+    const map = new Map();
+    currentItems.forEach(item => {
+      const key = (item.url || item.name).trim();
+      if (!map.has(key)) {
+        map.set(key, {
+          name: item.name,
+          url: item.url,
+          price: item.price,
+          qty: 0,
+          total: 0,
+          notes: {}
+        });
+      }
+      const entry = map.get(key);
+      entry.qty += item.qty;
+      entry.total += item.subtotal;
+      if (item.note) {
+        entry.notes[item.note] = (entry.notes[item.note] || 0) + item.qty;
+      }
+    });
+    return Array.from(map.values());
+  }
+
+  function openSummaryModal() {
+    const list = getAggregatedData();
+    const tbody = document.getElementById("summaryTableBody");
+    tbody.innerHTML = list.map(item => {
+      const noteText = Object.entries(item.notes).map(([k, v]) => `${k}×${v}`).join("、");
+      const nameCell = item.url
+        ? `<a href="${escapeHtml(item.url)}" target="_blank" class="text-blue-600 hover:underline font-medium">${escapeHtml(item.name)}</a>`
+        : escapeHtml(item.name);
+      return `
+        <tr>
+          <td class="py-2 px-3">${nameCell}</td>
+          <td class="py-2 px-3 text-right">$${item.price.toLocaleString()}</td>
+          <td class="py-2 px-3 text-center font-bold">${item.qty}</td>
+          <td class="py-2 px-3 text-right font-semibold">$${item.total.toLocaleString()}</td>
+          <td class="py-2 px-3 text-slate-600">${escapeHtml(noteText)}</td>
+        </tr>
+      `;
+    }).join("");
+    document.getElementById("summaryModal").classList.remove("hidden");
+  }
+
+  function copySummaryText() {
+    const list = getAggregatedData();
+    const lines = list.map(item => {
+      const noteText = Object.entries(item.notes).map(([k, v]) => `${k}×${v}`).join("、");
+      return `${item.name} × ${item.qty} ($${item.total.toLocaleString()})${noteText ? "｜備註：" + noteText : ""}`;
+    });
+    navigator.clipboard.writeText(lines.join("\n"));
+    alert("已複製");
+  }
+
+  function openAdminModal() {
+    document.getElementById("adminModal").classList.remove("hidden");
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.add("hidden");
+  }
+
+  async function adminToggleLock() {
+    const pwd = document.getElementById("adminPwd").value;
+    const month = document.getElementById("monthSelect").value;
+    const res = await apiCall({ action: "toggleLock", month: month, password: pwd });
+    if (res.status === "success") {
+      isLocked = res.isLocked;
+      updateLockUI();
+      renderTable();
+      closeModal("adminModal");
+    } else {
+      alert(res.message);
+    }
+  }
+
+  async function adminCreateNextMonth() {
+    const pwd = document.getElementById("adminPwd").value;
+    const month = document.getElementById("monthSelect").value;
+    const res = await apiCall({ action: "createNextMonth", month: month, password: pwd });
+    if (res.status === "success") {
+      closeModal("adminModal");
+      loadData(res.month);
+    } else {
+      alert(res.message);
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str || "").replace(/[&<>"']/g, m => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+  }
+</script>
+</body>
+</html>
