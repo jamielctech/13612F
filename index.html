@@ -388,29 +388,30 @@
 
     <div class="overflow-y-auto flex-1 space-y-4 pr-1">
       <!-- 1. 全體商品彙整 -->
-      <div id="adminSummaryBox" class="hidden rounded p-3 space-y-2 border" style="background-color: var(--sage-soft); border-color: var(--border-stone);">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold" style="color: var(--ink-charcoal);">1. 全體商品彙整</span>
+      <div id="adminSummaryBox" class="hidden rounded p-3 space-y-3 border" style="background-color: var(--sage-soft); border-color: var(--border-stone);">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-bold" style="color: var(--ink-charcoal);">1. 全體商品彙整（依平台排序）</span>
           <button onclick="copyAdminSummaryText()" class="sage-primary-btn text-xs px-3 py-1 rounded font-medium">複製彙整</button>
         </div>
+        <div id="adminPlatformStats" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
         <div class="overflow-x-auto bg-white">
           <table class="default-html-table">
             <colgroup>
+              <col class="col-sum-platform">
               <col class="col-sum-item">
               <col class="col-sum-price">
               <col class="col-sum-qty">
               <col class="col-sum-total">
               <col class="col-sum-note">
-              <col class="col-sum-platform">
             </colgroup>
             <thead>
               <tr>
+                <th style="text-align: center;">平台</th>
                 <th>商品名稱</th>
                 <th style="text-align: right;">單價</th>
                 <th style="text-align: center;">商品數量</th>
                 <th style="text-align: right;">總金額</th>
                 <th>備註</th>
-                <th style="text-align: center;">平台</th>
               </tr>
             </thead>
             <tbody id="adminSummaryBody"></tbody>
@@ -1298,16 +1299,30 @@
     updateCombinedTotalDisplay();
   }
 
+  function getPlatformSortRank(platformName) {
+    const p = String(platformName || "").trim();
+    if (p === "萬家福") return 1;
+    if (p === "momo") return 2;
+    if (p) return 3;
+    return 4;
+  }
+
+  function getPlatformDisplayName(platformName) {
+    const p = String(platformName || "").trim();
+    return p || "其他／未標示";
+  }
+
   function getAggregatedData(itemsList) {
     const map = new Map();
     (itemsList || []).forEach(item => {
       const cleanUrl = stripQuery(item.url || "");
-      const key = (cleanUrl || item.itemName).trim();
+      const plat = detectPlatform(cleanUrl);
+      const key = `${plat}::${(cleanUrl || item.itemName).trim()}`;
       if (!map.has(key)) {
         map.set(key, {
           name: item.itemName,
           url: cleanUrl,
-          platform: detectPlatform(cleanUrl),
+          platform: plat,
           price: item.price,
           qty: 0,
           total: 0,
@@ -1317,14 +1332,45 @@
       const entry = map.get(key);
       entry.qty += item.qty;
       entry.total += item.subtotal;
-      if (!entry.platform) {
-        entry.platform = detectPlatform(cleanUrl);
+      if (!entry.platform && plat) {
+        entry.platform = plat;
       }
       if (item.note) {
         entry.notes[item.note] = (entry.notes[item.note] || 0) + item.qty;
       }
     });
-    return Array.from(map.values());
+    return Array.from(map.values()).sort((a, b) => {
+      const rankDiff = getPlatformSortRank(a.platform) - getPlatformSortRank(b.platform);
+      if (rankDiff !== 0) return rankDiff;
+      const platCmp = getPlatformDisplayName(a.platform).localeCompare(getPlatformDisplayName(b.platform), "zh-Hant");
+      if (platCmp !== 0) return platCmp;
+      return String(a.name || "").localeCompare(String(b.name || ""), "zh-Hant");
+    });
+  }
+
+  function getPlatformTotals(list) {
+    const statMap = new Map();
+    (list || []).forEach(item => {
+      const label = getPlatformDisplayName(item.platform);
+      if (!statMap.has(label)) {
+        statMap.set(label, {
+          platform: label,
+          rawPlatform: item.platform || "",
+          total: 0,
+          qty: 0,
+          count: 0
+        });
+      }
+      const st = statMap.get(label);
+      st.total += Number(item.total) || 0;
+      st.qty += Number(item.qty) || 0;
+      st.count += 1;
+    });
+    return Array.from(statMap.values()).sort((a, b) => {
+      const rankDiff = getPlatformSortRank(a.rawPlatform) - getPlatformSortRank(b.rawPlatform);
+      if (rankDiff !== 0) return rankDiff;
+      return a.platform.localeCompare(b.platform, "zh-Hant");
+    });
   }
 
   function openAdminModal() {
@@ -1377,6 +1423,23 @@
 
   function renderAdminSummaryTable() {
     const list = getAggregatedData(adminAllItems);
+    const platStats = getPlatformTotals(list);
+    const statsEl = document.getElementById("adminPlatformStats");
+
+    if (platStats.length) {
+      statsEl.innerHTML = platStats.map(st => `
+        <div class="rounded px-3 py-2 bg-white border flex items-center justify-between gap-2" style="border-color: var(--border-stone);">
+          <div>
+            <div class="text-xs font-bold" style="color: var(--ink-charcoal);">${escapeHtml(st.platform)}</div>
+            <div class="text-[11px]" style="color: var(--ink-muted);">品項 ${st.count} 種／共 ${st.qty.toLocaleString()} 件</div>
+          </div>
+          <div class="text-sm font-bold" style="color: var(--sage-deep);">$${st.total.toLocaleString()}</div>
+        </div>
+      `).join("");
+    } else {
+      statsEl.innerHTML = `<div class="rounded px-3 py-2 bg-white border text-xs" style="border-color: var(--border-stone); color: var(--ink-muted);">尚無平台金額統計</div>`;
+    }
+
     const tbody = document.getElementById("adminSummaryBody");
     tbody.innerHTML = list.length ? list.map(item => {
       const noteText = Object.entries(item.notes).map(([k, v]) => `${k}×${v}`).join("、");
@@ -1384,14 +1447,15 @@
       const nameCell = safeUrl
         ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" style="color: var(--sage-deep); font-weight: 600; text-decoration: underline;">${escapeHtml(item.name)}</a>`
         : escapeHtml(item.name);
+      const platLabel = getPlatformDisplayName(item.platform);
       return `
         <tr>
+          <td style="text-align: center; font-weight: 600;">${escapeHtml(platLabel)}</td>
           <td>${nameCell}</td>
           <td style="text-align: right;">$${item.price.toLocaleString()}</td>
           <td style="text-align: center; font-weight: 700;">${item.qty}</td>
           <td style="text-align: right; font-weight: 600;">$${item.total.toLocaleString()}</td>
           <td style="color: var(--ink-muted);">${escapeHtml(noteText)}</td>
-          <td style="text-align: center;">${escapeHtml(item.platform)}</td>
         </tr>
       `;
     }).join("") : `<tr><td colspan="6" style="text-align: center; padding: 12px; color: var(--ink-muted);">尚無資料</td></tr>`;
@@ -1400,13 +1464,16 @@
 
   function copyAdminSummaryText() {
     const list = getAggregatedData(adminAllItems);
-    const lines = list.map(item => {
+    const platStats = getPlatformTotals(list);
+    const statLines = platStats.map(st => `${st.platform}小計：$${st.total.toLocaleString()}（${st.qty}件）`);
+    const itemLines = list.map(item => {
       const noteText = Object.entries(item.notes).map(([k, v]) => `${k}×${v}`).join("、");
-      const platText = item.platform ? `｜平台：${item.platform}` : "";
-      return `${item.name} × ${item.qty} ($${item.total.toLocaleString()})${noteText ? "｜備註：" + noteText : ""}${platText}`;
+      const platLabel = getPlatformDisplayName(item.platform);
+      return `[${platLabel}] ${item.name} × ${item.qty} ($${item.total.toLocaleString()})${noteText ? "｜備註：" + noteText : ""}`;
     });
-    navigator.clipboard.writeText(lines.join("\n"));
-    showAdminBanner("已複製全體彙整清單", false);
+    const combined = [...statLines, "---", ...itemLines].join("\n");
+    navigator.clipboard.writeText(combined);
+    showAdminBanner("已複製各平台統計與全體彙整清單", false);
   }
 
   function renderAdminView(monthStr) {
