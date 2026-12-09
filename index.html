@@ -196,7 +196,8 @@
   <header class="card-surface rounded-lg p-4 flex flex-wrap items-center justify-between gap-4 border">
     <div class="flex items-center gap-3">
       <h1 class="text-lg font-bold" style="color: var(--ink-charcoal);">136-12F</h1>
-      <select id="monthSelect" class="rounded px-2.5 py-1 text-sm font-medium bg-white border" style="border-color: var(--border-stone); color: var(--ink-charcoal);"></select>
+      <select id="monthSelect" class="hidden rounded px-2.5 py-1 text-sm font-medium bg-white border" style="border-color: var(--border-stone); color: var(--ink-charcoal);"></select>
+      <span id="currentMonthLabel" class="text-sm font-medium" style="color: var(--ink-muted);"></span>
       <span id="lockBadge" class="hidden px-2.5 py-0.5 text-xs font-semibold rounded" style="background-color: var(--sage-soft); color: var(--sage-deep);">已結單</span>
     </div>
 
@@ -378,8 +379,8 @@
 
     <div class="flex flex-wrap items-end gap-3 pt-2 border-t" style="border-color: var(--border-stone);">
       <div>
-        <label class="block text-xs font-semibold mb-1" style="color: var(--ink-muted);">新增月份單（如 12月 或 2026-12）</label>
-        <input type="text" id="newMonthInput" placeholder="12月" class="rounded px-3 py-1.5 text-sm w-44 border bg-white" style="border-color: var(--border-stone);">
+        <label class="block text-xs font-semibold mb-1" style="color: var(--ink-muted);">新增月份單（格式：YYYY-MM，如 2026-12）</label>
+        <input type="text" id="newMonthInput" placeholder="2026-12" maxlength="7" class="rounded px-3 py-1.5 text-sm w-44 border bg-white" style="border-color: var(--border-stone);">
       </div>
       <button onclick="adminCreateMonth()" class="rounded px-4 py-1.5 text-sm font-medium text-white" style="background-color: var(--ink-charcoal);">建立月份分頁</button>
     </div>
@@ -391,7 +392,15 @@
       <div id="adminSummaryBox" class="hidden rounded p-3 space-y-3 border" style="background-color: var(--sage-soft); border-color: var(--border-stone);">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="text-xs font-bold" style="color: var(--ink-charcoal);">1. 全體商品彙整（依平台排序）</span>
-          <button onclick="copyAdminSummaryText()" class="sage-primary-btn text-xs px-3 py-1 rounded font-medium">複製彙整</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="openLinksPlatformSelect" class="rounded px-2 py-1 text-xs font-medium bg-white border" style="border-color: var(--border-stone); color: var(--ink-charcoal);">
+              <option value="ALL">全部平台</option>
+              <option value="萬家福">萬家福</option>
+              <option value="momo">momo</option>
+            </select>
+            <button type="button" onclick="openAllSummaryLinks()" class="rounded px-3 py-1 text-xs font-semibold border bg-white" style="border-color: var(--sage-main); color: var(--sage-deep);">開啟所有連結</button>
+            <button onclick="copyAdminSummaryText()" class="sage-primary-btn text-xs px-3 py-1 rounded font-medium">複製彙整</button>
+          </div>
         </div>
         <div id="adminPlatformStats" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
         <div class="overflow-x-auto bg-white">
@@ -964,11 +973,15 @@
       frequentItems = Array.isArray(res.frequentItems) ? res.frequentItems : [];
 
       const select = document.getElementById("monthSelect");
+      const monthLabel = document.getElementById("currentMonthLabel");
       const months = res.months && res.months.length ? res.months : (res.month ? [res.month] : []);
       if (months.length > 0) {
         select.innerHTML = months.map(m => `<option value="${m}" ${m === res.month ? "selected" : ""}>${m}</option>`).join("");
       } else {
         select.innerHTML = `<option value="">尚無月份單</option>`;
+      }
+      if (monthLabel) {
+        monthLabel.textContent = res.month ? `（${res.month}）` : "";
       }
 
       updateLockUI();
@@ -1267,7 +1280,7 @@
     const tbody = document.getElementById("orderTableBody");
 
     if (isLocked) {
-      tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 24px; color: var(--ink-muted);">本月已結單，不開放讀取與異動</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 28px; font-size: 15px; font-weight: 700; color: var(--sage-deep);">本月已結單</td></tr>`;
     } else if (!currentItems || currentItems.length === 0) {
       tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 24px; color: var(--ink-muted);">尚無登記資料</td></tr>`;
     } else {
@@ -1286,9 +1299,9 @@
           <tr>
             <td>${escapeHtml(item.name)}</td>
             <td>${nameCell}</td>
-            <td style="text-align: right;">$${item.price.toLocaleString()}</td>
-            <td style="text-align: center;">${item.qty}</td>
-            <td style="text-align: right; font-weight: 600;">$${item.subtotal.toLocaleString()}</td>
+            <td style="text-align: right;">$${Number(item.price || 0).toLocaleString()}</td>
+            <td style="text-align: center;">${Number(item.qty || 0)}</td>
+            <td style="text-align: right; font-weight: 600;">$${Number(item.subtotal || 0).toLocaleString()}</td>
             <td style="color: var(--ink-muted);">${escapeHtml(item.note)}</td>
             <td style="text-align: center;">${actionCell}</td>
           </tr>
@@ -1409,9 +1422,9 @@
       isLocked = Boolean(res.isLocked);
       if (res.frequentEnabled !== undefined) frequentEnabled = Boolean(res.frequentEnabled);
       if (Array.isArray(res.frequentItems)) frequentItems = res.frequentItems;
-      adminAllItems = isLocked ? [] : (res.items || []);
-      adminUserTotals = isLocked ? [] : (res.userTotals || []);
-      adminGrandTotal = isLocked ? 0 : (Number(res.grandTotal) || 0);
+      adminAllItems = res.items || [];
+      adminUserTotals = res.userTotals || [];
+      adminGrandTotal = Number(res.grandTotal) || 0;
       updateLockUI();
       updateFrequentToggleUI();
       renderAdminView(res.month);
@@ -1452,14 +1465,54 @@
         <tr>
           <td style="text-align: center; font-weight: 600;">${escapeHtml(platLabel)}</td>
           <td>${nameCell}</td>
-          <td style="text-align: right;">$${item.price.toLocaleString()}</td>
-          <td style="text-align: center; font-weight: 700;">${item.qty}</td>
-          <td style="text-align: right; font-weight: 600;">$${item.total.toLocaleString()}</td>
+          <td style="text-align: right;">$${Number(item.price || 0).toLocaleString()}</td>
+          <td style="text-align: center; font-weight: 700;">${Number(item.qty || 0)}</td>
+          <td style="text-align: right; font-weight: 600;">$${Number(item.total || 0).toLocaleString()}</td>
           <td style="color: var(--ink-muted);">${escapeHtml(noteText)}</td>
         </tr>
       `;
     }).join("") : `<tr><td colspan="6" style="text-align: center; padding: 12px; color: var(--ink-muted);">尚無資料</td></tr>`;
     document.getElementById("adminSummaryBox").classList.remove("hidden");
+  }
+
+  function openAllSummaryLinks() {
+    const sel = document.getElementById("openLinksPlatformSelect");
+    const targetPlat = sel ? sel.value : "ALL";
+    const list = getAggregatedData(adminAllItems);
+    const seenUrls = new Set();
+    const urls = [];
+
+    list.forEach(item => {
+      const cleanUrl = isSafeHttpUrl(item.url) ? stripQuery(item.url) : "";
+      if (!cleanUrl) return;
+      const plat = detectPlatform(cleanUrl);
+      if (targetPlat !== "ALL" && plat !== targetPlat) return;
+      if (!seenUrls.has(cleanUrl)) {
+        seenUrls.add(cleanUrl);
+        urls.push(cleanUrl);
+      }
+    });
+
+    if (urls.length === 0) {
+      const label = targetPlat === "ALL" ? "彙整清單" : targetPlat;
+      showAdminBanner(`${label}沒有可開啟的商品連結`, true);
+      return;
+    }
+
+    let blockedCount = 0;
+    urls.forEach(u => {
+      const win = window.open(u, "_blank", "noopener,noreferrer");
+      if (!win || win.closed) {
+        blockedCount += 1;
+      }
+    });
+
+    const platLabel = targetPlat === "ALL" ? "全部平台" : targetPlat;
+    if (blockedCount > 0) {
+      showAdminBanner(`已嘗試開啟 ${platLabel} ${urls.length} 個連結，其中 ${blockedCount} 個被瀏覽器彈窗阻擋（請允許此網站開啟彈出視窗）`, true);
+    } else {
+      showAdminBanner(`已開啟 ${platLabel} ${urls.length} 個商品連結`, false);
+    }
   }
 
   function copyAdminSummaryText() {
@@ -1477,22 +1530,17 @@
   }
 
   function renderAdminView(monthStr) {
+    const activeMonth = monthStr || document.getElementById("monthSelect").value;
     const meta = document.getElementById("adminPreviewMeta");
     const userTotalsBox = document.getElementById("adminUserTotalsBox");
     const summaryBox = document.getElementById("adminSummaryBox");
     const listBox = document.getElementById("adminListBox");
 
-    if (isLocked) {
-      meta.textContent = `月份：${monthStr}｜狀態：已結單（已結單月份不讀取明細，點選上方「取消結單」可恢復檢視）`;
-      meta.classList.remove("hidden");
-      userTotalsBox.classList.add("hidden");
-      summaryBox.classList.add("hidden");
-      listBox.classList.add("hidden");
-      return;
-    }
-
-    meta.textContent = `月份：${monthStr}｜狀態：進行中｜筆數：${adminAllItems.length}｜所有訂單總價：$${adminGrandTotal.toLocaleString()}`;
+    const statusText = isLocked ? "已結單（可檢視整理與商品連結）" : "進行中";
+    meta.textContent = `月份：${activeMonth}｜狀態：${statusText}｜筆數：${adminAllItems.length}｜所有訂單總價：$${adminGrandTotal.toLocaleString()}`;
     meta.classList.remove("hidden");
+    summaryBox.classList.remove("hidden");
+    userTotalsBox.classList.remove("hidden");
     listBox.classList.remove("hidden");
 
     renderAdminSummaryTable();
@@ -1506,10 +1554,13 @@
         <td style="text-align: right; font-weight: 700; color: var(--sage-deep);">$${(Number(u.total) || 0).toLocaleString()}</td>
       </tr>
     `).join("") : `<tr><td colspan="3" style="text-align: center; padding: 12px; color: var(--ink-muted);">尚無資料</td></tr>`;
-    userTotalsBox.classList.remove("hidden");
 
     const tbody = document.getElementById("adminPreviewBody");
     tbody.innerHTML = adminAllItems.length ? adminAllItems.map(item => {
+      const safeUrl = isSafeHttpUrl(item.url) ? stripQuery(item.url) : "";
+      const itemNameCell = safeUrl
+        ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" style="color: var(--sage-deep); font-weight: 600; text-decoration: underline;">${escapeHtml(item.itemName)}</a>`
+        : escapeHtml(item.itemName);
       const safeId = escapeHtml(item.itemId || "");
       const delBtn = safeId
         ? `<button type="button" onclick="adminDeleteItem('${safeId}')" style="color: var(--ink-charcoal); text-decoration: underline; font-size: 12px;">刪除</button>`
@@ -1517,10 +1568,10 @@
       return `
         <tr>
           <td>${escapeHtml(item.name)}</td>
-          <td>${escapeHtml(item.itemName)}</td>
-          <td style="text-align: right;">$${item.price.toLocaleString()}</td>
-          <td style="text-align: center;">${item.qty}</td>
-          <td style="text-align: right; font-weight: 600;">$${item.subtotal.toLocaleString()}</td>
+          <td>${itemNameCell}</td>
+          <td style="text-align: right;">$${Number(item.price || 0).toLocaleString()}</td>
+          <td style="text-align: center;">${Number(item.qty || 0)}</td>
+          <td style="text-align: right; font-weight: 600;">$${Number(item.subtotal || 0).toLocaleString()}</td>
           <td style="color: var(--ink-muted);">${escapeHtml(item.note)}</td>
           <td style="text-align: center;">${delBtn}</td>
         </tr>
@@ -1626,6 +1677,11 @@
     }
   }
 
+  function isValidYearMonth(val) {
+    const m = String(val || "").trim().match(/^(\d{4})-(0[1-9]|1[0-2])$/);
+    return Boolean(m);
+  }
+
   async function adminCreateMonth() {
     if (!currentUser || currentUser.email !== ADMIN_EMAIL) return;
     if (isTokenExpired(currentUser.idToken)) {
@@ -1633,7 +1689,11 @@
       return;
     }
     const currentMonth = document.getElementById("monthSelect").value;
-    const newMonthRaw = document.getElementById("newMonthInput").value;
+    const newMonthRaw = document.getElementById("newMonthInput").value.trim();
+    if (!isValidYearMonth(newMonthRaw)) {
+      showAdminBanner("月份格式必須為 YYYY-MM（例如 2026-12）", true);
+      return;
+    }
     try {
       const res = await apiCall({
         action: "createMonth",
