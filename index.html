@@ -78,7 +78,6 @@
       cursor: not-allowed;
     }
 
-    /* 預設 HTML 表格樣式與欄寬調整：商品數量更窄、備註寬度一半 */
     .default-html-table {
       width: 100%;
       border-collapse: collapse;
@@ -122,8 +121,12 @@
     .col-sum-total { width: 15%; }
     .col-sum-note { width: 24%; }
 
+    .col-user-name { width: 45%; }
+    .col-user-count { width: 25%; }
+    .col-user-total { width: 30%; }
+
     @keyframes funnelPulse {
-      0%, 100% { transform: scaleY(0.88); opacity: 0.75; }
+      0%, 100% { transform: scaleY(0.86); opacity: 0.78; }
       50% { transform: scaleY(1.08); opacity: 1; }
     }
     @keyframes funnelDrop {
@@ -133,10 +136,10 @@
     }
     .funnel-anim {
       transform-origin: center;
-      animation: funnelPulse 1.1s ease-in-out infinite;
+      animation: funnelPulse 0.65s ease-in-out infinite;
     }
     .funnel-drop {
-      animation: funnelDrop 0.9s ease-in-out infinite;
+      animation: funnelDrop 0.55s ease-in-out infinite;
     }
   </style>
 </head>
@@ -163,6 +166,7 @@
 
     <div class="flex flex-wrap items-center gap-2">
       <div id="googleBtnContainer"></div>
+      <button onclick="triggerGoogleSignIn()" id="reauthBtn" class="hidden rounded px-3 py-1.5 text-xs font-semibold border" style="border-color: var(--sage-main); color: var(--sage-deep); background-color: var(--sage-soft);">重新 Google 登入</button>
       <div id="userInfo" class="hidden flex items-center gap-2 text-sm mr-1">
         <span id="userDisplay" class="font-medium" style="color: var(--ink-charcoal);"></span>
         <button onclick="logout()" class="text-xs underline" style="color: var(--ink-muted);">登出</button>
@@ -252,6 +256,21 @@
   </div>
 </div>
 
+<!-- 刪除確認 Modal -->
+<div id="deleteConfirmModal" class="hidden fixed inset-0 bg-black/45 flex items-center justify-center p-4 z-50">
+  <div class="card-surface rounded-lg max-w-sm w-full p-5 shadow-lg space-y-4 border">
+    <div class="flex justify-between items-center border-b pb-2" style="border-color: var(--border-stone);">
+      <h2 class="text-base font-bold" style="color: var(--ink-charcoal);">確認刪除</h2>
+      <button type="button" onclick="cancelDeleteItem()" class="text-sm" style="color: var(--ink-muted);">關閉</button>
+    </div>
+    <p id="deleteConfirmMessage" class="text-sm" style="color: var(--ink-charcoal);">確定要刪除這筆登記項目嗎？</p>
+    <div class="flex justify-end gap-2 pt-2">
+      <button type="button" onclick="cancelDeleteItem()" class="rounded px-4 py-1.5 text-sm font-medium border" style="border-color: var(--border-stone); color: var(--ink-charcoal); background-color: var(--surface-card);">取消</button>
+      <button type="button" id="confirmDeleteBtn" onclick="executeConfirmedDelete()" class="rounded px-4 py-1.5 text-sm font-medium text-white" style="background-color: var(--ink-charcoal);">確定刪除</button>
+    </div>
+  </div>
+</div>
+
 <!-- 編輯 Modal -->
 <div id="editModal" class="hidden fixed inset-0 bg-black/45 flex items-center justify-center p-4 z-50">
   <div class="card-surface rounded-lg max-w-md w-full p-5 shadow-lg space-y-4 border">
@@ -260,7 +279,7 @@
       <button onclick="closeModal('editModal')" class="text-sm" style="color: var(--ink-muted);">關閉</button>
     </div>
     <form id="editForm" onsubmit="saveEditItem(event)" class="space-y-3">
-      <input type="hidden" id="editRow">
+      <input type="hidden" id="editItemId">
       <div>
         <div class="flex items-center justify-between mb-1">
           <label class="block text-xs font-semibold" style="color: var(--ink-muted);">商品網址</label>
@@ -321,58 +340,84 @@
 
     <div id="adminPreviewMeta" class="hidden text-sm font-semibold px-3 py-2 rounded border" style="background-color: var(--bg-warm-stone); border-color: var(--border-stone); color: var(--ink-charcoal);"></div>
 
-    <div id="adminSummaryBox" class="hidden rounded p-3 space-y-2 border" style="background-color: var(--sage-soft); border-color: var(--border-stone);">
-      <div class="flex items-center justify-between">
-        <span class="text-xs font-bold" style="color: var(--ink-charcoal);">全體商品彙整</span>
-        <button onclick="copyAdminSummaryText()" class="sage-primary-btn text-xs px-3 py-1 rounded font-medium">複製彙整</button>
+    <div class="overflow-y-auto flex-1 space-y-4 pr-1">
+      <div id="adminUserTotalsBox" class="hidden rounded p-3 space-y-2 border" style="background-color: var(--bg-warm-stone); border-color: var(--border-stone);">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-bold" style="color: var(--ink-charcoal);">各別使用者累積金額</span>
+          <span class="text-sm font-bold" style="color: var(--sage-deep);">所有訂單總價：<span id="adminGrandTotalText">$0</span></span>
+        </div>
+        <div class="overflow-x-auto bg-white">
+          <table class="default-html-table">
+            <colgroup>
+              <col class="col-user-name">
+              <col class="col-user-count">
+              <col class="col-user-total">
+            </colgroup>
+            <thead>
+              <tr>
+                <th>姓名</th>
+                <th style="text-align: center;">登記筆數</th>
+                <th style="text-align: right;">累積總價</th>
+              </tr>
+            </thead>
+            <tbody id="adminUserTotalsBody"></tbody>
+          </table>
+        </div>
       </div>
-      <div class="overflow-x-auto">
+
+      <div id="adminSummaryBox" class="hidden rounded p-3 space-y-2 border" style="background-color: var(--sage-soft); border-color: var(--border-stone);">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold" style="color: var(--ink-charcoal);">全體商品彙整</span>
+          <button onclick="copyAdminSummaryText()" class="sage-primary-btn text-xs px-3 py-1 rounded font-medium">複製彙整</button>
+        </div>
+        <div class="overflow-x-auto bg-white">
+          <table class="default-html-table">
+            <colgroup>
+              <col class="col-sum-item">
+              <col class="col-sum-price">
+              <col class="col-sum-qty">
+              <col class="col-sum-total">
+              <col class="col-sum-note">
+            </colgroup>
+            <thead>
+              <tr>
+                <th>商品名稱</th>
+                <th style="text-align: right;">單價</th>
+                <th style="text-align: center;">商品數量</th>
+                <th style="text-align: right;">總金額</th>
+                <th>備註</th>
+              </tr>
+            </thead>
+            <tbody id="adminSummaryBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="adminListBox" class="overflow-x-auto">
         <table class="default-html-table">
           <colgroup>
-            <col class="col-sum-item">
-            <col class="col-sum-price">
-            <col class="col-sum-qty">
-            <col class="col-sum-total">
-            <col class="col-sum-note">
+            <col class="col-admin-name">
+            <col class="col-admin-item">
+            <col class="col-admin-price">
+            <col class="col-admin-qty">
+            <col class="col-admin-sub">
+            <col class="col-admin-note">
+            <col class="col-admin-action">
           </colgroup>
           <thead>
             <tr>
+              <th>姓名</th>
               <th>商品名稱</th>
               <th style="text-align: right;">單價</th>
               <th style="text-align: center;">商品數量</th>
-              <th style="text-align: right;">總金額</th>
+              <th style="text-align: right;">小計</th>
               <th>備註</th>
+              <th style="text-align: center;">操作</th>
             </tr>
           </thead>
-          <tbody id="adminSummaryBody"></tbody>
+          <tbody id="adminPreviewBody"></tbody>
         </table>
       </div>
-    </div>
-
-    <div class="overflow-y-auto flex-1">
-      <table class="default-html-table">
-        <colgroup>
-          <col class="col-admin-name">
-          <col class="col-admin-item">
-          <col class="col-admin-price">
-          <col class="col-admin-qty">
-          <col class="col-admin-sub">
-          <col class="col-admin-note">
-          <col class="col-admin-action">
-        </colgroup>
-        <thead>
-          <tr>
-            <th>姓名</th>
-            <th>商品名稱</th>
-            <th style="text-align: right;">單價</th>
-            <th style="text-align: center;">商品數量</th>
-            <th style="text-align: right;">小計</th>
-            <th>備註</th>
-            <th style="text-align: center;">操作</th>
-          </tr>
-        </thead>
-        <tbody id="adminPreviewBody"></tbody>
-      </table>
     </div>
   </div>
 </div>
@@ -381,8 +426,12 @@
   let currentUser = null;
   let currentItems = [];
   let adminAllItems = [];
+  let adminUserTotals = [];
+  let adminGrandTotal = 0;
   let isLocked = false;
+  let needsReauth = false;
   let pendingAction = null;
+  let pendingDeleteState = null;
   const rowLastParsedUrl = {};
   const rowParseTimers = {};
   let editLastParsedUrl = "";
@@ -418,13 +467,15 @@
 
   function triggerGoogleSignIn(nextAction = null) {
     pendingAction = nextAction;
+    needsReauth = true;
+    updateUserUI();
+    showBanner("登入已逾時，請點擊「重新 Google 登入」或完成驗證", true);
     if (window.google && google.accounts && google.accounts.id) {
       google.accounts.id.prompt((notification) => {
         if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
           const btnEl = document.getElementById("googleBtnContainer");
           if (btnEl) {
             btnEl.classList.remove("hidden");
-            btnEl.scrollIntoView({ behavior: "smooth", block: "center" });
           }
         }
       });
@@ -445,28 +496,28 @@
     let html = "";
     for (let i = 0; i < ROW_COUNT; i++) {
       html += `
-        <div class="flex flex-col md:flex-row md:items-center gap-2 p-2.5 rounded border" style="border-color: var(--border-stone); background-color: var(--bg-warm-stone);">
-          <div class="relative md:w-[24%] min-w-0">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-center p-2.5 rounded border" style="border-color: var(--border-stone); background-color: var(--bg-warm-stone);">
+          <div class="md:col-span-3 relative">
             <input type="text" id="url_${i}" oninput="onRowUrlInput(${i}, this.value)" placeholder="商品網址（必填資料）" class="w-full rounded px-2.5 py-1.5 text-sm bg-white border pr-8" style="border-color: var(--border-stone);">
             <span id="parsing_${i}" class="hidden absolute right-2 top-1.5">${FUNNEL_SVG}</span>
           </div>
-          <div class="md:w-[29%] min-w-0">
+          <div class="md:col-span-3">
             <input type="text" id="name_${i}" oninput="clearSubmitError(); calcBatchTotal();" placeholder="商品名稱（必填資料）" class="w-full rounded px-2.5 py-1.5 text-sm bg-white border" style="border-color: var(--border-stone);">
           </div>
-          <div class="md:w-[11%] min-w-0">
-            <input type="number" id="price_${i}" min="0" oninput="clearSubmitError(); calcBatchTotal();" placeholder="單價（必填資料）" class="w-full rounded px-2 py-1.5 text-sm bg-white border" style="border-color: var(--border-stone);">
+          <div class="md:col-span-1">
+            <input type="number" id="price_${i}" min="0" oninput="clearSubmitError(); calcBatchTotal();" placeholder="單價（必填資料）" class="w-full rounded px-2.5 py-1.5 text-sm bg-white border" style="border-color: var(--border-stone);">
           </div>
-          <div class="md:w-[92px] shrink-0">
+          <div class="md:col-span-2">
             <div class="flex items-center rounded overflow-hidden bg-white border" style="border-color: var(--border-stone);">
-              <button type="button" onclick="changeRowQty(${i}, -1)" class="px-1.5 py-1.5 text-xs font-bold shrink-0" style="background-color: var(--surface-card); color: var(--ink-charcoal);">-</button>
-              <input type="number" id="qty_${i}" value="1" min="1" oninput="clearSubmitError(); calcBatchTotal();" placeholder="必填資料" class="w-full text-center text-sm py-1.5 px-0.5 focus:outline-none">
-              <button type="button" onclick="changeRowQty(${i}, 1)" class="px-1.5 py-1.5 text-xs font-bold shrink-0" style="background-color: var(--surface-card); color: var(--ink-charcoal);">+</button>
+              <button type="button" onclick="changeRowQty(${i}, -1)" class="px-2 py-1.5 text-xs font-bold" style="background-color: var(--surface-card); color: var(--ink-charcoal);">-</button>
+              <input type="number" id="qty_${i}" value="1" min="1" oninput="clearSubmitError(); calcBatchTotal();" placeholder="必填資料" class="w-full text-center text-sm py-1.5 focus:outline-none">
+              <button type="button" onclick="changeRowQty(${i}, 1)" class="px-2 py-1.5 text-xs font-bold" style="background-color: var(--surface-card); color: var(--ink-charcoal);">+</button>
             </div>
           </div>
-          <div class="md:w-[13%] min-w-0">
+          <div class="md:col-span-2">
             <input type="text" id="note_${i}" placeholder="備註" class="w-full rounded px-2.5 py-1.5 text-sm bg-white border" style="border-color: var(--border-stone);">
           </div>
-          <div class="md:flex-1 text-right font-semibold text-xs whitespace-nowrap" style="color: var(--ink-charcoal);">
+          <div class="md:col-span-1 text-right font-semibold text-xs" style="color: var(--ink-charcoal);">
             <span id="sub_${i}">$0</span>
           </div>
         </div>
@@ -557,7 +608,7 @@
       finally {
         tag.classList.add("hidden");
       }
-    }, 350);
+    }, 150);
   }
 
   function handleEditUrlChange(val) {
@@ -600,7 +651,7 @@
       finally {
         tag.classList.add("hidden");
       }
-    }, 350);
+    }, 150);
   }
 
   function showBanner(msg, isError = true) {
@@ -641,11 +692,13 @@
     const email = (payload.email || "").toLowerCase();
     if (!email.endsWith("@" + ALLOWED_DOMAIN)) {
       currentUser = null;
+      needsReauth = false;
       localStorage.removeItem("snack_user");
       updateUserUI();
       showBanner("僅允許 @" + ALLOWED_DOMAIN + " 帳號", true);
       return;
     }
+    needsReauth = false;
     hideBanner();
     const rawName = payload.name ? payload.name.trim() : email.split("@")[0];
     currentUser = {
@@ -687,7 +740,11 @@
     currentUser = null;
     currentItems = [];
     adminAllItems = [];
+    adminUserTotals = [];
+    adminGrandTotal = 0;
+    needsReauth = false;
     pendingAction = null;
+    pendingDeleteState = null;
     localStorage.removeItem("snack_user");
     if (window.google && google.accounts && google.accounts.id) {
       google.accounts.id.disableAutoSelect();
@@ -697,6 +754,7 @@
 
   function updateUserUI() {
     const btn = document.getElementById("googleBtnContainer");
+    const reauthBtn = document.getElementById("reauthBtn");
     const info = document.getElementById("userInfo");
     const display = document.getElementById("userDisplay");
     const gate = document.getElementById("authGateCard");
@@ -709,6 +767,11 @@
       display.textContent = currentUser.name;
       gate.classList.add("hidden");
       main.classList.remove("hidden");
+      if (needsReauth || isTokenExpired(currentUser.idToken)) {
+        reauthBtn.classList.remove("hidden");
+      } else {
+        reauthBtn.classList.add("hidden");
+      }
       if (currentUser.email === ADMIN_EMAIL) {
         adminBtn.classList.remove("hidden");
       } else {
@@ -717,6 +780,7 @@
       }
     } else {
       btn.classList.remove("hidden");
+      reauthBtn.classList.add("hidden");
       info.classList.add("hidden");
       display.textContent = "";
       gate.classList.remove("hidden");
@@ -773,11 +837,15 @@
       }
       hideBanner();
       isLocked = Boolean(res.isLocked);
-      currentItems = res.items || [];
+      currentItems = isLocked ? [] : (res.items || []);
 
       const select = document.getElementById("monthSelect");
-      const months = res.months && res.months.length ? res.months : [res.month];
-      select.innerHTML = months.map(m => `<option value="${m}" ${m === res.month ? "selected" : ""}>${m}</option>`).join("");
+      const months = res.months && res.months.length ? res.months : (res.month ? [res.month] : []);
+      if (months.length > 0) {
+        select.innerHTML = months.map(m => `<option value="${m}" ${m === res.month ? "selected" : ""}>${m}</option>`).join("");
+      } else {
+        select.innerHTML = `<option value="">尚無月份單</option>`;
+      }
 
       updateLockUI();
       renderTable();
@@ -790,13 +858,16 @@
     const badge = document.getElementById("lockBadge");
     const submitBtn = document.getElementById("submitBtn");
     const toggleBtn = document.getElementById("toggleLockBtn");
+    const formSection = document.getElementById("formSection");
     if (isLocked) {
       badge.classList.remove("hidden");
       submitBtn.disabled = true;
+      formSection.classList.add("hidden");
       toggleBtn.textContent = "取消結單";
     } else {
       badge.classList.add("hidden");
       submitBtn.disabled = false;
+      formSection.classList.remove("hidden");
       toggleBtn.textContent = "本月結單";
     }
   }
@@ -879,11 +950,12 @@
     }
   }
 
-  function openEditModal(rowIndex) {
+  function openEditModal(itemId) {
+    if (isLocked) return;
     clearEditError();
-    const item = currentItems.find(x => x.row === rowIndex);
+    const item = currentItems.find(x => x.itemId === itemId);
     if (!item) return;
-    document.getElementById("editRow").value = item.row;
+    document.getElementById("editItemId").value = item.itemId;
     const cleanUrl = stripQuery(item.url || "");
     document.getElementById("editUrl").value = cleanUrl;
     editLastParsedUrl = cleanUrl;
@@ -911,11 +983,12 @@
     }
     if (isLocked) return;
 
+    const itemId = document.getElementById("editItemId").value.trim();
     const url = stripQuery(document.getElementById("editUrl").value);
     const name = document.getElementById("editName").value.trim();
     const priceRaw = document.getElementById("editPrice").value.trim();
     const qtyRaw = document.getElementById("editQty").value.trim();
-    if (!url || !name || priceRaw === "" || isNaN(Number(priceRaw)) || Number(priceRaw) < 0 || qtyRaw === "" || isNaN(Number(qtyRaw)) || Number(qtyRaw) < 1) {
+    if (!itemId || !url || !name || priceRaw === "" || isNaN(Number(priceRaw)) || Number(priceRaw) < 0 || qtyRaw === "" || isNaN(Number(qtyRaw)) || Number(qtyRaw) < 1) {
       setEditError("缺少必填資料");
       return;
     }
@@ -929,7 +1002,7 @@
         action: "update",
         month: month,
         idToken: currentUser.idToken,
-        row: Number(document.getElementById("editRow").value),
+        itemId: itemId,
         url: url,
         name: name,
         price: Number(priceRaw),
@@ -957,26 +1030,58 @@
     }
   }
 
-  async function deleteItem(row) {
+  function openDeleteConfirmModal(mode, itemId, labelText = "") {
+    if (!itemId) return;
+    pendingDeleteState = { mode: mode, itemId: itemId };
+    const msgEl = document.getElementById("deleteConfirmMessage");
+    msgEl.textContent = labelText
+      ? `確定要刪除「${labelText}」這筆登記項目嗎？`
+      : "確定要刪除這筆登記項目嗎？";
+    document.getElementById("confirmDeleteBtn").disabled = false;
+    document.getElementById("deleteConfirmModal").classList.remove("hidden");
+  }
+
+  function cancelDeleteItem() {
+    pendingDeleteState = null;
+    document.getElementById("deleteConfirmModal").classList.add("hidden");
+  }
+
+  async function executeConfirmedDelete() {
+    if (!pendingDeleteState) return;
+    const { mode, itemId } = pendingDeleteState;
+    const btn = document.getElementById("confirmDeleteBtn");
+    btn.disabled = true;
+    try {
+      if (mode === "admin") {
+        await performAdminDelete(itemId);
+      } else {
+        await performUserDelete(itemId);
+      }
+    } finally {
+      cancelDeleteItem();
+    }
+  }
+
+  async function performUserDelete(itemId) {
     if (!currentUser || isTokenExpired(currentUser.idToken)) {
-      triggerGoogleSignIn(() => deleteItem(row));
+      triggerGoogleSignIn(() => performUserDelete(itemId));
       return;
     }
-    if (isLocked) return;
+    if (isLocked || !itemId) return;
     const month = document.getElementById("monthSelect").value;
     try {
       const res = await apiCall({
         action: "delete",
         month: month,
         idToken: currentUser.idToken,
-        row: row
+        itemId: itemId
       });
       if (res.status === "success") {
         hideBanner();
         currentItems = res.items || [];
         renderTable();
       } else if (res.code === "AUTH_REQUIRED") {
-        triggerGoogleSignIn(() => deleteItem(row));
+        triggerGoogleSignIn(() => performUserDelete(itemId));
       } else {
         showBanner(res.message || "刪除失敗", true);
       }
@@ -985,23 +1090,31 @@
     }
   }
 
+  function deleteItem(itemId) {
+    if (isLocked || !itemId) return;
+    const target = currentItems.find(x => x.itemId === itemId);
+    openDeleteConfirmModal("user", itemId, target ? target.itemName : "");
+  }
+
   function renderTable() {
     const tbody = document.getElementById("orderTableBody");
     let total = 0;
 
-    if (!currentItems || currentItems.length === 0) {
+    if (isLocked) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 24px; color: var(--ink-muted);">本月已結單，不開放讀取與異動</td></tr>`;
+    } else if (!currentItems || currentItems.length === 0) {
       tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 24px; color: var(--ink-muted);">尚無登記資料</td></tr>`;
     } else {
       tbody.innerHTML = currentItems.map(item => {
         total += item.subtotal;
-        const canModify = !isLocked;
         const safeUrl = isSafeHttpUrl(item.url) ? stripQuery(item.url) : "";
         const nameCell = safeUrl
           ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" style="color: var(--sage-deep); font-weight: 600; text-decoration: underline;">${escapeHtml(item.itemName)}</a>`
           : `<span style="font-weight: 600;">${escapeHtml(item.itemName)}</span>`;
 
-        const actionCell = canModify
-          ? `<button onclick="openEditModal(${item.row})" style="color: var(--sage-deep); text-decoration: underline; margin-right: 8px; font-size: 12px;">編輯</button><button onclick="deleteItem(${item.row})" style="color: var(--ink-charcoal); text-decoration: underline; font-size: 12px;">刪除</button>`
+        const safeId = escapeHtml(item.itemId || "");
+        const actionCell = safeId
+          ? `<button onclick="openEditModal('${safeId}')" style="color: var(--sage-deep); text-decoration: underline; margin-right: 8px; font-size: 12px;">編輯</button><button onclick="deleteItem('${safeId}')" style="color: var(--ink-charcoal); text-decoration: underline; font-size: 12px;">刪除</button>`
           : "-";
 
         return `
@@ -1049,6 +1162,7 @@
   function openAdminModal() {
     if (!currentUser || currentUser.email !== ADMIN_EMAIL) return;
     document.getElementById("adminModal").classList.remove("hidden");
+    adminLoadPreview();
   }
 
   function closeModal(id) {
@@ -1078,9 +1192,11 @@
       }
       hideBanner();
       isLocked = Boolean(res.isLocked);
-      adminAllItems = res.items || [];
+      adminAllItems = isLocked ? [] : (res.items || []);
+      adminUserTotals = isLocked ? [] : (res.userTotals || []);
+      adminGrandTotal = isLocked ? 0 : (Number(res.grandTotal) || 0);
       updateLockUI();
-      renderAdminTable(res.month, adminAllItems);
+      renderAdminView(res.month);
     } catch (err) {
       showBanner(err.message || "讀取失敗", true);
     }
@@ -1088,8 +1204,13 @@
 
   async function adminOpenSummary() {
     if (!currentUser || currentUser.email !== ADMIN_EMAIL) return;
+    if (isLocked) {
+      showBanner("本月已結單，請先取消結單再檢視彙整", true);
+      return;
+    }
     if (!adminAllItems.length) {
       await adminLoadPreview();
+      if (isLocked) return;
     }
     const list = getAggregatedData(adminAllItems);
     const tbody = document.getElementById("adminSummaryBody");
@@ -1122,32 +1243,60 @@
     showBanner("已複製全體彙整清單", false);
   }
 
-  function renderAdminTable(monthStr, items) {
-    const total = items.reduce((acc, cur) => acc + (Number(cur.subtotal) || 0), 0);
+  function renderAdminView(monthStr) {
     const meta = document.getElementById("adminPreviewMeta");
-    meta.textContent = `月份：${monthStr}｜狀態：${isLocked ? "已結單" : "進行中"}｜筆數：${items.length}｜全部總金額：$${total.toLocaleString()}`;
+    const userTotalsBox = document.getElementById("adminUserTotalsBox");
+    const summaryBox = document.getElementById("adminSummaryBox");
+    const listBox = document.getElementById("adminListBox");
+
+    if (isLocked) {
+      meta.textContent = `月份：${monthStr}｜狀態：已結單（已結單月份不讀取明細，點選上方「取消結單」可恢復檢視）`;
+      meta.classList.remove("hidden");
+      userTotalsBox.classList.add("hidden");
+      summaryBox.classList.add("hidden");
+      listBox.classList.add("hidden");
+      return;
+    }
+
+    meta.textContent = `月份：${monthStr}｜狀態：進行中｜筆數：${adminAllItems.length}｜所有訂單總價：$${adminGrandTotal.toLocaleString()}`;
     meta.classList.remove("hidden");
+    listBox.classList.remove("hidden");
+
+    document.getElementById("adminGrandTotalText").textContent = "$" + adminGrandTotal.toLocaleString();
+    const userBody = document.getElementById("adminUserTotalsBody");
+    userBody.innerHTML = adminUserTotals.length ? adminUserTotals.map(u => `
+      <tr>
+        <td style="font-weight: 600;">${escapeHtml(u.name)}</td>
+        <td style="text-align: center;">${u.count}</td>
+        <td style="text-align: right; font-weight: 700; color: var(--sage-deep);">$${(Number(u.total) || 0).toLocaleString()}</td>
+      </tr>
+    `).join("") : `<tr><td colspan="3" style="text-align: center; padding: 12px; color: var(--ink-muted);">尚無資料</td></tr>`;
+    userTotalsBox.classList.remove("hidden");
 
     const tbody = document.getElementById("adminPreviewBody");
-    tbody.innerHTML = items.length ? items.map(item => `
-      <tr>
-        <td>${escapeHtml(item.name)}</td>
-        <td>${escapeHtml(item.itemName)}</td>
-        <td style="text-align: right;">$${item.price.toLocaleString()}</td>
-        <td style="text-align: center;">${item.qty}</td>
-        <td style="text-align: right; font-weight: 600;">$${item.subtotal.toLocaleString()}</td>
-        <td style="color: var(--ink-muted);">${escapeHtml(item.note)}</td>
-        <td style="text-align: center;">
-          <button onclick="adminDeleteItem(${item.row})" style="color: var(--ink-charcoal); text-decoration: underline; font-size: 12px;">刪除</button>
-        </td>
-      </tr>
-    `).join("") : `<tr><td colspan="7" style="text-align: center; padding: 16px; color: var(--ink-muted);">本月尚無資料</td></tr>`;
+    tbody.innerHTML = adminAllItems.length ? adminAllItems.map(item => {
+      const safeId = escapeHtml(item.itemId || "");
+      const delBtn = safeId
+        ? `<button onclick="adminDeleteItem('${safeId}')" style="color: var(--ink-charcoal); text-decoration: underline; font-size: 12px;">刪除</button>`
+        : "-";
+      return `
+        <tr>
+          <td>${escapeHtml(item.name)}</td>
+          <td>${escapeHtml(item.itemName)}</td>
+          <td style="text-align: right;">$${item.price.toLocaleString()}</td>
+          <td style="text-align: center;">${item.qty}</td>
+          <td style="text-align: right; font-weight: 600;">$${item.subtotal.toLocaleString()}</td>
+          <td style="color: var(--ink-muted);">${escapeHtml(item.note)}</td>
+          <td style="text-align: center;">${delBtn}</td>
+        </tr>
+      `;
+    }).join("") : `<tr><td colspan="7" style="text-align: center; padding: 16px; color: var(--ink-muted);">本月尚無資料</td></tr>`;
   }
 
-  async function adminDeleteItem(row) {
-    if (!currentUser || currentUser.email !== ADMIN_EMAIL) return;
+  async function performAdminDelete(itemId) {
+    if (!currentUser || currentUser.email !== ADMIN_EMAIL || !itemId) return;
     if (isTokenExpired(currentUser.idToken)) {
-      triggerGoogleSignIn(() => adminDeleteItem(row));
+      triggerGoogleSignIn(() => performAdminDelete(itemId));
       return;
     }
     const month = document.getElementById("monthSelect").value;
@@ -1155,25 +1304,33 @@
       const res = await apiCall({
         action: "adminDelete",
         month: month,
-        row: row,
+        itemId: itemId,
         idToken: currentUser.idToken
       });
       if (res.status === "success") {
         hideBanner();
         adminAllItems = res.items || [];
-        renderAdminTable(month, adminAllItems);
+        adminUserTotals = res.userTotals || [];
+        adminGrandTotal = Number(res.grandTotal) || 0;
+        renderAdminView(month);
         if (!document.getElementById("adminSummaryBox").classList.contains("hidden")) {
           adminOpenSummary();
         }
         if (currentUser) loadData(month);
       } else if (res.code === "AUTH_REQUIRED") {
-        triggerGoogleSignIn(() => adminDeleteItem(row));
+        triggerGoogleSignIn(() => performAdminDelete(itemId));
       } else {
         showBanner(res.message || "刪除失敗", true);
       }
     } catch (err) {
       showBanner(err.message || "刪除失敗", true);
     }
+  }
+
+  function adminDeleteItem(itemId) {
+    if (!currentUser || currentUser.email !== ADMIN_EMAIL || !itemId) return;
+    const target = adminAllItems.find(x => x.itemId === itemId);
+    openDeleteConfirmModal("admin", itemId, target ? target.itemName : "");
   }
 
   async function adminToggleLock() {
@@ -1191,11 +1348,13 @@
       });
       if (res.status === "success") {
         hideBanner();
-        isLocked = res.isLocked;
-        adminAllItems = res.items || adminAllItems;
+        isLocked = Boolean(res.isLocked);
+        adminAllItems = isLocked ? [] : (res.items || []);
+        adminUserTotals = isLocked ? [] : (res.userTotals || []);
+        adminGrandTotal = isLocked ? 0 : (Number(res.grandTotal) || 0);
         updateLockUI();
+        renderAdminView(month);
         if (currentUser) loadData(month);
-        renderAdminTable(month, adminAllItems);
         showBanner(isLocked ? `已將 ${month} 設為已結單` : `已取消 ${month} 結單`, false);
       } else if (res.code === "AUTH_REQUIRED") {
         triggerGoogleSignIn(() => adminToggleLock());
@@ -1225,6 +1384,8 @@
       if (res.status === "success") {
         isLocked = Boolean(res.isLocked);
         adminAllItems = res.items || [];
+        adminUserTotals = res.userTotals || [];
+        adminGrandTotal = Number(res.grandTotal) || 0;
         const select = document.getElementById("monthSelect");
         const months = res.months && res.months.length ? res.months : [res.month];
         select.innerHTML = months.map(m => `<option value="${m}" ${m === res.month ? "selected" : ""}>${m}</option>`).join("");
