@@ -1105,7 +1105,7 @@
       if (res.status === "success") {
         clearSubmitError();
         hideBanner();
-        currentItems = res.items || [];
+        currentItems = isLocked ? [] : (res.items || []);
         if (res.frequentEnabled !== undefined) frequentEnabled = Boolean(res.frequentEnabled);
         if (Array.isArray(res.frequentItems)) frequentItems = res.frequentItems;
         document.getElementById("batchOrderForm").reset();
@@ -1422,9 +1422,9 @@
       isLocked = Boolean(res.isLocked);
       if (res.frequentEnabled !== undefined) frequentEnabled = Boolean(res.frequentEnabled);
       if (Array.isArray(res.frequentItems)) frequentItems = res.frequentItems;
-      adminAllItems = res.items || [];
-      adminUserTotals = res.userTotals || [];
-      adminGrandTotal = Number(res.grandTotal) || 0;
+      adminAllItems = isLocked ? [] : (res.items || []);
+      adminUserTotals = isLocked ? [] : (res.userTotals || []);
+      adminGrandTotal = isLocked ? 0 : (Number(res.grandTotal) || 0);
       updateLockUI();
       updateFrequentToggleUI();
       renderAdminView(res.month);
@@ -1465,9 +1465,9 @@
         <tr>
           <td style="text-align: center; font-weight: 600;">${escapeHtml(platLabel)}</td>
           <td>${nameCell}</td>
-          <td style="text-align: right;">$${Number(item.price || 0).toLocaleString()}</td>
-          <td style="text-align: center; font-weight: 700;">${Number(item.qty || 0)}</td>
-          <td style="text-align: right; font-weight: 600;">$${Number(item.total || 0).toLocaleString()}</td>
+          <td style="text-align: right;">$${item.price.toLocaleString()}</td>
+          <td style="text-align: center; font-weight: 700;">${item.qty}</td>
+          <td style="text-align: right; font-weight: 600;">$${item.total.toLocaleString()}</td>
           <td style="color: var(--ink-muted);">${escapeHtml(noteText)}</td>
         </tr>
       `;
