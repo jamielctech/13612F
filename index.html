@@ -298,7 +298,7 @@
 </div>
 
 <!-- 刪除確認 Modal -->
-<div id="deleteConfirmModal" class="hidden fixed inset-0 bg-black/45 flex items-center justify-center p-4 z-50">
+<div id="deleteConfirmModal" class="hidden fixed inset-0 bg-black/45 flex items-center justify-center p-4 z-[60]">
   <div class="card-surface rounded-lg max-w-sm w-full p-5 shadow-lg space-y-4 border">
     <div class="flex justify-between items-center border-b pb-2" style="border-color: var(--border-stone);">
       <h2 class="text-base font-bold" style="color: var(--ink-charcoal);">確認刪除</h2>
@@ -313,7 +313,7 @@
 </div>
 
 <!-- 編輯 Modal -->
-<div id="editModal" class="hidden fixed inset-0 bg-black/45 flex items-center justify-center p-4 z-50">
+<div id="editModal" class="hidden fixed inset-0 bg-black/45 flex items-center justify-center p-4 z-[60]">
   <div class="card-surface rounded-lg max-w-md w-full p-5 shadow-lg space-y-4 border">
     <div class="flex justify-between items-center border-b pb-2" style="border-color: var(--border-stone);">
       <h2 class="text-base font-bold" style="color: var(--ink-charcoal);">編輯登記項目</h2>
@@ -359,11 +359,16 @@
 
 <!-- 統計人管理 Modal -->
 <div id="adminModal" class="hidden fixed inset-0 bg-black/45 flex items-center justify-center p-4 z-50">
-  <div class="card-surface rounded-lg max-w-5xl w-full p-5 shadow-lg space-y-4 max-h-[88vh] flex flex-col border">
+  <div id="adminModalCard" class="card-surface rounded-lg max-w-5xl w-full p-5 shadow-lg space-y-4 max-h-[88vh] flex flex-col border transition-all">
     <div class="flex justify-between items-center border-b pb-2" style="border-color: var(--border-stone);">
       <h2 class="text-base font-bold" style="color: var(--ink-charcoal);">統計人管理</h2>
-      <button onclick="closeModal('adminModal')" class="text-sm" style="color: var(--ink-muted);">關閉</button>
+      <div class="flex items-center gap-3">
+        <button type="button" id="adminMaximizeBtn" onclick="toggleAdminMaximize()" class="rounded px-2.5 py-1 text-xs font-semibold border" style="border-color: var(--border-stone); color: var(--ink-charcoal); background-color: var(--bg-warm-stone);">最大化</button>
+        <button type="button" onclick="closeModal('adminModal')" class="text-sm" style="color: var(--ink-muted);">關閉</button>
+      </div>
     </div>
+
+    <div id="adminModalBanner" class="hidden rounded px-3 py-2 text-xs font-semibold border"></div>
 
     <div class="flex flex-wrap items-center gap-3">
       <button onclick="adminLoadPreview()" class="sage-primary-btn text-sm px-4 py-1.5 rounded font-medium">重新整理</button>
@@ -382,33 +387,10 @@
     <div id="adminPreviewMeta" class="hidden text-sm font-semibold px-3 py-2 rounded border" style="background-color: var(--bg-warm-stone); border-color: var(--border-stone); color: var(--ink-charcoal);"></div>
 
     <div class="overflow-y-auto flex-1 space-y-4 pr-1">
-      <div id="adminUserTotalsBox" class="hidden rounded p-3 space-y-2 border" style="background-color: var(--bg-warm-stone); border-color: var(--border-stone);">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-xs font-bold" style="color: var(--ink-charcoal);">各別使用者累積金額</span>
-          <span class="text-sm font-bold" style="color: var(--sage-deep);">所有訂單總價：<span id="adminGrandTotalText">$0</span></span>
-        </div>
-        <div class="overflow-x-auto bg-white">
-          <table class="default-html-table">
-            <colgroup>
-              <col class="col-user-name">
-              <col class="col-user-count">
-              <col class="col-user-total">
-            </colgroup>
-            <thead>
-              <tr>
-                <th>姓名</th>
-                <th style="text-align: center;">登記筆數</th>
-                <th style="text-align: right;">累積總價</th>
-              </tr>
-            </thead>
-            <tbody id="adminUserTotalsBody"></tbody>
-          </table>
-        </div>
-      </div>
-
+      <!-- 1. 全體商品彙整 -->
       <div id="adminSummaryBox" class="hidden rounded p-3 space-y-2 border" style="background-color: var(--sage-soft); border-color: var(--border-stone);">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-bold" style="color: var(--ink-charcoal);">全體商品彙整</span>
+          <span class="text-xs font-bold" style="color: var(--ink-charcoal);">1. 全體商品彙整</span>
           <button onclick="copyAdminSummaryText()" class="sage-primary-btn text-xs px-3 py-1 rounded font-medium">複製彙整</button>
         </div>
         <div class="overflow-x-auto bg-white">
@@ -436,7 +418,34 @@
         </div>
       </div>
 
-      <div id="adminListBox" class="overflow-x-auto">
+      <!-- 2. 各別使用者累積金額 -->
+      <div id="adminUserTotalsBox" class="hidden rounded p-3 space-y-2 border" style="background-color: var(--bg-warm-stone); border-color: var(--border-stone);">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-bold" style="color: var(--ink-charcoal);">2. 各別使用者累積金額</span>
+          <span class="text-sm font-bold" style="color: var(--sage-deep);">所有訂單總價：<span id="adminGrandTotalText">$0</span></span>
+        </div>
+        <div class="overflow-x-auto bg-white">
+          <table class="default-html-table">
+            <colgroup>
+              <col class="col-user-name">
+              <col class="col-user-count">
+              <col class="col-user-total">
+            </colgroup>
+            <thead>
+              <tr>
+                <th>姓名</th>
+                <th style="text-align: center;">登記筆數</th>
+                <th style="text-align: right;">累積總價</th>
+              </tr>
+            </thead>
+            <tbody id="adminUserTotalsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 3. 每筆訂單 -->
+      <div id="adminListBox" class="rounded p-3 space-y-2 border overflow-x-auto" style="background-color: var(--surface-card); border-color: var(--border-stone);">
+        <div class="text-xs font-bold" style="color: var(--ink-charcoal);">3. 每筆訂單</div>
         <table class="default-html-table">
           <colgroup>
             <col class="col-admin-name">
@@ -475,6 +484,7 @@
   let adminUserTotals = [];
   let adminGrandTotal = 0;
   let isLocked = false;
+  let isAdminMaximized = false;
   let needsReauth = false;
   let pendingAction = null;
   let pendingDeleteState = null;
@@ -499,6 +509,48 @@
       if (currentUser) loadData(e.target.value);
     });
   };
+
+  function toggleAdminMaximize() {
+    isAdminMaximized = !isAdminMaximized;
+    const modal = document.getElementById("adminModal");
+    const card = document.getElementById("adminModalCard");
+    const btn = document.getElementById("adminMaximizeBtn");
+
+    if (isAdminMaximized) {
+      modal.classList.remove("p-4");
+      modal.classList.add("p-0");
+      card.classList.remove("max-w-5xl", "rounded-lg", "max-h-[88vh]");
+      card.classList.add("max-w-none", "w-full", "h-full", "max-h-screen", "rounded-none");
+      btn.textContent = "還原視窗";
+    } else {
+      modal.classList.remove("p-0");
+      modal.classList.add("p-4");
+      card.classList.remove("max-w-none", "w-full", "h-full", "max-h-screen", "rounded-none");
+      card.classList.add("max-w-5xl", "rounded-lg", "max-h-[88vh]");
+      btn.textContent = "最大化";
+    }
+  }
+
+  function showAdminBanner(msg, isError = true) {
+    const el = document.getElementById("adminModalBanner");
+    el.textContent = msg;
+    el.classList.remove("hidden");
+    if (isError) {
+      el.style.backgroundColor = "var(--surface-card)";
+      el.style.borderColor = "var(--ink-charcoal)";
+      el.style.color = "var(--ink-charcoal)";
+    } else {
+      el.style.backgroundColor = "var(--sage-soft)";
+      el.style.borderColor = "var(--sage-main)";
+      el.style.color = "var(--sage-deep)";
+    }
+  }
+
+  function hideAdminBanner() {
+    const el = document.getElementById("adminModalBanner");
+    el.textContent = "";
+    el.classList.add("hidden");
+  }
 
   function isTokenExpired(token) {
     try {
@@ -1277,6 +1329,7 @@
 
   function openAdminModal() {
     if (!currentUser || currentUser.email !== ADMIN_EMAIL) return;
+    hideAdminBanner();
     document.getElementById("adminModal").classList.remove("hidden");
     adminLoadPreview();
   }
@@ -1303,10 +1356,10 @@
           triggerGoogleSignIn(() => adminLoadPreview());
           return;
         }
-        showBanner(res.message || "讀取失敗", true);
+        showAdminBanner(res.message || "讀取失敗", true);
         return;
       }
-      hideBanner();
+      hideAdminBanner();
       isLocked = Boolean(res.isLocked);
       if (res.frequentEnabled !== undefined) frequentEnabled = Boolean(res.frequentEnabled);
       if (Array.isArray(res.frequentItems)) frequentItems = res.frequentItems;
@@ -1318,7 +1371,7 @@
       renderAdminView(res.month);
       renderFrequentSection();
     } catch (err) {
-      showBanner(err.message || "讀取失敗", true);
+      showAdminBanner(err.message || "讀取失敗", true);
     }
   }
 
@@ -1353,7 +1406,7 @@
       return `${item.name} × ${item.qty} ($${item.total.toLocaleString()})${noteText ? "｜備註：" + noteText : ""}${platText}`;
     });
     navigator.clipboard.writeText(lines.join("\n"));
-    showBanner("已複製全體彙整清單", false);
+    showAdminBanner("已複製全體彙整清單", false);
   }
 
   function renderAdminView(monthStr) {
@@ -1375,6 +1428,8 @@
     meta.classList.remove("hidden");
     listBox.classList.remove("hidden");
 
+    renderAdminSummaryTable();
+
     document.getElementById("adminGrandTotalText").textContent = "$" + adminGrandTotal.toLocaleString();
     const userBody = document.getElementById("adminUserTotalsBody");
     userBody.innerHTML = adminUserTotals.length ? adminUserTotals.map(u => `
@@ -1386,13 +1441,11 @@
     `).join("") : `<tr><td colspan="3" style="text-align: center; padding: 12px; color: var(--ink-muted);">尚無資料</td></tr>`;
     userTotalsBox.classList.remove("hidden");
 
-    renderAdminSummaryTable();
-
     const tbody = document.getElementById("adminPreviewBody");
     tbody.innerHTML = adminAllItems.length ? adminAllItems.map(item => {
       const safeId = escapeHtml(item.itemId || "");
       const delBtn = safeId
-        ? `<button onclick="adminDeleteItem('${safeId}')" style="color: var(--ink-charcoal); text-decoration: underline; font-size: 12px;">刪除</button>`
+        ? `<button type="button" onclick="adminDeleteItem('${safeId}')" style="color: var(--ink-charcoal); text-decoration: underline; font-size: 12px;">刪除</button>`
         : "-";
       return `
         <tr>
@@ -1423,19 +1476,20 @@
         idToken: currentUser.idToken
       });
       if (res.status === "success") {
-        hideBanner();
+        hideAdminBanner();
         adminAllItems = res.items || [];
         adminUserTotals = res.userTotals || [];
         adminGrandTotal = Number(res.grandTotal) || 0;
         renderAdminView(month);
         if (currentUser) loadData(month);
+        showAdminBanner("已刪除該筆訂單", false);
       } else if (res.code === "AUTH_REQUIRED") {
         triggerGoogleSignIn(() => performAdminDelete(itemId));
       } else {
-        showBanner(res.message || "刪除失敗", true);
+        showAdminBanner(res.message || "刪除失敗", true);
       }
     } catch (err) {
-      showBanner(err.message || "刪除失敗", true);
+      showAdminBanner(err.message || "刪除失敗", true);
     }
   }
 
@@ -1459,7 +1513,7 @@
         idToken: currentUser.idToken
       });
       if (res.status === "success") {
-        hideBanner();
+        hideAdminBanner();
         isLocked = Boolean(res.isLocked);
         adminAllItems = isLocked ? [] : (res.items || []);
         adminUserTotals = isLocked ? [] : (res.userTotals || []);
@@ -1471,10 +1525,10 @@
       } else if (res.code === "AUTH_REQUIRED") {
         triggerGoogleSignIn(() => adminToggleLock());
       } else {
-        showBanner(res.message || "操作失敗", true);
+        showAdminBanner(res.message || "操作失敗", true);
       }
     } catch (err) {
-      showBanner(err.message || "操作失敗", true);
+      showAdminBanner(err.message || "操作失敗", true);
     }
   }
 
@@ -1494,14 +1548,14 @@
         frequentItems = Array.isArray(res.frequentItems) ? res.frequentItems : [];
         updateFrequentToggleUI();
         renderFrequentSection();
-        showBanner(frequentEnabled ? "已開啟常買區塊" : "已關閉常買區塊", false);
+        showAdminBanner(frequentEnabled ? "已開啟常買區塊" : "已關閉常買區塊", false);
       } else if (res.code === "AUTH_REQUIRED") {
         triggerGoogleSignIn(() => adminToggleFrequent());
       } else {
-        showBanner(res.message || "切換失敗", true);
+        showAdminBanner(res.message || "切換失敗", true);
       }
     } catch (err) {
-      showBanner(err.message || "切換失敗", true);
+      showAdminBanner(err.message || "切換失敗", true);
     }
   }
 
@@ -1536,10 +1590,10 @@
       } else if (res.code === "AUTH_REQUIRED") {
         triggerGoogleSignIn(() => adminCreateMonth());
       } else {
-        showBanner(res.message || "建立月份失敗", true);
+        showAdminBanner(res.message || "建立月份失敗", true);
       }
     } catch (err) {
-      showBanner(err.message || "建立月份失敗", true);
+      showAdminBanner(err.message || "建立月份失敗", true);
     }
   }
 
