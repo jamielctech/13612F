@@ -1422,9 +1422,9 @@
       isLocked = Boolean(res.isLocked);
       if (res.frequentEnabled !== undefined) frequentEnabled = Boolean(res.frequentEnabled);
       if (Array.isArray(res.frequentItems)) frequentItems = res.frequentItems;
-      adminAllItems = isLocked ? [] : (res.items || []);
-      adminUserTotals = isLocked ? [] : (res.userTotals || []);
-      adminGrandTotal = isLocked ? 0 : (Number(res.grandTotal) || 0);
+      adminAllItems = res.items || [];
+      adminUserTotals = res.userTotals || [];
+      adminGrandTotal = Number(res.grandTotal) || 0;
       updateLockUI();
       updateFrequentToggleUI();
       renderAdminView(res.month);
@@ -1633,9 +1633,9 @@
       if (res.status === "success") {
         hideAdminBanner();
         isLocked = Boolean(res.isLocked);
-        adminAllItems = isLocked ? [] : (res.items || []);
-        adminUserTotals = isLocked ? [] : (res.userTotals || []);
-        adminGrandTotal = isLocked ? 0 : (Number(res.grandTotal) || 0);
+        adminAllItems = res.items || [];
+        adminUserTotals = res.userTotals || [];
+        adminGrandTotal = Number(res.grandTotal) || 0;
         updateLockUI();
         renderAdminView(month);
         if (currentUser) loadData(month);
