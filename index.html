@@ -115,11 +115,12 @@
     .col-admin-note { width: 14%; }
     .col-admin-action { width: 12%; }
 
-    .col-sum-item { width: 38%; }
-    .col-sum-price { width: 13%; }
+    .col-sum-item { width: 32%; }
+    .col-sum-price { width: 12%; }
     .col-sum-qty { width: 10%; }
-    .col-sum-total { width: 15%; }
-    .col-sum-note { width: 24%; }
+    .col-sum-total { width: 14%; }
+    .col-sum-note { width: 20%; }
+    .col-sum-platform { width: 12%; }
 
     .col-user-name { width: 45%; }
     .col-user-count { width: 25%; }
@@ -144,6 +145,20 @@
       .batch-row-grid > div:last-child {
         padding-right: 0;
       }
+    }
+
+    .frequent-rank-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 700;
+      background-color: var(--sage-soft);
+      color: var(--sage-deep);
+      flex-shrink: 0;
     }
 
     @keyframes funnelPulse {
@@ -203,11 +218,6 @@
 
   <div id="mainContent" class="hidden space-y-5">
 
-    <section class="card-surface rounded-lg p-4 border flex items-center justify-between">
-      <span class="text-sm font-semibold" style="color: var(--ink-muted);">本月累計金額</span>
-      <span id="totalAmount" class="text-2xl font-bold" style="color: var(--sage-deep);">$0</span>
-    </section>
-
     <section id="formSection" class="card-surface rounded-lg p-4 border">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <h2 class="text-base font-bold" style="color: var(--ink-charcoal);">登記品項</h2>
@@ -246,6 +256,11 @@
       </form>
     </section>
 
+    <section class="card-surface rounded-lg p-4 border flex items-center justify-between">
+      <span class="text-sm font-semibold" style="color: var(--ink-muted);">累計金額</span>
+      <span id="totalAmount" class="text-2xl font-bold" style="color: var(--sage-deep);">$0</span>
+    </section>
+
     <section class="card-surface rounded-lg border p-3 overflow-x-auto">
       <table class="default-html-table">
         <colgroup>
@@ -272,6 +287,11 @@
           <tr><td colspan="7" style="text-align: center; padding: 24px; color: var(--ink-muted);">載入中</td></tr>
         </tbody>
       </table>
+    </section>
+
+    <section id="frequentSection" class="hidden card-surface rounded-lg p-4 border space-y-3">
+      <h2 class="text-base font-bold" style="color: var(--ink-charcoal);">常買</h2>
+      <div id="frequentList" class="divide-y" style="border-color: var(--border-stone);"></div>
     </section>
 
   </div>
@@ -346,9 +366,9 @@
     </div>
 
     <div class="flex flex-wrap items-center gap-3">
-      <button onclick="adminLoadPreview()" class="sage-primary-btn text-sm px-4 py-1.5 rounded font-medium">預覽全部清單</button>
-      <button onclick="adminOpenSummary()" class="rounded px-4 py-1.5 text-sm font-medium border" style="border-color: var(--border-stone); color: var(--ink-charcoal); background-color: var(--surface-card);">全體彙整表</button>
+      <button onclick="adminLoadPreview()" class="sage-primary-btn text-sm px-4 py-1.5 rounded font-medium">重新整理</button>
       <button onclick="adminToggleLock()" id="toggleLockBtn" class="rounded px-4 py-1.5 text-sm font-medium text-white" style="background-color: var(--ink-charcoal);">本月結單</button>
+      <button onclick="adminToggleFrequent()" id="toggleFrequentBtn" class="rounded px-4 py-1.5 text-sm font-medium border" style="border-color: var(--border-stone); color: var(--ink-charcoal); background-color: var(--surface-card);">常買區塊：已關閉</button>
     </div>
 
     <div class="flex flex-wrap items-end gap-3 pt-2 border-t" style="border-color: var(--border-stone);">
@@ -399,6 +419,7 @@
               <col class="col-sum-qty">
               <col class="col-sum-total">
               <col class="col-sum-note">
+              <col class="col-sum-platform">
             </colgroup>
             <thead>
               <tr>
@@ -407,6 +428,7 @@
                 <th style="text-align: center;">商品數量</th>
                 <th style="text-align: right;">總金額</th>
                 <th>備註</th>
+                <th style="text-align: center;">平台</th>
               </tr>
             </thead>
             <tbody id="adminSummaryBody"></tbody>
@@ -446,6 +468,9 @@
 <script>
   let currentUser = null;
   let currentItems = [];
+  let currentBatchTotal = 0;
+  let frequentEnabled = false;
+  let frequentItems = [];
   let adminAllItems = [];
   let adminUserTotals = [];
   let adminGrandTotal = 0;
@@ -510,6 +535,13 @@
 
   function isSafeHttpUrl(url) {
     return /^https?:\/\/[^\s"'<>]+$/i.test(String(url || "").trim());
+  }
+
+  function detectPlatform(rawUrl) {
+    const u = stripQuery(rawUrl);
+    if (u.startsWith("https://online.uni-prosperity.com.tw/")) return "萬家福";
+    if (u.startsWith("https://www.momoshop.com.tw/")) return "momo";
+    return "";
   }
 
   function renderBatchRows() {
@@ -578,6 +610,17 @@
     el.classList.add("hidden");
   }
 
+  function getSavedRegisteredTotal() {
+    if (isLocked || !currentItems || currentItems.length === 0) return 0;
+    return currentItems.reduce((acc, item) => acc + (Number(item.subtotal) || 0), 0);
+  }
+
+  function updateCombinedTotalDisplay() {
+    const savedTotal = getSavedRegisteredTotal();
+    const combined = savedTotal + currentBatchTotal;
+    document.getElementById("totalAmount").textContent = "$" + combined.toLocaleString();
+  }
+
   function calcBatchTotal() {
     let sum = 0;
     for (let i = 0; i < ROW_COUNT; i++) {
@@ -588,7 +631,9 @@
       document.getElementById(`sub_${i}`).textContent = "$" + sub.toLocaleString();
       sum += sub;
     }
+    currentBatchTotal = sum;
     document.getElementById("batchTotalDisplay").textContent = "$" + sum.toLocaleString();
+    updateCombinedTotalDisplay();
   }
 
   function onRowUrlInput(idx, val) {
@@ -760,6 +805,9 @@
   function logout() {
     currentUser = null;
     currentItems = [];
+    currentBatchTotal = 0;
+    frequentEnabled = false;
+    frequentItems = [];
     adminAllItems = [];
     adminUserTotals = [];
     adminGrandTotal = 0;
@@ -859,6 +907,8 @@
       hideBanner();
       isLocked = Boolean(res.isLocked);
       currentItems = isLocked ? [] : (res.items || []);
+      frequentEnabled = Boolean(res.frequentEnabled);
+      frequentItems = Array.isArray(res.frequentItems) ? res.frequentItems : [];
 
       const select = document.getElementById("monthSelect");
       const months = res.months && res.months.length ? res.months : (res.month ? [res.month] : []);
@@ -869,7 +919,9 @@
       }
 
       updateLockUI();
+      updateFrequentToggleUI();
       renderTable();
+      renderFrequentSection();
     } catch (err) {
       showBanner(err.message || "連線失敗", true);
     }
@@ -891,6 +943,44 @@
       formSection.classList.remove("hidden");
       toggleBtn.textContent = "本月結單";
     }
+  }
+
+  function updateFrequentToggleUI() {
+    const btn = document.getElementById("toggleFrequentBtn");
+    if (!btn) return;
+    btn.textContent = frequentEnabled ? "常買區塊：已開啟" : "常買區塊：已關閉";
+  }
+
+  function renderFrequentSection() {
+    const section = document.getElementById("frequentSection");
+    const listEl = document.getElementById("frequentList");
+    if (!frequentEnabled || !frequentItems || frequentItems.length === 0) {
+      section.classList.add("hidden");
+      listEl.innerHTML = "";
+      return;
+    }
+
+    const top5 = frequentItems.slice(0, 5);
+    listEl.innerHTML = top5.map((item, idx) => {
+      const rankStr = String(item.rank || (idx + 1)).padStart(2, "0");
+      const safeUrl = isSafeHttpUrl(item.url) ? stripQuery(item.url) : "";
+      const nameHtml = safeUrl
+        ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" style="color: var(--sage-deep); font-weight: 600; text-decoration: underline;">${escapeHtml(item.name)}</a>`
+        : `<span style="font-weight: 600;">${escapeHtml(item.name)}</span>`;
+      const qtyNum = Number(item.qty) || 0;
+
+      return `
+        <div class="py-2.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="frequent-rank-badge">${escapeHtml(rankStr)}</span>
+            <span class="text-sm truncate">${nameHtml}</span>
+          </div>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded shrink-0" style="background-color: var(--bg-warm-stone); color: var(--ink-charcoal);">${qtyNum.toLocaleString()} 件</span>
+        </div>
+      `;
+    }).join("");
+
+    section.classList.remove("hidden");
   }
 
   async function submitBatchOrder(e) {
@@ -950,6 +1040,8 @@
         clearSubmitError();
         hideBanner();
         currentItems = res.items || [];
+        if (res.frequentEnabled !== undefined) frequentEnabled = Boolean(res.frequentEnabled);
+        if (Array.isArray(res.frequentItems)) frequentItems = res.frequentItems;
         document.getElementById("batchOrderForm").reset();
         for (let i = 0; i < ROW_COUNT; i++) {
           document.getElementById(`qty_${i}`).value = 1;
@@ -957,6 +1049,7 @@
         }
         calcBatchTotal();
         renderTable();
+        renderFrequentSection();
       } else {
         if (res.code === "AUTH_REQUIRED") {
           triggerGoogleSignIn(() => submitBatchOrder(e));
@@ -1119,7 +1212,6 @@
 
   function renderTable() {
     const tbody = document.getElementById("orderTableBody");
-    let total = 0;
 
     if (isLocked) {
       tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 24px; color: var(--ink-muted);">本月已結單，不開放讀取與異動</td></tr>`;
@@ -1127,7 +1219,6 @@
       tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 24px; color: var(--ink-muted);">尚無登記資料</td></tr>`;
     } else {
       tbody.innerHTML = currentItems.map(item => {
-        total += item.subtotal;
         const safeUrl = isSafeHttpUrl(item.url) ? stripQuery(item.url) : "";
         const nameCell = safeUrl
           ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" style="color: var(--sage-deep); font-weight: 600; text-decoration: underline;">${escapeHtml(item.itemName)}</a>`
@@ -1152,7 +1243,7 @@
       }).join("");
     }
 
-    document.getElementById("totalAmount").textContent = "$" + total.toLocaleString();
+    updateCombinedTotalDisplay();
   }
 
   function getAggregatedData(itemsList) {
@@ -1164,6 +1255,7 @@
         map.set(key, {
           name: item.itemName,
           url: cleanUrl,
+          platform: detectPlatform(cleanUrl),
           price: item.price,
           qty: 0,
           total: 0,
@@ -1173,6 +1265,9 @@
       const entry = map.get(key);
       entry.qty += item.qty;
       entry.total += item.subtotal;
+      if (!entry.platform) {
+        entry.platform = detectPlatform(cleanUrl);
+      }
       if (item.note) {
         entry.notes[item.note] = (entry.notes[item.note] || 0) + item.qty;
       }
@@ -1213,26 +1308,21 @@
       }
       hideBanner();
       isLocked = Boolean(res.isLocked);
+      if (res.frequentEnabled !== undefined) frequentEnabled = Boolean(res.frequentEnabled);
+      if (Array.isArray(res.frequentItems)) frequentItems = res.frequentItems;
       adminAllItems = isLocked ? [] : (res.items || []);
       adminUserTotals = isLocked ? [] : (res.userTotals || []);
       adminGrandTotal = isLocked ? 0 : (Number(res.grandTotal) || 0);
       updateLockUI();
+      updateFrequentToggleUI();
       renderAdminView(res.month);
+      renderFrequentSection();
     } catch (err) {
       showBanner(err.message || "讀取失敗", true);
     }
   }
 
-  async function adminOpenSummary() {
-    if (!currentUser || currentUser.email !== ADMIN_EMAIL) return;
-    if (isLocked) {
-      showBanner("本月已結單，請先取消結單再檢視彙整", true);
-      return;
-    }
-    if (!adminAllItems.length) {
-      await adminLoadPreview();
-      if (isLocked) return;
-    }
+  function renderAdminSummaryTable() {
     const list = getAggregatedData(adminAllItems);
     const tbody = document.getElementById("adminSummaryBody");
     tbody.innerHTML = list.length ? list.map(item => {
@@ -1248,9 +1338,10 @@
           <td style="text-align: center; font-weight: 700;">${item.qty}</td>
           <td style="text-align: right; font-weight: 600;">$${item.total.toLocaleString()}</td>
           <td style="color: var(--ink-muted);">${escapeHtml(noteText)}</td>
+          <td style="text-align: center;">${escapeHtml(item.platform)}</td>
         </tr>
       `;
-    }).join("") : `<tr><td colspan="5" style="text-align: center; padding: 12px; color: var(--ink-muted);">尚無資料</td></tr>`;
+    }).join("") : `<tr><td colspan="6" style="text-align: center; padding: 12px; color: var(--ink-muted);">尚無資料</td></tr>`;
     document.getElementById("adminSummaryBox").classList.remove("hidden");
   }
 
@@ -1258,7 +1349,8 @@
     const list = getAggregatedData(adminAllItems);
     const lines = list.map(item => {
       const noteText = Object.entries(item.notes).map(([k, v]) => `${k}×${v}`).join("、");
-      return `${item.name} × ${item.qty} ($${item.total.toLocaleString()})${noteText ? "｜備註：" + noteText : ""}`;
+      const platText = item.platform ? `｜平台：${item.platform}` : "";
+      return `${item.name} × ${item.qty} ($${item.total.toLocaleString()})${noteText ? "｜備註：" + noteText : ""}${platText}`;
     });
     navigator.clipboard.writeText(lines.join("\n"));
     showBanner("已複製全體彙整清單", false);
@@ -1293,6 +1385,8 @@
       </tr>
     `).join("") : `<tr><td colspan="3" style="text-align: center; padding: 12px; color: var(--ink-muted);">尚無資料</td></tr>`;
     userTotalsBox.classList.remove("hidden");
+
+    renderAdminSummaryTable();
 
     const tbody = document.getElementById("adminPreviewBody");
     tbody.innerHTML = adminAllItems.length ? adminAllItems.map(item => {
@@ -1334,9 +1428,6 @@
         adminUserTotals = res.userTotals || [];
         adminGrandTotal = Number(res.grandTotal) || 0;
         renderAdminView(month);
-        if (!document.getElementById("adminSummaryBox").classList.contains("hidden")) {
-          adminOpenSummary();
-        }
         if (currentUser) loadData(month);
       } else if (res.code === "AUTH_REQUIRED") {
         triggerGoogleSignIn(() => performAdminDelete(itemId));
@@ -1384,6 +1475,33 @@
       }
     } catch (err) {
       showBanner(err.message || "操作失敗", true);
+    }
+  }
+
+  async function adminToggleFrequent() {
+    if (!currentUser || currentUser.email !== ADMIN_EMAIL) return;
+    if (isTokenExpired(currentUser.idToken)) {
+      triggerGoogleSignIn(() => adminToggleFrequent());
+      return;
+    }
+    try {
+      const res = await apiCall({
+        action: "toggleFrequent",
+        idToken: currentUser.idToken
+      });
+      if (res.status === "success") {
+        frequentEnabled = Boolean(res.frequentEnabled);
+        frequentItems = Array.isArray(res.frequentItems) ? res.frequentItems : [];
+        updateFrequentToggleUI();
+        renderFrequentSection();
+        showBanner(frequentEnabled ? "已開啟常買區塊" : "已關閉常買區塊", false);
+      } else if (res.code === "AUTH_REQUIRED") {
+        triggerGoogleSignIn(() => adminToggleFrequent());
+      } else {
+        showBanner(res.message || "切換失敗", true);
+      }
+    } catch (err) {
+      showBanner(err.message || "切換失敗", true);
     }
   }
 
