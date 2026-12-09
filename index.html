@@ -125,6 +125,27 @@
     .col-user-count { width: 25%; }
     .col-user-total { width: 30%; }
 
+    /* 商品名稱 +1/5 (25% -> 30%)、單價 +1/6 (8.333% -> 9.722%)、商品數量減半 (16.667% -> 8.333%) */
+    .batch-row-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+
+    @media (min-width: 768px) {
+      .batch-row-grid {
+        grid-template-columns: 24.5% 30% 9.7222% 8.3333% 19.1112% 8.3333%;
+        gap: 0;
+      }
+      .batch-row-grid > div {
+        padding-right: 8px;
+      }
+      .batch-row-grid > div:last-child {
+        padding-right: 0;
+      }
+    }
+
     @keyframes funnelPulse {
       0%, 100% { transform: scaleY(0.86); opacity: 0.78; }
       50% { transform: scaleY(1.08); opacity: 1; }
@@ -496,28 +517,28 @@
     let html = "";
     for (let i = 0; i < ROW_COUNT; i++) {
       html += `
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-center p-2.5 rounded border" style="border-color: var(--border-stone); background-color: var(--bg-warm-stone);">
-          <div class="md:col-span-3 relative">
+        <div class="batch-row-grid p-2.5 rounded border" style="border-color: var(--border-stone); background-color: var(--bg-warm-stone);">
+          <div class="relative min-w-0">
             <input type="text" id="url_${i}" oninput="onRowUrlInput(${i}, this.value)" placeholder="商品網址（必填資料）" class="w-full rounded px-2.5 py-1.5 text-sm bg-white border pr-8" style="border-color: var(--border-stone);">
             <span id="parsing_${i}" class="hidden absolute right-2 top-1.5">${FUNNEL_SVG}</span>
           </div>
-          <div class="md:col-span-3">
+          <div class="min-w-0">
             <input type="text" id="name_${i}" oninput="clearSubmitError(); calcBatchTotal();" placeholder="商品名稱（必填資料）" class="w-full rounded px-2.5 py-1.5 text-sm bg-white border" style="border-color: var(--border-stone);">
           </div>
-          <div class="md:col-span-1">
+          <div class="min-w-0">
             <input type="number" id="price_${i}" min="0" oninput="clearSubmitError(); calcBatchTotal();" placeholder="單價（必填資料）" class="w-full rounded px-2.5 py-1.5 text-sm bg-white border" style="border-color: var(--border-stone);">
           </div>
-          <div class="md:col-span-2">
+          <div class="min-w-0">
             <div class="flex items-center rounded overflow-hidden bg-white border" style="border-color: var(--border-stone);">
-              <button type="button" onclick="changeRowQty(${i}, -1)" class="px-2 py-1.5 text-xs font-bold" style="background-color: var(--surface-card); color: var(--ink-charcoal);">-</button>
-              <input type="number" id="qty_${i}" value="1" min="1" oninput="clearSubmitError(); calcBatchTotal();" placeholder="必填資料" class="w-full text-center text-sm py-1.5 focus:outline-none">
-              <button type="button" onclick="changeRowQty(${i}, 1)" class="px-2 py-1.5 text-xs font-bold" style="background-color: var(--surface-card); color: var(--ink-charcoal);">+</button>
+              <button type="button" onclick="changeRowQty(${i}, -1)" class="px-1.5 py-1.5 text-xs font-bold shrink-0" style="background-color: var(--surface-card); color: var(--ink-charcoal);">-</button>
+              <input type="number" id="qty_${i}" value="1" min="1" oninput="clearSubmitError(); calcBatchTotal();" placeholder="必填資料" class="w-full min-w-0 text-center text-sm py-1.5 px-1 focus:outline-none">
+              <button type="button" onclick="changeRowQty(${i}, 1)" class="px-1.5 py-1.5 text-xs font-bold shrink-0" style="background-color: var(--surface-card); color: var(--ink-charcoal);">+</button>
             </div>
           </div>
-          <div class="md:col-span-2">
+          <div class="min-w-0">
             <input type="text" id="note_${i}" placeholder="備註" class="w-full rounded px-2.5 py-1.5 text-sm bg-white border" style="border-color: var(--border-stone);">
           </div>
-          <div class="md:col-span-1 text-right font-semibold text-xs" style="color: var(--ink-charcoal);">
+          <div class="text-right font-semibold text-xs min-w-0" style="color: var(--ink-charcoal);">
             <span id="sub_${i}">$0</span>
           </div>
         </div>
