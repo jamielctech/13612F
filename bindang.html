@@ -416,7 +416,7 @@
 
 <script>
   let currentUser = null;
-  let menuItems = []; // [{ name: "白切肉", price: 110 }, ...]
+  let menuItems = [];
   let currentItems = [];
   let currentBatchTotal = 0;
   let adminAllItems = [];
@@ -763,7 +763,6 @@
       display.textContent = currentUser.name;
       gate.classList.add("hidden");
       main.classList.remove("hidden");
-      // 所有 @lctech.com.tw 帳號皆可開啟統計人管理
       adminBtn.classList.remove("hidden");
 
       if (needsReauth || isTokenExpired(currentUser.idToken)) {
@@ -1369,7 +1368,8 @@
       ...itemLines,
       `---`,
       `總計：${totalQty} 個便當 / $${adminGrandTotal.toLocaleString()}`
-    ].join("\n");
+    ].join("
+");
     navigator.clipboard.writeText(combined);
     showAdminBanner("已複製訂餐統計清單", false);
   }
@@ -1544,7 +1544,7 @@
 
   function escapeHtml(str) {
     return String(str || "").replace(/[&<>"']/g, m => ({
-      "&": "&", "<": "<", ">": ">", '"': """, "'": "'"
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
     }[m]));
   }
 </script>
