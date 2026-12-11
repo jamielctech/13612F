@@ -121,7 +121,7 @@
 <body class="min-h-screen">
 
 <script>
-  const GAS_API_URL = "https://script.google.com/macros/s/AKfycbyZbAsLfC5bUMb60BpA5m0ilzUfCRKpkaBNPASi-5QP1g16H3VIK4CzqaI1gU1CLSvd1g/exec";
+  const GAS_API_URL = "https://script.google.com/macros/s/AKfycbxlzJDxckPzgriJ1uy7D6Nw6UdurwRn-WhujnJOrw27XvRKZpXDdoMPj24xt6Jfc7a6ug/exec";
   const GOOGLE_CLIENT_ID = "336585754337-qcpm11ihrgafvlpinatipmsnbs5nmuci.apps.googleusercontent.com";
   const ALLOWED_DOMAIN = "lctech.com.tw";
   const SUPER_ADMIN_EMAIL = "jamie@lctech.com.tw";
@@ -670,17 +670,30 @@
     document.getElementById("globalBanner").classList.add("hidden");
   }
 
-  function initGoogleAuth() {
-    if (!window.google || !GOOGLE_CLIENT_ID.includes(".apps.googleusercontent.com")) return;
+  let gsiReady = false;
+  function initGoogleAuth(attempt = 0) {
+    if (gsiReady) return;
+    if (!window.google || !google.accounts || !google.accounts.id) {
+      if (attempt < 30) {
+        setTimeout(() => initGoogleAuth(attempt + 1), 200);
+      }
+      return;
+    }
+    gsiReady = true;
     google.accounts.id.initialize({
       client_id: GOOGLE_CLIENT_ID,
       callback: handleCredentialResponse,
-      hd: ALLOWED_DOMAIN
+      hd: ALLOWED_DOMAIN,
+      auto_select: false
     });
-    google.accounts.id.renderButton(
-      document.getElementById("googleBtnContainer"),
-      { theme: "outline", size: "medium" }
-    );
+    const btnContainer = document.getElementById("googleBtnContainer");
+    if (btnContainer) {
+      btnContainer.innerHTML = "";
+      google.accounts.id.renderButton(
+        btnContainer,
+        { theme: "outline", size: "medium", width: 220 }
+      );
+    }
   }
 
   function handleCredentialResponse(response) {
@@ -714,22 +727,27 @@
   }
 
   function restoreUser() {
-    const saved = localStorage.getItem("bento_user") || localStorage.getItem("snack_user");
+    const saved = localStorage.getItem("bento_user");
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
         if (parsed && parsed.idToken && parsed.name && parsed.email) {
+          if (isTokenExpired(parsed.idToken)) {
+            localStorage.removeItem("bento_user");
+            currentUser = null;
+            updateUserUI();
+            return;
+          }
           currentUser = parsed;
           updateUserUI();
-          if (isTokenExpired(currentUser.idToken)) {
-            triggerGoogleSignIn(() => loadData());
-          } else {
-            loadData();
-          }
+          loadData();
           return;
         }
-      } catch (e) {}
+      } catch (e) {
+        localStorage.removeItem("bento_user");
+      }
     }
+    currentUser = null;
     updateUserUI();
   }
 
@@ -781,6 +799,7 @@
       main.classList.add("hidden");
       adminBtn.classList.add("hidden");
       closeModal("adminModal");
+      initGoogleAuth();
     }
   }
 
