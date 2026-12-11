@@ -132,7 +132,7 @@
 
   <div id="globalBanner" class="hidden rounded-lg px-4 py-2.5 text-sm font-medium border"></div>
 
-  <header class="card-surface rounded-lg p-4 flex flex-wrap items-start justify-between gap-4 border">
+  <header class="card-surface rounded-lg p-4 flex flex-wrap items-center justify-between gap-4 border">
     <div class="space-y-1">
       <div class="flex flex-wrap items-center gap-2.5">
         <h1 class="text-xl font-bold" style="color: var(--ink-charcoal);">訂便當</h1>
@@ -149,7 +149,7 @@
     </div>
 
     <div class="flex flex-wrap items-center gap-2">
-      <div id="googleBtnContainer" class="min-h-[40px] flex items-center"></div>
+      <div id="googleBtnContainer"></div>
       <button onclick="triggerGoogleSignIn()" id="reauthBtn" class="hidden rounded px-3 py-1.5 text-xs font-semibold border" style="border-color: var(--sage-main); color: var(--sage-deep); background-color: var(--sage-soft);">重新 Google 登入</button>
       <div id="userInfo" class="hidden flex items-center gap-2 text-sm mr-1">
         <span id="userDisplay" class="font-medium" style="color: var(--ink-charcoal);"></span>
@@ -428,26 +428,17 @@
   let needsReauth = false;
   let pendingAction = null;
   let pendingDeleteState = null;
-  let googleAuthInitialized = false;
 
-  function bootApp() {
+  // 與原本 index.html 完全相同的初始化結構，確保 Google 登入按鈕正常顯示
+  window.onload = () => {
     renderBatchRows();
     updateTodayBtnLabel();
-    initGoogleAuthWithRetry();
+    initGoogleAuth();
     restoreUser();
-    const dateSel = document.getElementById("dateSelect");
-    if (dateSel) {
-      dateSel.addEventListener("change", (e) => {
-        if (currentUser) loadData(e.target.value);
-      });
-    }
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", bootApp);
-  } else {
-    bootApp();
-  }
+    document.getElementById("dateSelect").addEventListener("change", (e) => {
+      if (currentUser) loadData(e.target.value);
+    });
+  };
 
   function getTodayDateStr() {
     const now = new Date();
@@ -525,15 +516,16 @@
     pendingAction = nextAction;
     needsReauth = true;
     updateUserUI();
-    const btnEl = document.getElementById("googleBtnContainer");
-    if (btnEl) btnEl.classList.remove("hidden");
-    showBanner("登入已逾時，請點擊右上角 Google 登入按鈕重新驗證", true);
+    showBanner("登入已逾時，請點擊「重新 Google 登入」或完成驗證", true);
     if (window.google && google.accounts && google.accounts.id) {
-      google.accounts.id.renderButton(
-        btnEl,
-        { theme: "outline", size: "medium" }
-      );
-      google.accounts.id.prompt();
+      google.accounts.id.prompt((notification) => {
+        if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
+          const btnEl = document.getElementById("googleBtnContainer");
+          if (btnEl) {
+            btnEl.classList.remove("hidden");
+          }
+        }
+      });
     }
   }
 
@@ -678,44 +670,17 @@
     document.getElementById("globalBanner").classList.add("hidden");
   }
 
-  function initGoogleAuthWithRetry(attempt = 0) {
-    if (googleAuthInitialized) return;
-    if (window.google && google.accounts && google.accounts.id && GOOGLE_CLIENT_ID.includes(".apps.googleusercontent.com")) {
-      googleAuthInitialized = true;
-      google.accounts.id.initialize({
-        client_id: GOOGLE_CLIENT_ID,
-        callback: handleCredentialResponse,
-        hd: ALLOWED_DOMAIN,
-        auto_select: false,
-        cancel_on_tap_outside: false
-      });
-      const container = document.getElementById("googleBtnContainer");
-      if (container) {
-        container.innerHTML = "";
-        google.accounts.id.renderButton(
-          container,
-          { theme: "outline", size: "medium" }
-        );
-      }
-      return;
-    }
-
-    if (attempt < 25) {
-      setTimeout(() => initGoogleAuthWithRetry(attempt + 1), 200);
-    } else {
-      const container = document.getElementById("googleBtnContainer");
-      if (container && !container.innerHTML.trim()) {
-        container.innerHTML = `<button type="button" onclick="manualGooglePrompt()" class="sage-primary-btn rounded px-3.5 py-1.5 text-xs font-semibold">使用 Google 帳戶登入</button>`;
-      }
-    }
-  }
-
-  function manualGooglePrompt() {
-    if (window.google && google.accounts && google.accounts.id) {
-      google.accounts.id.prompt();
-    } else {
-      location.reload();
-    }
+  function initGoogleAuth() {
+    if (!window.google || !GOOGLE_CLIENT_ID.includes(".apps.googleusercontent.com")) return;
+    google.accounts.id.initialize({
+      client_id: GOOGLE_CLIENT_ID,
+      callback: handleCredentialResponse,
+      hd: ALLOWED_DOMAIN
+    });
+    google.accounts.id.renderButton(
+      document.getElementById("googleBtnContainer"),
+      { theme: "outline", size: "medium" }
+    );
   }
 
   function handleCredentialResponse(response) {
@@ -749,7 +714,7 @@
   }
 
   function restoreUser() {
-    const saved = localStorage.getItem("bento_user");
+    const saved = localStorage.getItem("bento_user") || localStorage.getItem("snack_user");
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
@@ -802,7 +767,6 @@
       gate.classList.add("hidden");
       main.classList.remove("hidden");
       adminBtn.classList.remove("hidden");
-
       if (needsReauth || isTokenExpired(currentUser.idToken)) {
         reauthBtn.classList.remove("hidden");
       } else {
@@ -817,7 +781,6 @@
       main.classList.add("hidden");
       adminBtn.classList.add("hidden");
       closeModal("adminModal");
-      initGoogleAuthWithRetry();
     }
   }
 
@@ -834,10 +797,11 @@
     if (!GAS_API_URL || !GAS_API_URL.startsWith("https://script.google.com/")) {
       throw new Error("未設定有效的 GAS_API_URL");
     }
+    const reqBody = Object.assign({ app: "bento" }, payload);
     const res = await fetch(GAS_API_URL, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(reqBody)
     });
     if (!res.ok) throw new Error("後端回應異常");
     const text = await res.text();
