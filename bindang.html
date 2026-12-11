@@ -1390,8 +1390,7 @@
       ...itemLines,
       `---`,
       `總計：${totalQty} 個便當 / $${adminGrandTotal.toLocaleString()}`
-    ].join("
-");
+    ].join("\n");
     navigator.clipboard.writeText(combined);
     showAdminBanner("已複製訂餐統計清單", false);
   }
