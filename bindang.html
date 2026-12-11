@@ -525,14 +525,15 @@
     pendingAction = nextAction;
     needsReauth = true;
     updateUserUI();
-    showBanner("登入已逾時，請點擊「重新 Google 登入」或完成驗證", true);
+    const btnEl = document.getElementById("googleBtnContainer");
+    if (btnEl) btnEl.classList.remove("hidden");
+    showBanner("登入已逾時，請點擊右上角 Google 登入按鈕重新驗證", true);
     if (window.google && google.accounts && google.accounts.id) {
-      google.accounts.id.prompt((notification) => {
-        if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
-          const btnEl = document.getElementById("googleBtnContainer");
-          if (btnEl) btnEl.classList.remove("hidden");
-        }
-      });
+      google.accounts.id.renderButton(
+        btnEl,
+        { theme: "outline", size: "medium" }
+      );
+      google.accounts.id.prompt();
     }
   }
 
@@ -684,7 +685,9 @@
       google.accounts.id.initialize({
         client_id: GOOGLE_CLIENT_ID,
         callback: handleCredentialResponse,
-        hd: ALLOWED_DOMAIN
+        hd: ALLOWED_DOMAIN,
+        auto_select: false,
+        cancel_on_tap_outside: false
       });
       const container = document.getElementById("googleBtnContainer");
       if (container) {
@@ -700,11 +703,18 @@
     if (attempt < 25) {
       setTimeout(() => initGoogleAuthWithRetry(attempt + 1), 200);
     } else {
-      // 若外部 GSI 腳本因網路或瀏覽器阻擋未能載入，顯示手動重試提示按鈕
       const container = document.getElementById("googleBtnContainer");
       if (container && !container.innerHTML.trim()) {
-        container.innerHTML = `<button type="button" onclick="location.reload()" class="rounded px-3 py-1.5 text-xs font-semibold border bg-white" style="border-color: var(--sage-main); color: var(--sage-deep);">載入 Google 登入按鈕</button>`;
+        container.innerHTML = `<button type="button" onclick="manualGooglePrompt()" class="sage-primary-btn rounded px-3.5 py-1.5 text-xs font-semibold">使用 Google 帳戶登入</button>`;
       }
+    }
+  }
+
+  function manualGooglePrompt() {
+    if (window.google && google.accounts && google.accounts.id) {
+      google.accounts.id.prompt();
+    } else {
+      location.reload();
     }
   }
 
