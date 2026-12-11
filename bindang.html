@@ -787,6 +787,14 @@
       gate.classList.add("hidden");
       main.classList.remove("hidden");
       adminBtn.classList.remove("hidden");
+      const toggleLockBtn = document.getElementById("toggleLockBtn");
+      if (toggleLockBtn) {
+        if (isSuperAdmin()) {
+          toggleLockBtn.classList.remove("hidden");
+        } else {
+          toggleLockBtn.classList.add("hidden");
+        }
+      }
       if (needsReauth || isTokenExpired(currentUser.idToken)) {
         reauthBtn.classList.remove("hidden");
       } else {
@@ -1200,10 +1208,13 @@
     hideAdminBanner();
     updateTodayBtnLabel();
     const menuBox = document.getElementById("menuManagerBox");
+    const toggleLockBtn = document.getElementById("toggleLockBtn");
     if (isSuperAdmin()) {
       menuBox.classList.remove("hidden");
+      if (toggleLockBtn) toggleLockBtn.classList.remove("hidden");
     } else {
       menuBox.classList.add("hidden");
+      if (toggleLockBtn) toggleLockBtn.classList.add("hidden");
     }
     document.getElementById("adminModal").classList.remove("hidden");
     adminLoadPreview();
@@ -1506,7 +1517,10 @@
   }
 
   async function adminToggleLock() {
-    if (!currentUser) return;
+    if (!isSuperAdmin()) {
+      showAdminBanner("僅限 Jamie 可執行結單或抽籤", true);
+      return;
+    }
     if (isTokenExpired(currentUser.idToken)) {
       triggerGoogleSignIn(() => adminToggleLock());
       return;
