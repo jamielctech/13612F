@@ -121,7 +121,7 @@
 <body class="min-h-screen">
 
 <script>
-  const GAS_API_URL = "https://script.google.com/macros/s/AKfycbxlzJDxckPzgriJ1uy7D6Nw6UdurwRn-WhujnJOrw27XvRKZpXDdoMPj24xt6Jfc7a6ug/exec";
+  const GAS_API_URL = "https://script.google.com/macros/s/AKfycbyZbAsLfC5bUMb60BpA5m0ilzUfCRKpkaBNPASi-5QP1g16H3VIK4CzqaI1gU1CLSvd1g/exec";
   const GOOGLE_CLIENT_ID = "336585754337-qcpm11ihrgafvlpinatipmsnbs5nmuci.apps.googleusercontent.com";
   const ALLOWED_DOMAIN = "lctech.com.tw";
   const SUPER_ADMIN_EMAIL = "jamie@lctech.com.tw";
@@ -149,7 +149,7 @@
     </div>
 
     <div class="flex flex-wrap items-center gap-2">
-      <div id="googleBtnContainer"></div>
+      <div id="googleBtnContainer" class="min-h-[40px] flex items-center"></div>
       <button onclick="triggerGoogleSignIn()" id="reauthBtn" class="hidden rounded px-3 py-1.5 text-xs font-semibold border" style="border-color: var(--sage-main); color: var(--sage-deep); background-color: var(--sage-soft);">重新 Google 登入</button>
       <div id="userInfo" class="hidden flex items-center gap-2 text-sm mr-1">
         <span id="userDisplay" class="font-medium" style="color: var(--ink-charcoal);"></span>
@@ -428,16 +428,26 @@
   let needsReauth = false;
   let pendingAction = null;
   let pendingDeleteState = null;
+  let googleAuthInitialized = false;
 
-  window.onload = () => {
+  function bootApp() {
     renderBatchRows();
     updateTodayBtnLabel();
-    initGoogleAuth();
+    initGoogleAuthWithRetry();
     restoreUser();
-    document.getElementById("dateSelect").addEventListener("change", (e) => {
-      if (currentUser) loadData(e.target.value);
-    });
-  };
+    const dateSel = document.getElementById("dateSelect");
+    if (dateSel) {
+      dateSel.addEventListener("change", (e) => {
+        if (currentUser) loadData(e.target.value);
+      });
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootApp);
+  } else {
+    bootApp();
+  }
 
   function getTodayDateStr() {
     const now = new Date();
@@ -667,17 +677,35 @@
     document.getElementById("globalBanner").classList.add("hidden");
   }
 
-  function initGoogleAuth() {
-    if (!window.google || !GOOGLE_CLIENT_ID.includes(".apps.googleusercontent.com")) return;
-    google.accounts.id.initialize({
-      client_id: GOOGLE_CLIENT_ID,
-      callback: handleCredentialResponse,
-      hd: ALLOWED_DOMAIN
-    });
-    google.accounts.id.renderButton(
-      document.getElementById("googleBtnContainer"),
-      { theme: "outline", size: "medium" }
-    );
+  function initGoogleAuthWithRetry(attempt = 0) {
+    if (googleAuthInitialized) return;
+    if (window.google && google.accounts && google.accounts.id && GOOGLE_CLIENT_ID.includes(".apps.googleusercontent.com")) {
+      googleAuthInitialized = true;
+      google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: handleCredentialResponse,
+        hd: ALLOWED_DOMAIN
+      });
+      const container = document.getElementById("googleBtnContainer");
+      if (container) {
+        container.innerHTML = "";
+        google.accounts.id.renderButton(
+          container,
+          { theme: "outline", size: "medium" }
+        );
+      }
+      return;
+    }
+
+    if (attempt < 25) {
+      setTimeout(() => initGoogleAuthWithRetry(attempt + 1), 200);
+    } else {
+      // 若外部 GSI 腳本因網路或瀏覽器阻擋未能載入，顯示手動重試提示按鈕
+      const container = document.getElementById("googleBtnContainer");
+      if (container && !container.innerHTML.trim()) {
+        container.innerHTML = `<button type="button" onclick="location.reload()" class="rounded px-3 py-1.5 text-xs font-semibold border bg-white" style="border-color: var(--sage-main); color: var(--sage-deep);">載入 Google 登入按鈕</button>`;
+      }
+    }
   }
 
   function handleCredentialResponse(response) {
@@ -779,6 +807,7 @@
       main.classList.add("hidden");
       adminBtn.classList.add("hidden");
       closeModal("adminModal");
+      initGoogleAuthWithRetry();
     }
   }
 
