@@ -125,7 +125,7 @@
   const GOOGLE_CLIENT_ID = "336585754337-qcpm11ihrgafvlpinatipmsnbs5nmuci.apps.googleusercontent.com";
   const ALLOWED_DOMAIN = "lctech.com.tw";
   const SUPER_ADMIN_EMAIL = "jamie@lctech.com.tw";
-  const ROW_COUNT = 5;
+  const ROW_COUNT = 3;
 </script>
 
 <div class="max-w-6xl mx-auto p-4 md:p-6 space-y-5">
@@ -165,6 +165,8 @@
   </section>
 
   <div id="mainContent" class="hidden space-y-5">
+
+    <div id="frontDutyBox" class="hidden rounded-lg p-3.5 border text-sm font-bold flex items-center justify-between" style="background-color: var(--sage-soft); border-color: var(--sage-main); color: var(--sage-deep);"></div>
 
     <section id="formSection" class="card-surface rounded-lg p-4 border">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -265,7 +267,7 @@
       </div>
       <div>
         <label class="block text-xs font-semibold mb-1" style="color: var(--ink-muted);">備註</label>
-        <input type="text" id="editNote" placeholder="例如：飯少、加辣" class="w-full rounded px-3 py-2 text-sm border bg-white" style="border-color: var(--border-stone);">
+        <input type="text" id="editNote" placeholder="備註" class="w-full rounded px-3 py-2 text-sm border bg-white" style="border-color: var(--border-stone);">
       </div>
       <div class="flex items-center justify-between pt-2 border-t" style="border-color: var(--border-stone);">
         <span class="text-sm font-semibold">小計：<span id="editSubtotalDisplay" class="text-base font-bold" style="color: var(--sage-deep);">$0</span></span>
@@ -306,7 +308,7 @@
       <!-- 僅 Jamie 可見：便當菜單與價格管理（資料庫） -->
       <div id="menuManagerBox" class="hidden rounded p-3 space-y-3 border" style="background-color: var(--bg-warm-stone); border-color: var(--sage-main);">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-xs font-bold" style="color: var(--sage-deep);">★ 菜單與價格資料庫管理（僅 Jamie 可操作，修改後永久生效）</span>
+          <span class="text-xs font-bold" style="color: var(--sage-deep);">★ 菜單與價格資料庫管理</span>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
@@ -570,7 +572,7 @@
             </div>
           </div>
           <div class="min-w-0">
-            <input type="text" id="note_${i}" placeholder="備註（例如：飯少）" class="w-full rounded px-2.5 py-1.5 text-sm bg-white border" style="border-color: var(--border-stone);">
+            <input type="text" id="note_${i}" placeholder="備註" class="w-full rounded px-2.5 py-1.5 text-sm bg-white border" style="border-color: var(--border-stone);">
           </div>
           <div class="text-right font-semibold text-xs min-w-0" style="color: var(--ink-charcoal);">
             <span id="sub_${i}">$0</span>
@@ -881,15 +883,24 @@
     const formSection = document.getElementById("formSection");
     const dutyLine = document.getElementById("dutyInfoLine");
 
+    const frontDutyBox = document.getElementById("frontDutyBox");
     if (isLocked) {
       badge.classList.remove("hidden");
       submitBtn.disabled = true;
       formSection.classList.add("hidden");
       toggleBtn.textContent = "取消結單";
       if (dutyPerson) {
-        dutyLine.innerHTML = `隨機抽取訂購人打電話、樓下等：<span style="color: var(--sage-deep); font-weight: 700;">★ 本次中籤值日生：【${escapeHtml(dutyPerson)}】</span>`;
+        dutyLine.innerHTML = `隨機抽取訂購人打電話、樓下等：<span style="color: var(--sage-deep); font-weight: 700;">★ 中籤值日生：【${escapeHtml(dutyPerson)}】</span>`;
+        if (frontDutyBox) {
+          frontDutyBox.innerHTML = `<span>★ 本日抽籤結果（負責打電話、樓下等取餐）：【${escapeHtml(dutyPerson)}】</span><span class="text-xs font-medium px-2 py-0.5 rounded bg-white border" style="border-color: var(--sage-main);">已結單</span>`;
+          frontDutyBox.classList.remove("hidden");
+        }
       } else {
         dutyLine.textContent = "隨機抽取訂購人打電話、樓下等（已結單，無訂購人可抽取）";
+        if (frontDutyBox) {
+          frontDutyBox.textContent = "★ 本日已結單（無訂購人可抽取）";
+          frontDutyBox.classList.remove("hidden");
+        }
       }
     } else {
       badge.classList.add("hidden");
@@ -897,6 +908,10 @@
       formSection.classList.remove("hidden");
       toggleBtn.textContent = "結單並抽籤";
       dutyLine.textContent = "隨機抽取訂購人打電話、樓下等";
+      if (frontDutyBox) {
+        frontDutyBox.classList.add("hidden");
+        frontDutyBox.textContent = "";
+      }
     }
   }
 
