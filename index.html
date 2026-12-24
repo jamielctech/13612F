@@ -11,199 +11,92 @@
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
-      --canvas-bg: #f4f4f4;
-      --surface-white: #ffffff;
-      --surface-subtle: #fafafa;
-      --surface-muted: #f2f2f2;
-      --line-hairline: #ededed;
-      --line-strong: #e0e0e0;
-      --ink-primary: #151516;
-      --ink-secondary: #58595b;
-      --ink-tertiary: #9c9c9c;
-      --brand-primary: #e02e24;
-      --brand-hover: #c51e14;
-      --brand-bright: #f44250;
-      --brand-tint: #fdeeed;
-      --brand-border: #fca8a7;
-      --status-ok: #25b513;
-      --status-ok-bg: #eef9ed;
-      --accent-gold-bg: #fff5b2;
-      --accent-gold-ink: #925926;
+      --bg-warm-stone: #f4f4f4;
+      --surface-card: #ffffff;
+      --border-stone: #ededed;
+      --ink-charcoal: #151516;
+      --ink-muted: #58595b;
+      --sage-main: #e02e24;
+      --sage-deep: #e02e24;
+      --sage-soft: #fdeeed;
+      --sage-grad-start: #f44250;
+      --sage-grad-end: #e02e24;
     }
 
     body {
-      font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif;
-      background-color: var(--canvas-bg);
-      color: var(--ink-primary);
-      -webkit-font-smoothing: antialiased;
+      font-family: "Noto Sans TC", sans-serif;
+      background-color: var(--bg-warm-stone);
+      color: var(--ink-charcoal);
     }
 
-    .panel-card {
-      background-color: var(--surface-white);
-      border: 1px solid var(--line-hairline);
-      border-radius: 6px;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+    .card-surface {
+      background-color: var(--surface-card);
+      border-color: var(--border-stone);
     }
 
-    .header-strip {
-      background-color: var(--surface-white);
-      border-bottom: 1px solid var(--line-strong);
-      border-radius: 6px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
-    }
-
-    .brand-link-pill {
+    .sage-pill-link {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 5px 14px;
+      gap: 6px;
+      padding: 6px 14px;
       border-radius: 9999px;
-      font-size: 13px;
+      font-size: 15px;
       font-weight: 700;
-      color: var(--surface-white);
-      background-color: var(--brand-primary);
-      border: 1px solid var(--brand-primary);
-      transition: background-color 0.15s ease, transform 0.15s ease;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--sage-grad-start), var(--sage-grad-end));
+      border: 1px solid rgba(224, 46, 36, 0.25);
+      transition: transform 0.16s ease, filter 0.16s ease;
     }
 
-    .brand-link-pill:hover {
-      background-color: var(--brand-hover);
+    .sage-pill-link:hover {
       transform: translateY(-1px);
+      filter: brightness(1.05);
     }
 
-    .brand-link-pill svg {
-      width: 14px;
-      height: 14px;
-      transition: transform 0.15s ease;
+    .sage-pill-link svg {
+      width: 15px;
+      height: 15px;
+      transition: transform 0.16s ease;
     }
 
-    .brand-link-pill:hover svg {
-      transform: translate(1px, -1px);
+    .sage-pill-link:hover svg {
+      transform: translate(2px, -2px);
     }
 
-    .btn-primary-action {
-      background-color: var(--brand-primary);
-      color: var(--surface-white);
-      border-radius: 4px;
-      font-weight: 700;
-      transition: background-color 0.15s ease, opacity 0.15s ease;
+    .sage-primary-btn {
+      background: linear-gradient(135deg, var(--sage-grad-start), var(--sage-grad-end));
+      color: #ffffff;
+      transition: filter 0.16s ease, opacity 0.16s ease;
     }
 
-    .btn-primary-action:hover:not(:disabled) {
-      background-color: var(--brand-hover);
+    .sage-primary-btn:hover:not(:disabled) {
+      filter: brightness(1.05);
     }
 
-    .btn-primary-action:disabled {
-      background-color: var(--line-strong);
-      color: var(--ink-tertiary);
+    .sage-primary-btn:disabled {
+      opacity: 0.45;
       cursor: not-allowed;
     }
 
-    .btn-outline-brand {
-      background-color: var(--surface-white);
-      color: var(--brand-primary);
-      border: 1px solid var(--brand-primary);
-      border-radius: 4px;
-      font-weight: 600;
-      transition: background-color 0.15s ease;
-    }
-
-    .btn-outline-brand:hover {
-      background-color: var(--brand-tint);
-    }
-
-    .btn-neutral {
-      background-color: var(--surface-white);
-      color: var(--ink-primary);
-      border: 1px solid var(--line-strong);
-      border-radius: 4px;
-      font-weight: 500;
-      transition: background-color 0.15s ease;
-    }
-
-    .btn-neutral:hover {
-      background-color: var(--surface-muted);
-    }
-
-    .btn-dark {
-      background-color: var(--ink-primary);
-      color: var(--surface-white);
-      border-radius: 4px;
-      font-weight: 600;
-      transition: opacity 0.15s ease;
-    }
-
-    .btn-dark:hover {
-      opacity: 0.88;
-    }
-
-    .field-input {
-      background-color: var(--surface-white);
-      border: 1px solid var(--line-strong);
-      border-radius: 4px;
-      color: var(--ink-primary);
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .field-input:focus {
-      outline: none;
-      border-color: var(--brand-primary);
-      box-shadow: 0 0 0 2px rgba(224, 46, 36, 0.12);
-    }
-
-    .qty-stepper {
-      display: flex;
-      align-items: center;
-      border-radius: 3px;
-      overflow: hidden;
-      background-color: var(--surface-white);
-      border: 1px solid var(--line-strong);
-    }
-
-    .qty-stepper button {
-      background-color: var(--surface-muted);
-      color: var(--ink-secondary);
-      width: 26px;
-      height: 30px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      flex-shrink: 0;
-      transition: background-color 0.12s ease, color 0.12s ease;
-    }
-
-    .qty-stepper button:hover {
-      background-color: var(--line-strong);
-      color: var(--ink-primary);
-    }
-
-    .data-grid-table {
+    .default-html-table {
       width: 100%;
       border-collapse: collapse;
       table-layout: fixed;
-      font-size: 13.5px;
+      font-size: 14px;
     }
 
-    .data-grid-table th,
-    .data-grid-table td {
-      border-bottom: 1px solid var(--line-hairline);
-      padding: 10px 10px;
+    .default-html-table th,
+    .default-html-table td {
+      border: 1px solid var(--border-stone);
+      padding: 8px 10px;
       vertical-align: middle;
       word-break: break-word;
     }
 
-    .data-grid-table thead th {
-      background-color: var(--surface-subtle);
-      color: var(--ink-secondary);
+    .default-html-table thead th {
+      background-color: #fafafa;
+      color: var(--ink-muted);
       font-weight: 700;
-      font-size: 13px;
-      border-top: 1px solid var(--line-hairline);
-      border-bottom: 1px solid var(--line-strong);
-    }
-
-    .data-grid-table tbody tr:hover {
-      background-color: #fffbfa;
     }
 
     .col-order-name { width: 12%; }
@@ -254,7 +147,7 @@
       }
     }
 
-    .rank-chip {
+    .frequent-rank-badge {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -263,45 +156,9 @@
       border-radius: 4px;
       font-size: 12px;
       font-weight: 700;
-      background-color: var(--brand-primary);
-      color: var(--surface-white);
+      background-color: var(--sage-main);
+      color: #ffffff;
       flex-shrink: 0;
-    }
-
-    .status-tag-locked {
-      background-color: var(--brand-tint);
-      color: var(--brand-primary);
-      border: 1px solid var(--brand-border);
-      border-radius: 3px;
-    }
-
-    .status-tag-open {
-      background-color: var(--status-ok-bg);
-      color: var(--status-ok);
-      border-radius: 3px;
-    }
-
-    .summary-strip {
-      background: linear-gradient(90deg, var(--brand-bright) 0%, var(--brand-primary) 100%);
-      color: var(--surface-white);
-      border-radius: 6px;
-    }
-
-    .section-divider-accent {
-      position: relative;
-      padding-left: 10px;
-    }
-
-    .section-divider-accent::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 3px;
-      height: 15px;
-      background-color: var(--brand-primary);
-      border-radius: 2px;
     }
 
     @keyframes funnelPulse {
@@ -332,79 +189,50 @@
   const ROW_COUNT = 5;
 </script>
 
-<div class="max-w-6xl mx-auto p-3 md:p-5 space-y-3.5">
+<div class="max-w-6xl mx-auto p-4 md:p-6 space-y-5">
 
-  <div id="globalBanner" class="hidden rounded px-4 py-2.5 text-sm font-medium border flex items-center gap-2"></div>
+  <div id="globalBanner" class="hidden rounded-lg px-4 py-2.5 text-sm font-medium border"></div>
 
-  <header class="header-strip p-3.5 md:px-5 flex flex-wrap items-center justify-between gap-3">
-    <div class="flex items-center gap-2.5">
-      <div class="w-8 h-8 rounded flex items-center justify-center shrink-0" style="background-color: var(--brand-primary); color: #fff;">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
-          <line x1="3" y1="6" x2="21" y2="6"></line>
-          <path d="M16 10a4 4 0 0 1-8 0"></path>
-        </svg>
-      </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <h1 class="text-lg font-bold tracking-tight" style="color: var(--ink-primary);">136-12F</h1>
-        <select id="monthSelect" class="hidden field-input px-2.5 py-1 text-sm font-medium"></select>
-        <span id="currentMonthLabel" class="text-sm font-medium" style="color: var(--ink-secondary);"></span>
-        <span id="lockBadge" class="hidden status-tag-locked px-2 py-0.5 text-xs font-bold">已結單</span>
-      </div>
+  <header class="card-surface rounded-lg p-4 flex flex-wrap items-center justify-between gap-4 border">
+    <div class="flex items-center gap-3">
+      <h1 class="text-lg font-bold" style="color: var(--ink-charcoal);">136-12F</h1>
+      <select id="monthSelect" class="hidden rounded px-2.5 py-1 text-sm font-medium bg-white border" style="border-color: var(--border-stone); color: var(--ink-charcoal);"></select>
+      <span id="currentMonthLabel" class="text-sm font-medium" style="color: var(--ink-muted);"></span>
+      <span id="lockBadge" class="hidden px-2.5 py-0.5 text-xs font-semibold rounded" style="background-color: var(--sage-soft); color: var(--sage-deep);">已結單</span>
     </div>
 
     <div class="flex flex-wrap items-center gap-2">
       <div id="googleBtnContainer"></div>
-      <button onclick="triggerGoogleSignIn()" id="reauthBtn" class="hidden btn-outline-brand px-3 py-1.5 text-xs">重新 Google 登入</button>
+      <button onclick="triggerGoogleSignIn()" id="reauthBtn" class="hidden rounded px-3 py-1.5 text-xs font-semibold border" style="border-color: var(--sage-main); color: var(--sage-deep); background-color: var(--sage-soft);">重新 Google 登入</button>
       <div id="userInfo" class="hidden flex items-center gap-2 text-sm mr-1">
-        <span class="w-6 h-6 rounded-full inline-flex items-center justify-center text-xs font-bold" style="background-color: var(--brand-tint); color: var(--brand-primary);">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-            <circle cx="12" cy="7" r="4"></circle>
-          </svg>
-        </span>
-        <span id="userDisplay" class="font-medium" style="color: var(--ink-primary);"></span>
-        <button onclick="logout()" class="text-xs underline ml-1" style="color: var(--ink-tertiary);">登出</button>
+        <span id="userDisplay" class="font-medium" style="color: var(--ink-charcoal);"></span>
+        <button onclick="logout()" class="text-xs underline" style="color: var(--ink-muted);">登出</button>
       </div>
-      <button onclick="openAdminModal()" id="adminOpenBtn" class="hidden btn-neutral px-3 py-1.5 text-sm inline-flex items-center gap-1.5">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="3" y="3" width="7" height="7"></rect>
-          <rect x="14" y="3" width="7" height="7"></rect>
-          <rect x="14" y="14" width="7" height="7"></rect>
-          <rect x="3" y="14" width="7" height="7"></rect>
-        </svg>
-        <span>統計人管理</span>
-      </button>
+      <button onclick="openAdminModal()" id="adminOpenBtn" class="hidden rounded px-3 py-1.5 text-sm font-medium border" style="border-color: var(--border-stone); color: var(--ink-charcoal); background-color: var(--surface-card);">統計人管理</button>
     </div>
   </header>
 
-  <section id="authGateCard" class="panel-card p-10 text-center space-y-3">
-    <div class="w-12 h-12 rounded-full mx-auto flex items-center justify-center" style="background-color: var(--status-ok-bg); color: var(--status-ok);">
-      <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-        <path d="M9 12l2 2 4-4"></path>
-      </svg>
-    </div>
-    <p class="text-base font-bold" style="color: var(--ink-primary);">此頁面僅限 @lctech.com.tw 帳號檢視與登記</p>
-    <p class="text-sm" style="color: var(--ink-tertiary);">請點選右上角 Google 登入按鈕。</p>
+  <section id="authGateCard" class="card-surface rounded-lg p-8 text-center border space-y-2">
+    <p class="text-base font-semibold" style="color: var(--ink-charcoal);">此頁面僅限 @lctech.com.tw 帳號檢視與登記</p>
+    <p class="text-sm" style="color: var(--ink-muted);">請點選右上角 Google 登入按鈕。</p>
   </section>
 
-  <div id="mainContent" class="hidden space-y-3.5">
+  <div id="mainContent" class="hidden space-y-5">
 
-    <section id="formSection" class="panel-card overflow-hidden">
-      <div class="px-4 py-3 border-b flex flex-wrap items-center justify-between gap-2" style="border-color: var(--line-hairline); background-color: var(--surface-white);">
-        <h2 class="text-base font-bold section-divider-accent" style="color: var(--ink-primary);">登記品項</h2>
-        <div class="flex flex-wrap items-center gap-2">
-          <a class="brand-link-pill" href="https://online.uni-prosperity.com.tw/" target="_blank" rel="noopener noreferrer">
+    <section id="formSection" class="card-surface rounded-lg p-4 border">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h2 class="text-base font-bold" style="color: var(--ink-charcoal);">登記品項</h2>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <a class="sage-pill-link" href="https://online.uni-prosperity.com.tw/" target="_blank" rel="noopener noreferrer">
             <span>萬家福</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M7 17L17 7" />
               <path d="M7 7h10v10" />
             </svg>
           </a>
-          <a class="brand-link-pill" href="https://www.momoshop.com.tw/" target="_blank" rel="noopener noreferrer">
+          <a class="sage-pill-link" href="https://www.momoshop.com.tw/" target="_blank" rel="noopener noreferrer">
             <span>momo</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M7 17L17 7" />
               <path d="M7 7h10v10" />
             </svg>
@@ -412,133 +240,118 @@
         </div>
       </div>
 
-      <form id="batchOrderForm" onsubmit="submitBatchOrder(event)" class="p-3.5 md:p-4 space-y-3">
+      <form id="batchOrderForm" onsubmit="submitBatchOrder(event)" class="space-y-3">
         <div id="batchRowsContainer" class="space-y-2"></div>
 
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t" style="border-color: var(--line-hairline);">
-          <div class="text-sm font-medium flex items-baseline gap-1" style="color: var(--ink-secondary);">
-            <span>本次填寫合計：</span>
-            <span id="batchTotalDisplay" class="text-xl font-bold" style="color: var(--brand-primary);">$0</span>
+        <div class="flex items-center justify-between pt-3 border-t" style="border-color: var(--border-stone);">
+          <div class="text-sm font-semibold" style="color: var(--ink-charcoal);">
+            本次填寫合計：<span id="batchTotalDisplay" class="text-lg font-bold" style="color: var(--sage-deep);">$0</span>
           </div>
-          <div class="flex items-center gap-2.5">
-            <span id="submitErrorMsg" class="hidden text-xs font-bold px-2.5 py-1 rounded status-tag-locked"></span>
-            <button type="submit" id="submitBtn" class="btn-primary-action text-sm px-6 py-2.5 inline-flex items-center gap-1.5">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="20 6 9 17 4 12"></polyline>
-              </svg>
-              <span>送出登記</span>
+          <div class="flex items-center gap-3">
+            <span id="submitErrorMsg" class="hidden text-xs font-semibold px-2.5 py-1 rounded" style="background-color: var(--sage-soft); color: var(--sage-deep);"></span>
+            <button type="submit" id="submitBtn" class="sage-primary-btn text-sm font-semibold px-5 py-2 rounded">
+              送出登記
             </button>
           </div>
         </div>
       </form>
     </section>
 
-    <section class="summary-strip px-4 py-3.5 flex items-center justify-between shadow-sm">
-      <div class="flex items-center gap-2">
-        <svg class="w-5 h-5 opacity-95" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <line x1="12" y1="1" x2="12" y2="23"></line>
-          <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
-        </svg>
-        <span class="text-sm font-bold tracking-wide">累計金額</span>
-      </div>
-      <span id="totalAmount" class="text-2xl font-bold tracking-tight">$0</span>
+    <section class="card-surface rounded-lg p-4 border flex items-center justify-between">
+      <span class="text-sm font-semibold" style="color: var(--ink-muted);">累計金額</span>
+      <span id="totalAmount" class="text-2xl font-bold" style="color: var(--sage-deep);">$0</span>
     </section>
 
-    <section class="panel-card overflow-hidden">
-      <div class="overflow-x-auto">
-        <table class="data-grid-table">
-          <colgroup>
-            <col class="col-order-name">
-            <col class="col-order-item">
-            <col class="col-order-price">
-            <col class="col-order-qty">
-            <col class="col-order-sub">
-            <col class="col-order-note">
-            <col class="col-order-action">
-          </colgroup>
-          <thead>
-            <tr>
-              <th>姓名</th>
-              <th>商品名稱</th>
-              <th style="text-align: right;">單價</th>
-              <th style="text-align: center;">商品數量</th>
-              <th style="text-align: right;">小計</th>
-              <th>備註</th>
-              <th style="text-align: center;">操作</th>
-            </tr>
-          </thead>
-          <tbody id="orderTableBody">
-            <tr><td colspan="7" style="text-align: center; padding: 28px; color: var(--ink-tertiary);">載入中</td></tr>
-          </tbody>
-        </table>
-      </div>
+    <section class="card-surface rounded-lg border p-3 overflow-x-auto">
+      <table class="default-html-table">
+        <colgroup>
+          <col class="col-order-name">
+          <col class="col-order-item">
+          <col class="col-order-price">
+          <col class="col-order-qty">
+          <col class="col-order-sub">
+          <col class="col-order-note">
+          <col class="col-order-action">
+        </colgroup>
+        <thead>
+          <tr>
+            <th>姓名</th>
+            <th>商品名稱</th>
+            <th style="text-align: right;">單價</th>
+            <th style="text-align: center;">商品數量</th>
+            <th style="text-align: right;">小計</th>
+            <th>備註</th>
+            <th style="text-align: center;">操作</th>
+          </tr>
+        </thead>
+        <tbody id="orderTableBody">
+          <tr><td colspan="7" style="text-align: center; padding: 24px; color: var(--ink-muted);">載入中</td></tr>
+        </tbody>
+      </table>
     </section>
 
-    <section id="frequentSection" class="hidden panel-card p-4 space-y-2.5">
-      <div class="flex items-center gap-2">
-        <h2 class="text-base font-bold section-divider-accent" style="color: var(--ink-primary);">常買</h2>
-        <span class="text-[11px] font-bold px-1.5 py-0.5 rounded" style="background-color: var(--brand-tint); color: var(--brand-primary);">TOP 5</span>
-      </div>
-      <div id="frequentList" class="divide-y" style="border-color: var(--line-hairline);"></div>
+    <section id="frequentSection" class="hidden card-surface rounded-lg p-4 border space-y-3">
+      <h2 class="text-base font-bold" style="color: var(--ink-charcoal);">常買</h2>
+      <div id="frequentList" class="divide-y" style="border-color: var(--border-stone);"></div>
     </section>
 
   </div>
 </div>
 
 <!-- 刪除確認 Modal -->
-<div id="deleteConfirmModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-[60]">
-  <div class="panel-card max-w-sm w-full p-5 shadow-xl space-y-4">
-    <div class="flex justify-between items-center border-b pb-2.5" style="border-color: var(--line-hairline);">
-      <h2 class="text-base font-bold" style="color: var(--ink-primary);">確認刪除</h2>
-      <button type="button" onclick="cancelDeleteItem()" class="text-sm font-medium" style="color: var(--ink-tertiary);">關閉</button>
+<div id="deleteConfirmModal" class="hidden fixed inset-0 bg-black/45 flex items-center justify-center p-4 z-[60]">
+  <div class="card-surface rounded-lg max-w-sm w-full p-5 shadow-lg space-y-4 border">
+    <div class="flex justify-between items-center border-b pb-2" style="border-color: var(--border-stone);">
+      <h2 class="text-base font-bold" style="color: var(--ink-charcoal);">確認刪除</h2>
+      <button type="button" onclick="cancelDeleteItem()" class="text-sm" style="color: var(--ink-muted);">關閉</button>
     </div>
-    <p id="deleteConfirmMessage" class="text-sm" style="color: var(--ink-secondary);">確定要刪除這筆登記項目嗎？</p>
+    <p id="deleteConfirmMessage" class="text-sm" style="color: var(--ink-charcoal);">確定要刪除這筆登記項目嗎？</p>
     <div class="flex justify-end gap-2 pt-2">
-      <button type="button" onclick="cancelDeleteItem()" class="btn-neutral px-4 py-1.5 text-sm">取消</button>
-      <button type="button" id="confirmDeleteBtn" onclick="executeConfirmedDelete()" class="btn-primary-action px-4 py-1.5 text-sm">確定刪除</button>
+      <button type="button" onclick="cancelDeleteItem()" class="rounded px-4 py-1.5 text-sm font-medium border" style="border-color: var(--border-stone); color: var(--ink-charcoal); background-color: var(--surface-card);">取消</button>
+      <button type="button" id="confirmDeleteBtn" onclick="executeConfirmedDelete()" class="rounded px-4 py-1.5 text-sm font-medium text-white" style="background-color: var(--ink-charcoal);">確定刪除</button>
     </div>
   </div>
 </div>
 
 <!-- 編輯 Modal -->
-<div id="editModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-[60]">
-  <div class="panel-card max-w-md w-full p-5 shadow-xl space-y-4">
-    <div class="flex justify-between items-center border-b pb-2.5" style="border-color: var(--line-hairline);">
-      <h2 class="text-base font-bold section-divider-accent" style="color: var(--ink-primary);">編輯登記項目</h2>
-      <button onclick="closeModal('editModal')" class="text-sm font-medium" style="color: var(--ink-tertiary);">關閉</button>
+<div id="editModal" class="hidden fixed inset-0 bg-black/45 flex items-center justify-center p-4 z-[60]">
+  <div class="card-surface rounded-lg max-w-md w-full p-5 shadow-lg space-y-4 border">
+    <div class="flex justify-between items-center border-b pb-2" style="border-color: var(--border-stone);">
+      <h2 class="text-base font-bold" style="color: var(--ink-charcoal);">編輯登記項目</h2>
+      <button onclick="closeModal('editModal')" class="text-sm" style="color: var(--ink-muted);">關閉</button>
     </div>
     <form id="editForm" onsubmit="saveEditItem(event)" class="space-y-3">
       <input type="hidden" id="editItemId">
       <div>
         <div class="flex items-center justify-between mb-1">
-          <label class="block text-xs font-bold" style="color: var(--ink-secondary);">商品網址</label>
+          <label class="block text-xs font-semibold" style="color: var(--ink-muted);">商品網址</label>
           <span id="editParsingTag" class="hidden"></span>
         </div>
-        <input type="text" id="editUrl" oninput="handleEditUrlChange(this.value)" placeholder="必填資料" class="field-input w-full px-3 py-2 text-sm">
+        <input type="text" id="editUrl" oninput="handleEditUrlChange(this.value)" placeholder="必填資料" class="w-full rounded px-3 py-2 text-sm border bg-white" style="border-color: var(--border-stone);">
       </div>
       <div>
-        <label class="block text-xs font-bold mb-1" style="color: var(--ink-secondary);">商品名稱</label>
-        <input type="text" id="editName" placeholder="必填資料" class="field-input w-full px-3 py-2 text-sm">
+        <label class="block text-xs font-semibold mb-1" style="color: var(--ink-muted);">商品名稱</label>
+        <input type="text" id="editName" placeholder="必填資料" class="w-full rounded px-3 py-2 text-sm border bg-white" style="border-color: var(--border-stone);">
       </div>
       <div class="grid grid-cols-2 gap-3">
         <div>
-          <label class="block text-xs font-bold mb-1" style="color: var(--ink-secondary);">單價</label>
-          <input type="number" id="editPrice" min="0" placeholder="必填資料" oninput="calcEditSubtotal()" class="field-input w-full px-3 py-2 text-sm">
+          <label class="block text-xs font-semibold mb-1" style="color: var(--ink-muted);">單價</label>
+          <input type="number" id="editPrice" min="0" placeholder="必填資料" oninput="calcEditSubtotal()" class="w-full rounded px-3 py-2 text-sm border bg-white" style="border-color: var(--border-stone);">
         </div>
         <div>
-          <label class="block text-xs font-bold mb-1" style="color: var(--ink-secondary);">商品數量</label>
-          <input type="number" id="editQty" min="1" placeholder="必填資料" oninput="calcEditSubtotal()" class="field-input w-full px-3 py-2 text-sm">
+          <label class="block text-xs font-semibold mb-1" style="color: var(--ink-muted);">商品數量</label>
+          <input type="number" id="editQty" min="1" placeholder="必填資料" oninput="calcEditSubtotal()" class="w-full rounded px-3 py-2 text-sm border bg-white" style="border-color: var(--border-stone);">
         </div>
       </div>
       <div>
-        <label class="block text-xs font-bold mb-1" style="color: var(--ink-secondary);">備註</label>
-        <input type="text" id="editNote" placeholder="備註" class="field-input w-full px-3 py-2 text-sm">
+        <label class="block text-xs font-semibold mb-1" style="color: var(--ink-muted);">備註</label>
+        <input type="text" id="editNote" placeholder="備註" class="w-full rounded px-3 py-2 text-sm border bg-white" style="border-color: var(--border-stone);">
       </div>
-      <div class="flex items-center justify-between pt-3 border-t" style="border-color: var(--line-hairline);">
-        <span class="text-sm font-medium" style="color: var(--ink-secondary);">小計：<span id="editSubtotalDisplay" class="text-lg font-bold" style="color: var(--brand-primary);">$0</span></span>
+      <div class="flex items-center justify-between pt-2 border-t" style="border-color: var(--border-stone);">
+        <span class="text-sm font-semibold">小計：<span id="editSubtotalDisplay" class="text-base font-bold" style="color: var(--sage-deep);">$0</span></span>
         <div class="flex items-center gap-2">
-          <span id="editErrorMsg" class="hidden text-xs font-bold px-2 py-0.5 rounded status-tag-locked"></span>
-          <button type="submit" id="saveEditBtn" class="btn-primary-action text-sm px-5 py-2">儲存修改</button>
+          <span id="editErrorMsg" class="hidden text-xs font-semibold px-2 py-0.5 rounded" style="background-color: var(--sage-soft); color: var(--sage-deep);"></span>
+          <button type="submit" id="saveEditBtn" class="sage-primary-btn text-sm px-4 py-2 rounded font-medium">儲存修改</button>
         </div>
       </div>
     </form>
@@ -546,52 +359,52 @@
 </div>
 
 <!-- 統計人管理 Modal -->
-<div id="adminModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-  <div id="adminModalCard" class="panel-card max-w-5xl w-full p-5 shadow-2xl space-y-4 max-h-[88vh] flex flex-col transition-all">
-    <div class="flex justify-between items-center border-b pb-2.5" style="border-color: var(--line-hairline);">
-      <h2 class="text-base font-bold section-divider-accent" style="color: var(--ink-primary);">統計人管理</h2>
-      <div class="flex items-center gap-2.5">
-        <button type="button" id="adminMaximizeBtn" onclick="toggleAdminMaximize()" class="btn-neutral px-2.5 py-1 text-xs">最大化</button>
-        <button type="button" onclick="closeModal('adminModal')" class="text-sm font-medium" style="color: var(--ink-tertiary);">關閉</button>
+<div id="adminModal" class="hidden fixed inset-0 bg-black/45 flex items-center justify-center p-4 z-50">
+  <div id="adminModalCard" class="card-surface rounded-lg max-w-5xl w-full p-5 shadow-lg space-y-4 max-h-[88vh] flex flex-col border transition-all">
+    <div class="flex justify-between items-center border-b pb-2" style="border-color: var(--border-stone);">
+      <h2 class="text-base font-bold" style="color: var(--ink-charcoal);">統計人管理</h2>
+      <div class="flex items-center gap-3">
+        <button type="button" id="adminMaximizeBtn" onclick="toggleAdminMaximize()" class="rounded px-2.5 py-1 text-xs font-semibold border" style="border-color: var(--border-stone); color: var(--ink-charcoal); background-color: var(--bg-warm-stone);">最大化</button>
+        <button type="button" onclick="closeModal('adminModal')" class="text-sm" style="color: var(--ink-muted);">關閉</button>
       </div>
     </div>
 
-    <div id="adminModalBanner" class="hidden rounded px-3 py-2 text-xs font-bold border"></div>
+    <div id="adminModalBanner" class="hidden rounded px-3 py-2 text-xs font-semibold border"></div>
 
-    <div class="flex flex-wrap items-center gap-2.5">
-      <button onclick="adminLoadPreview()" class="btn-primary-action text-sm px-4 py-1.5">重新整理</button>
-      <button onclick="adminToggleLock()" id="toggleLockBtn" class="btn-dark text-sm px-4 py-1.5">本月結單</button>
-      <button onclick="adminToggleFrequent()" id="toggleFrequentBtn" class="btn-neutral text-sm px-4 py-1.5">常買區塊：已關閉</button>
+    <div class="flex flex-wrap items-center gap-3">
+      <button onclick="adminLoadPreview()" class="sage-primary-btn text-sm px-4 py-1.5 rounded font-medium">重新整理</button>
+      <button onclick="adminToggleLock()" id="toggleLockBtn" class="rounded px-4 py-1.5 text-sm font-medium text-white" style="background-color: var(--ink-charcoal);">本月結單</button>
+      <button onclick="adminToggleFrequent()" id="toggleFrequentBtn" class="rounded px-4 py-1.5 text-sm font-medium border" style="border-color: var(--border-stone); color: var(--ink-charcoal); background-color: var(--surface-card);">常買區塊：已關閉</button>
     </div>
 
-    <div class="flex flex-wrap items-end gap-2.5 pt-2.5 border-t" style="border-color: var(--line-hairline);">
+    <div class="flex flex-wrap items-end gap-3 pt-2 border-t" style="border-color: var(--border-stone);">
       <div>
-        <label class="block text-xs font-bold mb-1" style="color: var(--ink-secondary);">新增月份單（格式：YYYY-MM，如 2026-12）</label>
-        <input type="text" id="newMonthInput" placeholder="2026-12" maxlength="7" class="field-input px-3 py-1.5 text-sm w-44">
+        <label class="block text-xs font-semibold mb-1" style="color: var(--ink-muted);">新增月份單（格式：YYYY-MM，如 2026-12）</label>
+        <input type="text" id="newMonthInput" placeholder="2026-12" maxlength="7" class="rounded px-3 py-1.5 text-sm w-44 border bg-white" style="border-color: var(--border-stone);">
       </div>
-      <button onclick="adminCreateMonth()" class="btn-dark text-sm px-4 py-1.5">建立月份分頁</button>
+      <button onclick="adminCreateMonth()" class="rounded px-4 py-1.5 text-sm font-medium text-white" style="background-color: var(--ink-charcoal);">建立月份分頁</button>
     </div>
 
-    <div id="adminPreviewMeta" class="hidden text-sm font-bold px-3.5 py-2 rounded" style="background-color: var(--accent-gold-bg); color: var(--accent-gold-ink);"></div>
+    <div id="adminPreviewMeta" class="hidden text-sm font-semibold px-3 py-2 rounded border" style="background-color: var(--bg-warm-stone); border-color: var(--border-stone); color: var(--ink-charcoal);"></div>
 
     <div class="overflow-y-auto flex-1 space-y-4 pr-1">
       <!-- 1. 全體商品彙整 -->
-      <div id="adminSummaryBox" class="hidden rounded p-3.5 space-y-3 border" style="background-color: var(--brand-tint); border-color: var(--brand-border);">
+      <div id="adminSummaryBox" class="hidden rounded p-3 space-y-3 border" style="background-color: var(--sage-soft); border-color: var(--border-stone);">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-xs font-bold" style="color: var(--brand-primary);">1. 全體商品彙整（依平台排序）</span>
+          <span class="text-xs font-bold" style="color: var(--ink-charcoal);">1. 全體商品彙整（依平台排序）</span>
           <div class="flex flex-wrap items-center gap-2">
-            <select id="openLinksPlatformSelect" class="field-input px-2 py-1 text-xs font-medium">
+            <select id="openLinksPlatformSelect" class="rounded px-2 py-1 text-xs font-medium bg-white border" style="border-color: var(--border-stone); color: var(--ink-charcoal);">
               <option value="ALL">全部平台</option>
               <option value="萬家福">萬家福</option>
               <option value="momo">momo</option>
             </select>
-            <button type="button" onclick="openAllSummaryLinks()" class="btn-outline-brand px-3 py-1 text-xs">開啟所有連結</button>
-            <button onclick="copyAdminSummaryText()" class="btn-primary-action text-xs px-3 py-1">複製彙整</button>
+            <button type="button" onclick="openAllSummaryLinks()" class="rounded px-3 py-1 text-xs font-semibold border bg-white" style="border-color: var(--sage-main); color: var(--sage-deep);">開啟所有連結</button>
+            <button onclick="copyAdminSummaryText()" class="sage-primary-btn text-xs px-3 py-1 rounded font-medium">複製彙整</button>
           </div>
         </div>
         <div id="adminPlatformStats" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
-        <div class="overflow-x-auto bg-white rounded border" style="border-color: var(--line-hairline);">
-          <table class="data-grid-table">
+        <div class="overflow-x-auto bg-white">
+          <table class="default-html-table">
             <colgroup>
               <col class="col-sum-platform">
               <col class="col-sum-item">
@@ -616,13 +429,13 @@
       </div>
 
       <!-- 2. 各別使用者累積金額 -->
-      <div id="adminUserTotalsBox" class="hidden rounded p-3.5 space-y-2.5 border" style="background-color: var(--surface-subtle); border-color: var(--line-strong);">
+      <div id="adminUserTotalsBox" class="hidden rounded p-3 space-y-2 border" style="background-color: var(--bg-warm-stone); border-color: var(--border-stone);">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-xs font-bold" style="color: var(--ink-primary);">2. 各別使用者累積金額</span>
-          <span class="text-sm font-bold" style="color: var(--brand-primary);">所有訂單總價：<span id="adminGrandTotalText">$0</span></span>
+          <span class="text-xs font-bold" style="color: var(--ink-charcoal);">2. 各別使用者累積金額</span>
+          <span class="text-sm font-bold" style="color: var(--sage-deep);">所有訂單總價：<span id="adminGrandTotalText">$0</span></span>
         </div>
-        <div class="overflow-x-auto bg-white rounded border" style="border-color: var(--line-hairline);">
-          <table class="data-grid-table">
+        <div class="overflow-x-auto bg-white">
+          <table class="default-html-table">
             <colgroup>
               <col class="col-user-name">
               <col class="col-user-count">
@@ -641,9 +454,9 @@
       </div>
 
       <!-- 3. 每筆訂單 -->
-      <div id="adminListBox" class="rounded p-3.5 space-y-2.5 border overflow-x-auto" style="background-color: var(--surface-white); border-color: var(--line-strong);">
-        <div class="text-xs font-bold" style="color: var(--ink-primary);">3. 每筆訂單</div>
-        <table class="data-grid-table">
+      <div id="adminListBox" class="rounded p-3 space-y-2 border overflow-x-auto" style="background-color: var(--surface-card); border-color: var(--border-stone);">
+        <div class="text-xs font-bold" style="color: var(--ink-charcoal);">3. 每筆訂單</div>
+        <table class="default-html-table">
           <colgroup>
             <col class="col-admin-name">
             <col class="col-admin-item">
@@ -691,7 +504,7 @@
   let editParseTimer = null;
 
   const FUNNEL_SVG = `
-    <svg class="w-4 h-4 inline-block" style="color: var(--brand-primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <svg class="w-4 h-4 inline-block" style="color: var(--sage-main);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <polygon class="funnel-anim" points="3 4 21 4 14 12.5 14 18 10 20 10 12.5 3 4"></polygon>
       <circle class="funnel-drop" cx="12" cy="22" r="1.2" fill="currentColor" stroke="none"></circle>
     </svg>
@@ -716,14 +529,14 @@
     if (isAdminMaximized) {
       modal.classList.remove("p-4");
       modal.classList.add("p-0");
-      card.classList.remove("max-w-5xl", "max-h-[88vh]");
+      card.classList.remove("max-w-5xl", "rounded-lg", "max-h-[88vh]");
       card.classList.add("max-w-none", "w-full", "h-full", "max-h-screen", "rounded-none");
       btn.textContent = "還原視窗";
     } else {
       modal.classList.remove("p-0");
       modal.classList.add("p-4");
       card.classList.remove("max-w-none", "w-full", "h-full", "max-h-screen", "rounded-none");
-      card.classList.add("max-w-5xl", "max-h-[88vh]");
+      card.classList.add("max-w-5xl", "rounded-lg", "max-h-[88vh]");
       btn.textContent = "最大化";
     }
   }
@@ -733,13 +546,13 @@
     el.textContent = msg;
     el.classList.remove("hidden");
     if (isError) {
-      el.style.backgroundColor = "var(--brand-tint)";
-      el.style.borderColor = "var(--brand-border)";
-      el.style.color = "var(--brand-primary)";
+      el.style.backgroundColor = "var(--surface-card)";
+      el.style.borderColor = "var(--ink-charcoal)";
+      el.style.color = "var(--ink-charcoal)";
     } else {
-      el.style.backgroundColor = "var(--status-ok-bg)";
-      el.style.borderColor = "#b7e4b2";
-      el.style.color = "var(--status-ok)";
+      el.style.backgroundColor = "var(--sage-soft)";
+      el.style.borderColor = "var(--sage-main)";
+      el.style.color = "var(--sage-deep)";
     }
   }
 
@@ -798,28 +611,28 @@
     let html = "";
     for (let i = 0; i < ROW_COUNT; i++) {
       html += `
-        <div class="batch-row-grid p-2.5 rounded border" style="border-color: var(--line-hairline); background-color: var(--surface-subtle);">
+        <div class="batch-row-grid p-2.5 rounded border" style="border-color: var(--border-stone); background-color: var(--bg-warm-stone);">
           <div class="relative min-w-0">
-            <input type="text" id="url_${i}" oninput="onRowUrlInput(${i}, this.value)" placeholder="商品網址（必填資料）" class="field-input w-full px-2.5 py-1.5 text-sm pr-8">
+            <input type="text" id="url_${i}" oninput="onRowUrlInput(${i}, this.value)" placeholder="商品網址（必填資料）" class="w-full rounded px-2.5 py-1.5 text-sm bg-white border pr-8" style="border-color: var(--border-stone);">
             <span id="parsing_${i}" class="hidden absolute right-2 top-1.5">${FUNNEL_SVG}</span>
           </div>
           <div class="min-w-0">
-            <input type="text" id="name_${i}" oninput="clearSubmitError(); calcBatchTotal();" placeholder="商品名稱（必填資料）" class="field-input w-full px-2.5 py-1.5 text-sm">
+            <input type="text" id="name_${i}" oninput="clearSubmitError(); calcBatchTotal();" placeholder="商品名稱（必填資料）" class="w-full rounded px-2.5 py-1.5 text-sm bg-white border" style="border-color: var(--border-stone);">
           </div>
           <div class="min-w-0">
-            <input type="number" id="price_${i}" min="0" oninput="clearSubmitError(); calcBatchTotal();" placeholder="單價（必填資料）" class="field-input w-full px-2.5 py-1.5 text-sm">
+            <input type="number" id="price_${i}" min="0" oninput="clearSubmitError(); calcBatchTotal();" placeholder="單價（必填資料）" class="w-full rounded px-2.5 py-1.5 text-sm bg-white border" style="border-color: var(--border-stone);">
           </div>
           <div class="min-w-0">
-            <div class="qty-stepper">
-              <button type="button" onclick="changeRowQty(${i}, -1)" aria-label="減少數量">-</button>
-              <input type="number" id="qty_${i}" value="1" min="1" oninput="clearSubmitError(); calcBatchTotal();" placeholder="必填" class="w-full min-w-0 text-center text-sm py-1 px-1 focus:outline-none">
-              <button type="button" onclick="changeRowQty(${i}, 1)" aria-label="增加數量">+</button>
+            <div class="flex items-center rounded overflow-hidden bg-white border" style="border-color: var(--border-stone);">
+              <button type="button" onclick="changeRowQty(${i}, -1)" class="px-1.5 py-1.5 text-xs font-bold shrink-0" style="background-color: var(--surface-card); color: var(--ink-charcoal);">-</button>
+              <input type="number" id="qty_${i}" value="1" min="1" oninput="clearSubmitError(); calcBatchTotal();" placeholder="必填資料" class="w-full min-w-0 text-center text-sm py-1.5 px-1 focus:outline-none">
+              <button type="button" onclick="changeRowQty(${i}, 1)" class="px-1.5 py-1.5 text-xs font-bold shrink-0" style="background-color: var(--surface-card); color: var(--ink-charcoal);">+</button>
             </div>
           </div>
           <div class="min-w-0">
-            <input type="text" id="note_${i}" placeholder="備註" class="field-input w-full px-2.5 py-1.5 text-sm">
+            <input type="text" id="note_${i}" placeholder="備註" class="w-full rounded px-2.5 py-1.5 text-sm bg-white border" style="border-color: var(--border-stone);">
           </div>
-          <div class="text-right font-bold text-sm min-w-0" style="color: var(--brand-primary);">
+          <div class="text-right font-semibold text-xs min-w-0" style="color: var(--ink-charcoal);">
             <span id="sub_${i}">$0</span>
           </div>
         </div>
@@ -974,13 +787,13 @@
     el.textContent = msg;
     el.classList.remove("hidden");
     if (isError) {
-      el.style.backgroundColor = "var(--brand-tint)";
-      el.style.borderColor = "var(--brand-border)";
-      el.style.color = "var(--brand-primary)";
+      el.style.backgroundColor = "var(--surface-card)";
+      el.style.borderColor = "var(--ink-charcoal)";
+      el.style.color = "var(--ink-charcoal)";
     } else {
-      el.style.backgroundColor = "var(--status-ok-bg)";
-      el.style.borderColor = "#b7e4b2";
-      el.style.color = "var(--status-ok)";
+      el.style.backgroundColor = "var(--sage-soft)";
+      el.style.borderColor = "var(--sage-main)";
+      el.style.color = "var(--sage-deep)";
     }
   }
 
@@ -1218,17 +1031,17 @@
       const rankStr = String(item.rank || (idx + 1)).padStart(2, "0");
       const safeUrl = isSafeHttpUrl(item.url) ? stripQuery(item.url) : "";
       const nameHtml = safeUrl
-        ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" style="color: var(--ink-primary); font-weight: 600; text-decoration: none;" onmouseover="this.style.color='var(--brand-primary)'; this.style.textDecoration='underline';" onmouseout="this.style.color='var(--ink-primary)'; this.style.textDecoration='none';">${escapeHtml(item.name)}</a>`
+        ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" style="color: var(--sage-deep); font-weight: 600; text-decoration: underline;">${escapeHtml(item.name)}</a>`
         : `<span style="font-weight: 600;">${escapeHtml(item.name)}</span>`;
       const qtyNum = Number(item.qty) || 0;
 
       return `
         <div class="py-2.5 flex items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
-            <span class="rank-chip">${escapeHtml(rankStr)}</span>
+            <span class="frequent-rank-badge">${escapeHtml(rankStr)}</span>
             <span class="text-sm truncate">${nameHtml}</span>
           </div>
-          <span class="text-xs font-bold px-2.5 py-1 rounded shrink-0" style="background-color: var(--brand-tint); color: var(--brand-primary);">已訂 ${qtyNum.toLocaleString()} 件</span>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded shrink-0" style="background-color: var(--bg-warm-stone); color: var(--ink-charcoal);">${qtyNum.toLocaleString()} 件</span>
         </div>
       `;
     }).join("");
@@ -1467,29 +1280,29 @@
     const tbody = document.getElementById("orderTableBody");
 
     if (isLocked) {
-      tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 32px; font-size: 15px; font-weight: 700; color: var(--brand-primary);">本月已結單</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 28px; font-size: 15px; font-weight: 700; color: var(--sage-deep);">本月已結單</td></tr>`;
     } else if (!currentItems || currentItems.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 28px; color: var(--ink-tertiary);">尚無登記資料</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 24px; color: var(--ink-muted);">尚無登記資料</td></tr>`;
     } else {
       tbody.innerHTML = currentItems.map(item => {
         const safeUrl = isSafeHttpUrl(item.url) ? stripQuery(item.url) : "";
         const nameCell = safeUrl
-          ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" style="color: var(--ink-primary); font-weight: 600; text-decoration: none;" onmouseover="this.style.color='var(--brand-primary)'; this.style.textDecoration='underline';" onmouseout="this.style.color='var(--ink-primary)'; this.style.textDecoration='none';">${escapeHtml(item.itemName)}</a>`
+          ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" style="color: var(--sage-deep); font-weight: 600; text-decoration: underline;">${escapeHtml(item.itemName)}</a>`
           : `<span style="font-weight: 600;">${escapeHtml(item.itemName)}</span>`;
 
         const safeId = escapeHtml(item.itemId || "");
         const actionCell = safeId
-          ? `<button onclick="openEditModal('${safeId}')" style="color: var(--ink-secondary); font-weight: 600; margin-right: 10px; font-size: 12px;" onmouseover="this.style.color='var(--ink-primary)';" onmouseout="this.style.color='var(--ink-secondary)';">編輯</button><button onclick="deleteItem('${safeId}')" style="color: var(--brand-primary); font-weight: 600; font-size: 12px;">刪除</button>`
+          ? `<button onclick="openEditModal('${safeId}')" style="color: var(--sage-deep); text-decoration: underline; margin-right: 8px; font-size: 12px;">編輯</button><button onclick="deleteItem('${safeId}')" style="color: var(--ink-charcoal); text-decoration: underline; font-size: 12px;">刪除</button>`
           : "-";
 
         return `
           <tr>
-            <td style="font-weight: 500;">${escapeHtml(item.name)}</td>
+            <td>${escapeHtml(item.name)}</td>
             <td>${nameCell}</td>
-            <td style="text-align: right; color: var(--ink-secondary);">$${Number(item.price || 0).toLocaleString()}</td>
-            <td style="text-align: center; font-weight: 500;">${Number(item.qty || 0)}</td>
-            <td style="text-align: right; font-weight: 700; color: var(--brand-primary);">$${Number(item.subtotal || 0).toLocaleString()}</td>
-            <td style="color: var(--ink-tertiary); font-size: 12.5px;">${escapeHtml(item.note)}</td>
+            <td style="text-align: right;">$${Number(item.price || 0).toLocaleString()}</td>
+            <td style="text-align: center;">${Number(item.qty || 0)}</td>
+            <td style="text-align: right; font-weight: 600;">$${Number(item.subtotal || 0).toLocaleString()}</td>
+            <td style="color: var(--ink-muted);">${escapeHtml(item.note)}</td>
             <td style="text-align: center;">${actionCell}</td>
           </tr>
         `;
@@ -1628,16 +1441,16 @@
 
     if (platStats.length) {
       statsEl.innerHTML = platStats.map(st => `
-        <div class="rounded px-3 py-2 bg-white border flex items-center justify-between gap-2" style="border-color: var(--line-hairline);">
+        <div class="rounded px-3 py-2 bg-white border flex items-center justify-between gap-2" style="border-color: var(--border-stone);">
           <div>
-            <div class="text-xs font-bold" style="color: var(--ink-primary);">${escapeHtml(st.platform)}</div>
-            <div class="text-[11px]" style="color: var(--ink-tertiary);">品項 ${st.count} 種／共 ${st.qty.toLocaleString()} 件</div>
+            <div class="text-xs font-bold" style="color: var(--ink-charcoal);">${escapeHtml(st.platform)}</div>
+            <div class="text-[11px]" style="color: var(--ink-muted);">品項 ${st.count} 種／共 ${st.qty.toLocaleString()} 件</div>
           </div>
-          <div class="text-sm font-bold" style="color: var(--brand-primary);">$${st.total.toLocaleString()}</div>
+          <div class="text-sm font-bold" style="color: var(--sage-deep);">$${st.total.toLocaleString()}</div>
         </div>
       `).join("");
     } else {
-      statsEl.innerHTML = `<div class="rounded px-3 py-2 bg-white border text-xs" style="border-color: var(--line-hairline); color: var(--ink-tertiary);">尚無平台金額統計</div>`;
+      statsEl.innerHTML = `<div class="rounded px-3 py-2 bg-white border text-xs" style="border-color: var(--border-stone); color: var(--ink-muted);">尚無平台金額統計</div>`;
     }
 
     const tbody = document.getElementById("adminSummaryBody");
@@ -1645,20 +1458,20 @@
       const noteText = Object.entries(item.notes).map(([k, v]) => `${k}×${v}`).join("、");
       const safeUrl = isSafeHttpUrl(item.url) ? item.url : "";
       const nameCell = safeUrl
-        ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" style="color: var(--ink-primary); font-weight: 600; text-decoration: underline;">${escapeHtml(item.name)}</a>`
+        ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" style="color: var(--sage-deep); font-weight: 600; text-decoration: underline;">${escapeHtml(item.name)}</a>`
         : escapeHtml(item.name);
       const platLabel = getPlatformDisplayName(item.platform);
       return `
         <tr>
-          <td style="text-align: center; font-weight: 700;">${escapeHtml(platLabel)}</td>
+          <td style="text-align: center; font-weight: 600;">${escapeHtml(platLabel)}</td>
           <td>${nameCell}</td>
           <td style="text-align: right;">$${item.price.toLocaleString()}</td>
           <td style="text-align: center; font-weight: 700;">${item.qty}</td>
-          <td style="text-align: right; font-weight: 700; color: var(--brand-primary);">$${item.total.toLocaleString()}</td>
-          <td style="color: var(--ink-tertiary); font-size: 12.5px;">${escapeHtml(noteText)}</td>
+          <td style="text-align: right; font-weight: 600;">$${item.total.toLocaleString()}</td>
+          <td style="color: var(--ink-muted);">${escapeHtml(noteText)}</td>
         </tr>
       `;
-    }).join("") : `<tr><td colspan="6" style="text-align: center; padding: 14px; color: var(--ink-tertiary);">尚無資料</td></tr>`;
+    }).join("") : `<tr><td colspan="6" style="text-align: center; padding: 12px; color: var(--ink-muted);">尚無資料</td></tr>`;
     document.getElementById("adminSummaryBox").classList.remove("hidden");
   }
 
@@ -1738,19 +1551,19 @@
       <tr>
         <td style="font-weight: 600;">${escapeHtml(u.name)}</td>
         <td style="text-align: center;">${u.count}</td>
-        <td style="text-align: right; font-weight: 700; color: var(--brand-primary);">$${(Number(u.total) || 0).toLocaleString()}</td>
+        <td style="text-align: right; font-weight: 700; color: var(--sage-deep);">$${(Number(u.total) || 0).toLocaleString()}</td>
       </tr>
-    `).join("") : `<tr><td colspan="3" style="text-align: center; padding: 14px; color: var(--ink-tertiary);">尚無資料</td></tr>`;
+    `).join("") : `<tr><td colspan="3" style="text-align: center; padding: 12px; color: var(--ink-muted);">尚無資料</td></tr>`;
 
     const tbody = document.getElementById("adminPreviewBody");
     tbody.innerHTML = adminAllItems.length ? adminAllItems.map(item => {
       const safeUrl = isSafeHttpUrl(item.url) ? stripQuery(item.url) : "";
       const itemNameCell = safeUrl
-        ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" style="color: var(--ink-primary); font-weight: 600; text-decoration: underline;">${escapeHtml(item.itemName)}</a>`
+        ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" style="color: var(--sage-deep); font-weight: 600; text-decoration: underline;">${escapeHtml(item.itemName)}</a>`
         : escapeHtml(item.itemName);
       const safeId = escapeHtml(item.itemId || "");
       const delBtn = safeId
-        ? `<button type="button" onclick="adminDeleteItem('${safeId}')" style="color: var(--brand-primary); font-weight: 600; font-size: 12px;">刪除</button>`
+        ? `<button type="button" onclick="adminDeleteItem('${safeId}')" style="color: var(--ink-charcoal); text-decoration: underline; font-size: 12px;">刪除</button>`
         : "-";
       return `
         <tr>
@@ -1758,12 +1571,12 @@
           <td>${itemNameCell}</td>
           <td style="text-align: right;">$${Number(item.price || 0).toLocaleString()}</td>
           <td style="text-align: center;">${Number(item.qty || 0)}</td>
-          <td style="text-align: right; font-weight: 700; color: var(--brand-primary);">$${Number(item.subtotal || 0).toLocaleString()}</td>
-          <td style="color: var(--ink-tertiary); font-size: 12.5px;">${escapeHtml(item.note)}</td>
+          <td style="text-align: right; font-weight: 600;">$${Number(item.subtotal || 0).toLocaleString()}</td>
+          <td style="color: var(--ink-muted);">${escapeHtml(item.note)}</td>
           <td style="text-align: center;">${delBtn}</td>
         </tr>
       `;
-    }).join("") : `<tr><td colspan="7" style="text-align: center; padding: 16px; color: var(--ink-tertiary);">本月尚無資料</td></tr>`;
+    }).join("") : `<tr><td colspan="7" style="text-align: center; padding: 16px; color: var(--ink-muted);">本月尚無資料</td></tr>`;
   }
 
   async function performAdminDelete(itemId) {
