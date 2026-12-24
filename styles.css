@@ -265,7 +265,7 @@ select:focus {
 
 @media (min-width: 768px) {
   .batch-row-grid {
-    grid-template-columns: 19% 30% 9.7222% 11% 21.9445% 8.3333%;
+    grid-template-columns: 22% 35% 9% 12% 13% 9%;
     gap: 0;
   }
   .batch-row-grid > div {
@@ -591,4 +591,91 @@ header.card-surface {
 
 .batch-row-grid:last-child {
   border-bottom: none !important;
+}
+
+/* v5: Batch Form Header Row & PDD-style Horizontal Stepper */
+.batch-header-row {
+  display: none;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  padding: 6px 10px;
+  background-color: var(--surface-subtle);
+  border-top: 1px solid var(--border-stone);
+  border-bottom: 1px solid var(--border-strong);
+  border-radius: 4px 4px 0 0;
+}
+
+@media (min-width: 768px) {
+  .batch-header-row {
+    display: grid;
+    align-items: center;
+  }
+}
+
+.qty-stepper {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px;
+  border: none !important;
+  background: transparent !important;
+  overflow: visible !important;
+}
+
+.qty-stepper .qty-step-btn {
+  width: 28px !important;
+  min-width: 28px !important;
+  height: 28px !important;
+  border-radius: 4px !important;
+  background-color: #ebebeb !important;
+  color: #58595b !important;
+  border: none !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+  cursor: pointer;
+}
+
+.qty-stepper .qty-step-btn:hover {
+  background-color: #dcdcdc !important;
+  color: #151516 !important;
+}
+
+.qty-stepper .qty-step-btn:active {
+  background-color: #c8c8c8 !important;
+}
+
+.qty-stepper input[type="number"] {
+  width: 38px !important;
+  min-width: 32px !important;
+  height: 28px !important;
+  border: 1px solid var(--border-stone) !important;
+  border-radius: 3px !important;
+  padding: 0 2px !important;
+  text-align: center !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  background-color: #ffffff !important;
+  -moz-appearance: textfield;
+}
+
+.qty-stepper input[type="number"]::-webkit-outer-spin-button,
+.qty-stepper input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* v8: Dedicated 5-column grid for bindang.html (登記便當) */
+@media (min-width: 768px) {
+  .batch-row-grid.bento-batch-grid {
+    grid-template-columns: 36% 12% 14% 28% 10%;
+    gap: 0;
+  }
 }
