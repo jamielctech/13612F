@@ -130,7 +130,10 @@
     </section>
 
     <section id="frequentSection" class="hidden card-surface rounded-lg p-4 border space-y-3">
-      <h2 class="text-base font-bold" style="color: var(--ink-charcoal);">常買</h2>
+      <div class="flex items-center gap-2">
+        <h2 class="text-base font-bold" style="color: var(--ink-charcoal);">常買</h2>
+        <span class="top-tag-pill">TOP 3</span>
+      </div>
       <div id="frequentList" class="divide-y" style="border-color: var(--border-stone);"></div>
     </section>
 
@@ -341,10 +344,10 @@
   let editParseTimer = null;
 
   const FUNNEL_SVG = `
-    <svg class="w-4 h-4 inline-block" style="color: var(--sage-main);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <polygon class="funnel-anim" points="3 4 21 4 14 12.5 14 18 10 20 10 12.5 3 4"></polygon>
-      <circle class="funnel-drop" cx="12" cy="22" r="1.2" fill="currentColor" stroke="none"></circle>
-    </svg>
+    <span class="processing-pill">
+      <span class="spin-ring" aria-hidden="true"></span>
+      <span>處理中…</span>
+    </span>
   `;
 
   window.onload = () => {
@@ -450,7 +453,7 @@
       html += `
         <div class="batch-row-grid p-2.5 rounded border" style="border-color: var(--border-stone); background-color: var(--bg-warm-stone);">
           <div class="relative min-w-0">
-            <input type="text" id="url_${i}" oninput="onRowUrlInput(${i}, this.value)" placeholder="商品網址（必填資料）" class="w-full rounded px-2.5 py-1.5 text-sm bg-white border pr-8" style="border-color: var(--border-stone);">
+            <input type="text" id="url_${i}" oninput="onRowUrlInput(${i}, this.value)" placeholder="商品網址（必填資料）" class="w-full rounded px-2.5 py-1.5 text-sm bg-white border pr-20" style="border-color: var(--border-stone);">
             <span id="parsing_${i}" class="hidden absolute right-2 top-1.5">${FUNNEL_SVG}</span>
           </div>
           <div class="min-w-0">
@@ -863,6 +866,39 @@
     btn.textContent = frequentEnabled ? "常買區塊：已開啟" : "常買區塊：已關閉";
   }
 
+  function quickAddFrequentItem(idx) {
+    if (isLocked) return;
+    const item = (frequentItems || [])[idx];
+    if (!item) return;
+    let targetRow = -1;
+    for (let i = 0; i < ROW_COUNT; i++) {
+      const u = document.getElementById(`url_${i}`).value.trim();
+      const n = document.getElementById(`name_${i}`).value.trim();
+      const p = document.getElementById(`price_${i}`).value.trim();
+      if (!u && !n && !p) {
+        targetRow = i;
+        break;
+      }
+    }
+    if (targetRow === -1) {
+      showBanner("登記表單已滿，請先送出登記後再帶入", true);
+      return;
+    }
+    hideBanner();
+    clearSubmitError();
+    const cleanUrl = isSafeHttpUrl(item.url) ? stripQuery(item.url) : "";
+    if (cleanUrl) {
+      document.getElementById(`url_${targetRow}`).value = cleanUrl;
+      onRowUrlInput(targetRow, cleanUrl);
+    }
+    if (item.name) {
+      document.getElementById(`name_${targetRow}`).value = item.name;
+    }
+    document.getElementById(`qty_${targetRow}`).value = 1;
+    calcBatchTotal();
+    document.getElementById("formSection").scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
   function renderFrequentSection() {
     const section = document.getElementById("frequentSection");
     const listEl = document.getElementById("frequentList");
@@ -872,22 +908,30 @@
       return;
     }
 
-    const top5 = frequentItems.slice(0, 5);
-    listEl.innerHTML = top5.map((item, idx) => {
-      const rankStr = String(item.rank || (idx + 1)).padStart(2, "0");
+    const top3 = frequentItems.slice(0, 3);
+    listEl.innerHTML = top3.map((item, idx) => {
+      const rankNum = idx + 1;
+      const rankStr = String(item.rank || rankNum).padStart(2, "0");
+      const badgeCls = rankNum === 1 ? "rank-badge-1" : (rankNum === 2 ? "rank-badge-2" : "rank-badge-3");
       const safeUrl = isSafeHttpUrl(item.url) ? stripQuery(item.url) : "";
       const nameHtml = safeUrl
-        ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" style="color: var(--sage-deep); font-weight: 600; text-decoration: underline;">${escapeHtml(item.name)}</a>`
+        ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" style="color: var(--ink-charcoal); font-weight: 600; text-decoration: none;" onmouseover="this.style.color='var(--sage-deep)';this.style.textDecoration='underline';" onmouseout="this.style.color='var(--ink-charcoal)';this.style.textDecoration='none';">${escapeHtml(item.name)}</a>`
         : `<span style="font-weight: 600;">${escapeHtml(item.name)}</span>`;
       const qtyNum = Number(item.qty) || 0;
+      const addBtnHtml = isLocked
+        ? ""
+        : `<button type="button" onclick="quickAddFrequentItem(${idx})" class="quick-add-btn shrink-0">+1 帶入</button>`;
 
       return `
         <div class="py-2.5 flex items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
-            <span class="frequent-rank-badge">${escapeHtml(rankStr)}</span>
+            <span class="frequent-rank-badge ${badgeCls}">${escapeHtml(rankStr)}</span>
             <span class="text-sm truncate">${nameHtml}</span>
           </div>
-          <span class="text-xs font-semibold px-2.5 py-1 rounded shrink-0" style="background-color: var(--bg-warm-stone); color: var(--ink-charcoal);">${qtyNum.toLocaleString()} 件</span>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-xs font-bold px-2.5 py-1 rounded" style="background-color: var(--sage-soft); color: var(--sage-deep);">已訂 ${qtyNum.toLocaleString()} 件</span>
+            ${addBtnHtml}
+          </div>
         </div>
       `;
     }).join("");

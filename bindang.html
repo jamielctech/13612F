@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="https://accounts.google.com/gsi/client" async defer onload="if(window.initGoogleAuth) initGoogleAuth();"></script>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body class="min-h-screen">
@@ -117,6 +117,15 @@
       </table>
     </section>
 
+
+    <section id="popularSection" class="hidden card-surface rounded-lg p-4 border space-y-3">
+      <div class="flex items-center gap-2">
+        <h2 class="text-base font-bold" style="color: var(--ink-charcoal);">最受歡迎便當</h2>
+        <span class="top-tag-pill">TOP 3</span>
+      </div>
+      <div id="popularList" class="divide-y" style="border-color: var(--border-stone);"></div>
+    </section>
+
   </div>
 </div>
 
@@ -190,6 +199,7 @@
       <button onclick="adminLoadPreview()" class="sage-primary-btn text-sm px-4 py-1.5 rounded font-medium">重新整理</button>
       <button onclick="adminCreateTodaySheet()" id="createTodayBtn" class="rounded px-4 py-1.5 text-sm font-medium border" style="border-color: var(--sage-main); color: var(--sage-deep); background-color: var(--sage-soft);">新增今日分頁</button>
       <button onclick="adminToggleLock()" id="toggleLockBtn" class="rounded px-4 py-1.5 text-sm font-medium text-white" style="background-color: var(--ink-charcoal);">結單並抽籤</button>
+      <button onclick="adminTogglePopular()" id="togglePopularBtn" class="hidden rounded px-4 py-1.5 text-sm font-medium border" style="border-color: var(--border-stone); color: var(--ink-charcoal); background-color: var(--surface-card);">最受歡迎便當：已關閉</button>
     </div>
 
     <div id="adminPreviewMeta" class="hidden text-sm font-semibold px-3 py-2 rounded border" style="background-color: var(--bg-warm-stone); border-color: var(--border-stone); color: var(--ink-charcoal);"></div>
@@ -319,6 +329,8 @@
   let adminGrandTotal = 0;
   let isLocked = false;
   let dutyPerson = "";
+  let popularEnabled = false;
+  let popularItems = [];
   let isAdminMaximized = false;
   let needsReauth = false;
   let pendingAction = null;
@@ -688,6 +700,14 @@
           toggleLockBtn.classList.add("hidden");
         }
       }
+      const togglePopularBtn = document.getElementById("togglePopularBtn");
+      if (togglePopularBtn) {
+        if (isSuperAdmin()) {
+          togglePopularBtn.classList.remove("hidden");
+        } else {
+          togglePopularBtn.classList.add("hidden");
+        }
+      }
       if (needsReauth || isTokenExpired(currentUser.idToken)) {
         reauthBtn.classList.remove("hidden");
       } else {
@@ -753,6 +773,8 @@
       hideBanner();
       isLocked = Boolean(res.isLocked);
       dutyPerson = String(res.dutyPerson || "");
+      popularEnabled = Boolean(res.popularEnabled);
+      popularItems = Array.isArray(res.popularItems) ? res.popularItems : [];
       menuItems = Array.isArray(res.menu) ? res.menu : [];
       currentItems = isLocked ? [] : (res.items || []);
 
@@ -771,7 +793,9 @@
       }
 
       updateLockUI();
+      updatePopularToggleUI();
       renderTable();
+      renderPopularSection();
     } catch (err) {
       showBanner(err.message || "連線失敗", true);
     }
@@ -1246,13 +1270,17 @@
       hideAdminBanner();
       isLocked = Boolean(res.isLocked);
       dutyPerson = String(res.dutyPerson || "");
+      if (res.popularEnabled !== undefined) popularEnabled = Boolean(res.popularEnabled);
+      if (Array.isArray(res.popularItems)) popularItems = res.popularItems;
       if (Array.isArray(res.menu)) menuItems = res.menu;
       adminAllItems = res.items || [];
       adminUserTotals = res.userTotals || [];
       adminGrandTotal = Number(res.grandTotal) || 0;
       updateLockUI();
+      updatePopularToggleUI();
       renderAdminMenuTable();
       renderAdminView(res.date);
+      renderPopularSection();
     } catch (err) {
       showAdminBanner(err.message || "讀取失敗", true);
     }
@@ -1482,6 +1510,104 @@
       }
     } catch (err) {
       showAdminBanner(err.message || "建立今日分頁失敗", true);
+    }
+  }
+
+  function updatePopularToggleUI() {
+    const btn = document.getElementById("togglePopularBtn");
+    if (!btn) return;
+    btn.textContent = popularEnabled ? "最受歡迎便當：已開啟" : "最受歡迎便當：已關閉";
+  }
+
+  function quickAddPopularBento(idx) {
+    if (isLocked) return;
+    const item = (popularItems || [])[idx];
+    if (!item) return;
+    let targetRow = -1;
+    for (let i = 0; i < ROW_COUNT; i++) {
+      const n = document.getElementById(`name_${i}`).value.trim();
+      if (!n) {
+        targetRow = i;
+        break;
+      }
+    }
+    if (targetRow === -1) {
+      showBanner("登記表單已滿（3 列），請先送出登記後再帶入", true);
+      return;
+    }
+    hideBanner();
+    clearSubmitError();
+    const sel = document.getElementById(`name_${targetRow}`);
+    sel.value = item.name;
+    onRowMenuSelect(targetRow, true);
+    document.getElementById(`qty_${targetRow}`).value = 1;
+    calcBatchTotal();
+    document.getElementById("formSection").scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  function renderPopularSection() {
+    const section = document.getElementById("popularSection");
+    const listEl = document.getElementById("popularList");
+    if (!popularEnabled || !popularItems || popularItems.length === 0) {
+      section.classList.add("hidden");
+      listEl.innerHTML = "";
+      return;
+    }
+
+    const top3 = popularItems.slice(0, 3);
+    listEl.innerHTML = top3.map((item, idx) => {
+      const rankNum = idx + 1;
+      const rankStr = String(item.rank || rankNum).padStart(2, "0");
+      const badgeCls = rankNum === 1 ? "rank-badge-1" : (rankNum === 2 ? "rank-badge-2" : "rank-badge-3");
+      const qtyNum = Number(item.qty) || 0;
+      const addBtnHtml = isLocked
+        ? ""
+        : `<button type="button" onclick="quickAddPopularBento(${idx})" class="quick-add-btn shrink-0">+1 帶入</button>`;
+
+      return `
+        <div class="py-2.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="frequent-rank-badge ${badgeCls}">${escapeHtml(rankStr)}</span>
+            <span class="text-sm font-semibold truncate" style="color: var(--ink-charcoal);">${escapeHtml(item.name)}</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-xs font-bold px-2.5 py-1 rounded" style="background-color: var(--sage-soft); color: var(--sage-deep);">已訂 ${qtyNum.toLocaleString()} 個</span>
+            ${addBtnHtml}
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    section.classList.remove("hidden");
+  }
+
+  async function adminTogglePopular() {
+    if (!isSuperAdmin()) {
+      showAdminBanner("僅限 Jamie 可切換最受歡迎便當區塊", true);
+      return;
+    }
+    if (isTokenExpired(currentUser.idToken)) {
+      triggerGoogleSignIn(() => adminTogglePopular());
+      return;
+    }
+    try {
+      const res = await apiCall({
+        action: "togglePopular",
+        idToken: currentUser.idToken
+      });
+      if (res.status === "success") {
+        popularEnabled = Boolean(res.popularEnabled);
+        popularItems = Array.isArray(res.popularItems) ? res.popularItems : [];
+        updatePopularToggleUI();
+        renderPopularSection();
+        showAdminBanner(popularEnabled ? "已開啟最受歡迎便當區塊" : "已關閉最受歡迎便當區塊", false);
+      } else if (res.code === "AUTH_REQUIRED") {
+        triggerGoogleSignIn(() => adminTogglePopular());
+      } else {
+        showAdminBanner(res.message || "切換失敗", true);
+      }
+    } catch (err) {
+      showAdminBanner(err.message || "切換失敗", true);
     }
   }
 

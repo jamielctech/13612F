@@ -343,3 +343,92 @@ select:focus {
   color: #ffffff;
   border-color: var(--sage-main);
 }
+
+/* PDD Style TOP 3 Ranking Badges */
+.rank-badge-1 {
+  background: linear-gradient(135deg, #f44250, #e02e24) !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 5px rgba(224, 46, 36, 0.28);
+}
+
+.rank-badge-2 {
+  background: linear-gradient(135deg, #ff7a45, #fa541c) !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 5px rgba(250, 84, 28, 0.24);
+}
+
+.rank-badge-3 {
+  background-color: #fdeeed !important;
+  color: #e02e24 !important;
+  border: 1px solid #fca8a7;
+  box-shadow: none !important;
+}
+
+.top-tag-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  background-color: var(--sage-main);
+  color: #ffffff;
+  line-height: 1.5;
+}
+
+.quick-add-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sage-deep);
+  background-color: #ffffff;
+  border: 1px solid var(--sage-border);
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  cursor: pointer;
+}
+
+.quick-add-btn:hover:not(:disabled) {
+  background-color: var(--sage-main);
+  color: #ffffff;
+  border-color: var(--sage-main);
+}
+
+.quick-add-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Processing Spinner Tag (replaces funnel icon) */
+.processing-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 700;
+  background-color: var(--sage-soft);
+  color: var(--sage-deep);
+  border: 1px solid var(--sage-border);
+  white-space: nowrap;
+}
+
+@keyframes pddSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.spin-ring {
+  width: 11px;
+  height: 11px;
+  border: 2px solid rgba(224, 46, 36, 0.25);
+  border-top-color: var(--sage-main);
+  border-radius: 50%;
+  animation: pddSpin 0.65s linear infinite;
+  display: inline-block;
+}
