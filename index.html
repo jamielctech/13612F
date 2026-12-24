@@ -1,427 +1,1877 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-TW">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>訂單確認</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>136-12F</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
-      --bg-page: #f4f4f4;
-      --bg-card: #ffffff;
-      --text-main: #222222;
-      --text-muted: #666666;
-      --border-subtle: #e6e6e6;
-      --radius-card: 10px;
-      --radius-btn: 6px;
-      --radius-tag: 4px;
-      --gap-card: 12px;
-      --pad-card: 16px;
-
-      --momo-bg: #f500d6;
-      --momo-bg-hover: #d400b8;
-      --momo-fg: #ffffff;
-      --momo-sub: #5c5c5c;
-
-      --wjf-orange: #eb5500;
-      --wjf-blue: #2962b8;
-      --wjf-fg: #ffffff;
-
-      --promo-bg: #fff5f8;
-      --promo-border: #f3c4dc;
-      --guarantee-bg: #eef7f0;
-      --guarantee-fg: #1f6f3b;
-    }
-
-    * {
-      box-sizing: border-box;
+      --canvas-bg: #f4f4f4;
+      --surface-white: #ffffff;
+      --surface-subtle: #fafafa;
+      --surface-muted: #f2f2f2;
+      --line-hairline: #ededed;
+      --line-strong: #e0e0e0;
+      --ink-primary: #151516;
+      --ink-secondary: #58595b;
+      --ink-tertiary: #9c9c9c;
+      --brand-red: #e02e24;
+      --brand-red-dark: #c51e14;
+      --brand-red-soft: #fdeeed;
+      --brand-red-border: #fca8a7;
+      --ok-green: #25b513;
+      --ok-green-soft: #eef9ed;
+      --notice-bg: #fff5b2;
+      --notice-ink: #925926;
     }
 
     body {
-      margin: 0;
-      background: var(--bg-page);
-      color: var(--text-main);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-      font-size: 14px;
-      line-height: 1.5;
-      padding-bottom: 108px;
+      font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif;
+      background-color: var(--canvas-bg);
+      color: var(--ink-primary);
+      -webkit-font-smoothing: antialiased;
     }
 
-    .page-shell {
-      max-width: 960px;
-      margin: 24px auto;
-      padding: 0 16px;
+    .surface-block {
+      background-color: var(--surface-white);
+      border-radius: 4px;
     }
 
-    .card-block {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-card);
-      padding: var(--pad-card);
-      margin-bottom: var(--gap-card);
+    .header-block {
+      background-color: var(--surface-white);
+      border-radius: 4px;
+      border-bottom: 1px solid var(--line-hairline);
     }
 
-    .card-address {
-      position: relative;
+    .platform-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--brand-red);
+      background-color: var(--brand-red-soft);
+      border: 1px solid var(--brand-red-border);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .platform-pill:hover {
+      background-color: var(--brand-red);
+      color: #ffffff;
+      border-color: var(--brand-red);
+    }
+
+    .platform-pill svg {
+      width: 13px;
+      height: 13px;
+    }
+
+    .btn-red {
+      background-color: var(--brand-red);
+      color: #ffffff;
+      border-radius: 4px;
+      font-weight: 700;
+      transition: background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-red:hover:not(:disabled) {
+      background-color: var(--brand-red-dark);
+    }
+
+    .btn-red:disabled {
+      background-color: var(--line-strong);
+      color: var(--ink-tertiary);
+      cursor: not-allowed;
+    }
+
+    .btn-red-outline {
+      background-color: #ffffff;
+      color: var(--brand-red);
+      border: 1px solid var(--brand-red);
+      border-radius: 4px;
+      font-weight: 600;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-red-outline:hover {
+      background-color: var(--brand-red-soft);
+    }
+
+    .btn-plain {
+      background-color: #ffffff;
+      color: var(--ink-primary);
+      border: 1px solid var(--line-strong);
+      border-radius: 4px;
+      font-weight: 500;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-plain:hover {
+      background-color: var(--surface-muted);
+    }
+
+    .btn-ink {
+      background-color: var(--ink-primary);
+      color: #ffffff;
+      border-radius: 4px;
+      font-weight: 600;
+      transition: opacity 0.15s ease;
+    }
+
+    .btn-ink:hover {
+      opacity: 0.88;
+    }
+
+    .ctrl-input {
+      background-color: #ffffff;
+      border: 1px solid var(--line-strong);
+      border-radius: 3px;
+      color: var(--ink-primary);
+      transition: border-color 0.15s ease;
+    }
+
+    .ctrl-input:focus {
+      outline: none;
+      border-color: var(--brand-red);
+    }
+
+    .qty-box {
+      display: flex;
+      align-items: center;
+      border-radius: 2px;
       overflow: hidden;
-      padding-bottom: 22px;
+      background-color: #ffffff;
+      border: 1px solid var(--line-strong);
     }
 
-    .card-address::after {
+    .qty-box button {
+      background-color: var(--surface-muted);
+      color: var(--ink-secondary);
+      width: 26px;
+      height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .qty-box button:hover {
+      background-color: var(--line-strong);
+      color: var(--ink-primary);
+    }
+
+    .order-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 13.5px;
+    }
+
+    .order-table th,
+    .order-table td {
+      border-bottom: 1px solid var(--line-hairline);
+      padding: 10px 10px;
+      vertical-align: middle;
+      word-break: break-word;
+    }
+
+    .order-table thead th {
+      background-color: var(--surface-subtle);
+      color: var(--ink-secondary);
+      font-weight: 700;
+      font-size: 13px;
+      border-bottom: 1px solid var(--line-strong);
+    }
+
+    .order-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .order-table tbody tr:hover {
+      background-color: #fffbfa;
+    }
+
+    .col-order-name { width: 12%; }
+    .col-order-item { width: 31%; }
+    .col-order-price { width: 11%; }
+    .col-order-qty { width: 8%; }
+    .col-order-sub { width: 12%; }
+    .col-order-note { width: 14%; }
+    .col-order-action { width: 12%; }
+
+    .col-admin-name { width: 12%; }
+    .col-admin-item { width: 31%; }
+    .col-admin-price { width: 11%; }
+    .col-admin-qty { width: 8%; }
+    .col-admin-sub { width: 12%; }
+    .col-admin-note { width: 14%; }
+    .col-admin-action { width: 12%; }
+
+    .col-sum-item { width: 32%; }
+    .col-sum-price { width: 12%; }
+    .col-sum-qty { width: 10%; }
+    .col-sum-total { width: 14%; }
+    .col-sum-note { width: 20%; }
+    .col-sum-platform { width: 12%; }
+
+    .col-user-name { width: 45%; }
+    .col-user-count { width: 25%; }
+    .col-user-total { width: 30%; }
+
+    /* 商品網址 19%、商品名稱 30%、單價 9.7222%、商品數量 11%、備註 21.9445%、小計 8.3333% */
+    .batch-row-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+
+    @media (min-width: 768px) {
+      .batch-row-grid {
+        grid-template-columns: 19% 30% 9.7222% 11% 21.9445% 8.3333%;
+        gap: 0;
+      }
+      .batch-row-grid > div {
+        padding-right: 8px;
+      }
+      .batch-row-grid > div:last-child {
+        padding-right: 0;
+      }
+    }
+
+    .rank-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 3px;
+      font-size: 12px;
+      font-weight: 700;
+      background-color: var(--brand-red);
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .badge-locked {
+      background-color: var(--brand-red-soft);
+      color: var(--brand-red);
+      border: 1px solid var(--brand-red-border);
+      border-radius: 2px;
+    }
+
+    .title-bar {
+      position: relative;
+      padding-left: 9px;
+    }
+
+    .title-bar::before {
       content: "";
       position: absolute;
       left: 0;
-      right: 0;
-      bottom: 0;
-      height: 4px;
-      background: repeating-linear-gradient(
-        90deg,
-        var(--momo-bg) 0 28px,
-        var(--wjf-blue) 28px 56px,
-        var(--wjf-orange) 56px 84px
-      );
+      top: 50%;
+      transform: translateY(-50%);
+      width: 3px;
+      height: 14px;
+      background-color: var(--brand-red);
+      border-radius: 2px;
     }
 
-    .address-top {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 15px;
-      margin-bottom: 4px;
+    .total-bar {
+      background-color: var(--surface-white);
+      border-left: 4px solid var(--brand-red);
+      border-radius: 4px;
     }
 
-    .address-detail {
-      color: var(--text-muted);
-      font-size: 13px;
+    @keyframes funnelPulse {
+      0%, 100% { transform: scaleY(0.86); opacity: 0.78; }
+      50% { transform: scaleY(1.08); opacity: 1; }
     }
-
-    .item-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 10px;
+    @keyframes funnelDrop {
+      0% { transform: translateY(-2px); opacity: 0.3; }
+      50% { opacity: 1; }
+      100% { transform: translateY(3px); opacity: 0.3; }
     }
-
-    .item-title {
-      font-size: 16px;
-      font-weight: 700;
-      margin: 0;
+    .funnel-anim {
+      transform-origin: center;
+      animation: funnelPulse 0.65s ease-in-out infinite;
     }
-
-    .item-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .tag-momo {
-      display: inline-flex;
-      align-items: center;
-      background: var(--momo-bg);
-      color: var(--momo-fg);
-      border-radius: var(--radius-tag);
-      padding: 2px 8px;
-      font-size: 12px;
-      font-weight: 700;
-      line-height: 1.4;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .tag-wjf {
-      display: inline-flex;
-      align-items: center;
-      background: var(--wjf-blue);
-      color: var(--wjf-fg);
-      border-left: 4px solid var(--wjf-orange);
-      border-radius: var(--radius-tag);
-      padding: 2px 8px;
-      font-size: 12px;
-      font-weight: 700;
-      line-height: 1.4;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .tag-guarantee {
-      display: inline-flex;
-      align-items: center;
-      background: var(--guarantee-bg);
-      color: var(--guarantee-fg);
-      border-radius: var(--radius-tag);
-      padding: 2px 8px;
-      font-size: 12px;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-
-    .qty-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-top: 10px;
-      border-top: 1px solid var(--border-subtle);
-    }
-
-    .qty-control {
-      display: inline-flex;
-      align-items: center;
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-btn);
-      overflow: hidden;
-    }
-
-    .qty-btn {
-      width: 32px;
-      height: 30px;
-      border: 0;
-      background: #fafafa;
-      color: var(--text-main);
-      font-size: 16px;
-      cursor: pointer;
-    }
-
-    .qty-btn:hover {
-      background: #efefef;
-    }
-
-    .qty-value {
-      min-width: 40px;
-      text-align: center;
-      font-weight: 600;
-    }
-
-    .row-line {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 6px 0;
-      font-size: 14px;
-    }
-
-    .row-line + .row-line {
-      border-top: 1px solid #f2f2f2;
-    }
-
-    .pay-option {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 12px;
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-btn);
-      margin-bottom: 8px;
-      cursor: pointer;
-    }
-
-    .pay-option:last-child {
-      margin-bottom: 0;
-    }
-
-    .pay-option input {
-      margin-right: 8px;
-      accent-color: var(--momo-bg);
-    }
-
-    .sticky-bar {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: var(--bg-card);
-      border-top: 1px solid var(--border-subtle);
-      z-index: 20;
-    }
-
-    .sticky-promo {
-      background: var(--promo-bg);
-      border-bottom: 1px solid var(--promo-border);
-      color: var(--momo-sub);
-      font-size: 12px;
-      padding: 6px 16px;
-      text-align: center;
-    }
-
-    .sticky-main {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .total-price {
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--momo-bg);
-    }
-
-    .btn-primary {
-      background: var(--momo-bg);
-      color: var(--momo-fg);
-      border: 0;
-      border-radius: var(--radius-btn);
-      padding: 11px 26px;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn-primary:hover {
-      background: var(--momo-bg-hover);
-    }
-
-    @media (max-width: 640px) {
-      .page-shell {
-        margin: 12px auto;
-      }
-
-      .sticky-main {
-        flex-wrap: wrap;
-      }
-
-      .btn-primary {
-        width: 100%;
-      }
+    .funnel-drop {
+      animation: funnelDrop 0.55s ease-in-out infinite;
     }
   </style>
 </head>
-<body>
-  <main class="page-shell">
-    <section class="card-block card-address" aria-label="收貨資訊">
-      <div class="address-top">
-        <span id="receiverName">王小明</span>
-        <span id="receiverPhone">0912-345-678</span>
-      </div>
-      <div class="address-detail" id="receiverAddress">桃園市中壢區中正路 100 號</div>
-    </section>
+<body class="min-h-screen">
 
-    <section class="card-block" aria-label="商品明細">
-      <div class="item-header">
-        <h1 class="item-title" id="itemTitle">家用清潔組合 12 入組</h1>
-        <strong id="unitPriceText">$599</strong>
+<script>
+  const GAS_API_URL = "https://script.google.com/macros/s/AKfycbyZbAsLfC5bUMb60BpA5m0ilzUfCRKpkaBNPASi-5QP1g16H3VIK4CzqaI1gU1CLSvd1g/exec";
+  const GOOGLE_CLIENT_ID = "336585754337-qcpm11ihrgafvlpinatipmsnbs5nmuci.apps.googleusercontent.com";
+  const ALLOWED_DOMAIN = "lctech.com.tw";
+  const ADMIN_EMAIL = "jamie@lctech.com.tw";
+  const ROW_COUNT = 5;
+</script>
+
+<div class="max-w-6xl mx-auto p-3 md:p-5 space-y-2.5">
+
+  <div id="globalBanner" class="hidden rounded px-4 py-2 text-sm font-medium border"></div>
+
+  <header class="header-block px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5">
+      <div class="w-7 h-7 rounded flex items-center justify-center shrink-0" style="background-color: var(--brand-red); color: #fff;">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <path d="M16 10a4 4 0 0 1-8 0"></path>
+        </svg>
       </div>
-      <div class="item-meta">
-        <span class="tag-momo" id="tagMomo">MOMO 導購</span>
-        <span class="tag-wjf" id="tagWjf">萬家福通路</span>
-        <span class="tag-guarantee">7 天鑑賞期</span>
+      <h1 class="text-lg font-bold" style="color: var(--ink-primary);">136-12F</h1>
+      <select id="monthSelect" class="hidden ctrl-input px-2.5 py-1 text-sm font-medium"></select>
+      <span id="currentMonthLabel" class="text-sm font-medium" style="color: var(--ink-secondary);"></span>
+      <span id="lockBadge" class="hidden badge-locked px-2 py-0.5 text-xs font-bold">已結單</span>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <div id="googleBtnContainer"></div>
+      <button onclick="triggerGoogleSignIn()" id="reauthBtn" class="hidden btn-red-outline px-3 py-1.5 text-xs">重新 Google 登入</button>
+      <div id="userInfo" class="hidden flex items-center gap-2 text-sm mr-1">
+        <span id="userDisplay" class="font-medium" style="color: var(--ink-primary);"></span>
+        <button onclick="logout()" class="text-xs underline" style="color: var(--ink-tertiary);">登出</button>
       </div>
-      <div class="qty-row">
-        <span>購買數量</span>
-        <div class="qty-control">
-          <button type="button" class="qty-btn" id="btnMinus" aria-label="減少數量">−</button>
-          <span class="qty-value" id="qtyValue">1</span>
-          <button type="button" class="qty-btn" id="btnPlus" aria-label="增加數量">+</button>
+      <button onclick="openAdminModal()" id="adminOpenBtn" class="hidden btn-plain px-3 py-1.5 text-sm">統計人管理</button>
+    </div>
+  </header>
+
+  <section id="authGateCard" class="surface-block p-10 text-center space-y-2">
+    <p class="text-base font-bold" style="color: var(--ink-primary);">此頁面僅限 @lctech.com.tw 帳號檢視與登記</p>
+    <p class="text-sm" style="color: var(--ink-tertiary);">請點選右上角 Google 登入按鈕。</p>
+  </section>
+
+  <div id="mainContent" class="hidden space-y-2.5">
+
+    <section id="formSection" class="surface-block overflow-hidden">
+      <div class="px-4 py-2.5 border-b flex flex-wrap items-center justify-between gap-2" style="border-color: var(--line-hairline);">
+        <h2 class="text-base font-bold title-bar" style="color: var(--ink-primary);">登記品項</h2>
+        <div class="flex flex-wrap items-center gap-2">
+          <a class="platform-pill" href="https://online.uni-prosperity.com.tw/" target="_blank" rel="noopener noreferrer">
+            <span>萬家福</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 17L17 7" />
+              <path d="M7 7h10v10" />
+            </svg>
+          </a>
+          <a class="platform-pill" href="https://www.momoshop.com.tw/" target="_blank" rel="noopener noreferrer">
+            <span>momo</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 17L17 7" />
+              <path d="M7 7h10v10" />
+            </svg>
+          </a>
         </div>
       </div>
+
+      <form id="batchOrderForm" onsubmit="submitBatchOrder(event)" class="p-3.5 md:p-4 space-y-2.5">
+        <div id="batchRowsContainer" class="space-y-1.5"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t" style="border-color: var(--line-hairline);">
+          <div class="text-sm font-medium flex items-baseline gap-1" style="color: var(--ink-secondary);">
+            <span>本次填寫合計：</span>
+            <span class="text-sm font-bold" style="color: var(--brand-red);">$</span><span id="batchTotalDisplay" class="text-xl font-bold leading-none" style="color: var(--brand-red);">0</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span id="submitErrorMsg" class="hidden text-xs font-bold px-2.5 py-1 badge-locked"></span>
+            <button type="submit" id="submitBtn" class="btn-red text-sm px-6 py-2">
+              送出登記
+            </button>
+          </div>
+        </div>
+      </form>
     </section>
 
-    <section class="card-block" aria-label="金額明細">
-      <div class="row-line">
-        <span>商品小計</span>
-        <span id="subtotalText">$599</span>
-      </div>
-      <div class="row-line">
-        <span>折抵優惠</span>
-        <span id="discountText">-$50</span>
-      </div>
-      <div class="row-line">
-        <span>運費</span>
-        <span id="shippingText">$0</span>
+    <section class="total-bar px-4 py-3 flex items-center justify-between">
+      <span class="text-sm font-bold" style="color: var(--ink-secondary);">累計金額</span>
+      <span id="totalAmount" class="text-2xl font-bold leading-none" style="color: var(--brand-red);">$0</span>
+    </section>
+
+    <section class="surface-block overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="order-table">
+          <colgroup>
+            <col class="col-order-name">
+            <col class="col-order-item">
+            <col class="col-order-price">
+            <col class="col-order-qty">
+            <col class="col-order-sub">
+            <col class="col-order-note">
+            <col class="col-order-action">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>姓名</th>
+              <th>商品名稱</th>
+              <th style="text-align: right;">單價</th>
+              <th style="text-align: center;">商品數量</th>
+              <th style="text-align: right;">小計</th>
+              <th>備註</th>
+              <th style="text-align: center;">操作</th>
+            </tr>
+          </thead>
+          <tbody id="orderTableBody">
+            <tr><td colspan="7" style="text-align: center; padding: 26px; color: var(--ink-tertiary);">載入中</td></tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
-    <section class="card-block" aria-label="付款方式">
-      <label class="pay-option">
-        <span><input type="radio" name="payMethod" value="card" checked />信用卡一次付清</span>
-        <span>即時確認</span>
-      </label>
-      <label class="pay-option">
-        <span><input type="radio" name="payMethod" value="transfer" />ATM 轉帳</span>
-        <span>24 小時內繳款</span>
-      </label>
-      <label class="pay-option">
-        <span><input type="radio" name="payMethod" value="cod" />貨到付款</span>
-        <span>取貨時付款</span>
-      </label>
-    </section>
-  </main>
-
-  <footer class="sticky-bar">
-    <div class="sticky-promo" id="promoBar">已套用滿額折抵 $50，符合免運門檻</div>
-    <div class="sticky-main">
-      <div>
-        <span>應付金額：</span>
-        <span class="total-price" id="totalText">$549</span>
+    <section id="frequentSection" class="hidden surface-block p-4 space-y-2">
+      <div class="flex items-center gap-2">
+        <h2 class="text-base font-bold title-bar" style="color: var(--ink-primary);">常買</h2>
+        <span class="text-[11px] font-bold px-1.5 py-0.5 rounded" style="background-color: var(--brand-red-soft); color: var(--brand-red);">TOP 5</span>
       </div>
-      <button type="button" class="btn-primary" id="btnSubmit">立即送出</button>
+      <div id="frequentList" class="divide-y" style="border-color: var(--line-hairline);"></div>
+    </section>
+
+  </div>
+</div>
+
+<!-- 刪除確認 Modal -->
+<div id="deleteConfirmModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-[60]">
+  <div class="surface-block max-w-sm w-full p-5 shadow-xl space-y-4">
+    <div class="flex justify-between items-center border-b pb-2" style="border-color: var(--line-hairline);">
+      <h2 class="text-base font-bold" style="color: var(--ink-primary);">確認刪除</h2>
+      <button type="button" onclick="cancelDeleteItem()" class="text-sm" style="color: var(--ink-tertiary);">關閉</button>
     </div>
-  </footer>
+    <p id="deleteConfirmMessage" class="text-sm" style="color: var(--ink-secondary);">確定要刪除這筆登記項目嗎？</p>
+    <div class="flex justify-end gap-2 pt-2">
+      <button type="button" onclick="cancelDeleteItem()" class="btn-plain px-4 py-1.5 text-sm">取消</button>
+      <button type="button" id="confirmDeleteBtn" onclick="executeConfirmedDelete()" class="btn-red px-4 py-1.5 text-sm">確定刪除</button>
+    </div>
+  </div>
+</div>
 
-  <script>
-    (function () {
-      const state = {
-        unitPrice: 599,
-        qty: 1,
-        discountPerOrder: 50,
-        freeShippingThreshold: 290,
-        shippingFee: 60
-      };
+<!-- 編輯 Modal -->
+<div id="editModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-[60]">
+  <div class="surface-block max-w-md w-full p-5 shadow-xl space-y-4">
+    <div class="flex justify-between items-center border-b pb-2" style="border-color: var(--line-hairline);">
+      <h2 class="text-base font-bold title-bar" style="color: var(--ink-primary);">編輯登記項目</h2>
+      <button onclick="closeModal('editModal')" class="text-sm" style="color: var(--ink-tertiary);">關閉</button>
+    </div>
+    <form id="editForm" onsubmit="saveEditItem(event)" class="space-y-3">
+      <input type="hidden" id="editItemId">
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <label class="block text-xs font-bold" style="color: var(--ink-secondary);">商品網址</label>
+          <span id="editParsingTag" class="hidden"></span>
+        </div>
+        <input type="text" id="editUrl" oninput="handleEditUrlChange(this.value)" placeholder="必填資料" class="ctrl-input w-full px-3 py-2 text-sm">
+      </div>
+      <div>
+        <label class="block text-xs font-bold mb-1" style="color: var(--ink-secondary);">商品名稱</label>
+        <input type="text" id="editName" placeholder="必填資料" class="ctrl-input w-full px-3 py-2 text-sm">
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold mb-1" style="color: var(--ink-secondary);">單價</label>
+          <input type="number" id="editPrice" min="0" placeholder="必填資料" oninput="calcEditSubtotal()" class="ctrl-input w-full px-3 py-2 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1" style="color: var(--ink-secondary);">商品數量</label>
+          <input type="number" id="editQty" min="1" placeholder="必填資料" oninput="calcEditSubtotal()" class="ctrl-input w-full px-3 py-2 text-sm">
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold mb-1" style="color: var(--ink-secondary);">備註</label>
+        <input type="text" id="editNote" placeholder="備註" class="ctrl-input w-full px-3 py-2 text-sm">
+      </div>
+      <div class="flex items-center justify-between pt-2.5 border-t" style="border-color: var(--line-hairline);">
+        <span class="text-sm font-medium" style="color: var(--ink-secondary);">小計：<span id="editSubtotalDisplay" class="text-lg font-bold" style="color: var(--brand-red);">$0</span></span>
+        <div class="flex items-center gap-2">
+          <span id="editErrorMsg" class="hidden text-xs font-bold px-2 py-0.5 badge-locked"></span>
+          <button type="submit" id="saveEditBtn" class="btn-red text-sm px-4 py-2">儲存修改</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
 
-      const qtyValue = document.getElementById("qtyValue");
-      const subtotalText = document.getElementById("subtotalText");
-      const discountText = document.getElementById("discountText");
-      const shippingText = document.getElementById("shippingText");
-      const totalText = document.getElementById("totalText");
-      const promoBar = document.getElementById("promoBar");
+<!-- 統計人管理 Modal -->
+<div id="adminModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+  <div id="adminModalCard" class="surface-block max-w-5xl w-full p-5 shadow-2xl space-y-4 max-h-[88vh] flex flex-col transition-all">
+    <div class="flex justify-between items-center border-b pb-2" style="border-color: var(--line-hairline);">
+      <h2 class="text-base font-bold title-bar" style="color: var(--ink-primary);">統計人管理</h2>
+      <div class="flex items-center gap-2.5">
+        <button type="button" id="adminMaximizeBtn" onclick="toggleAdminMaximize()" class="btn-plain px-2.5 py-1 text-xs">最大化</button>
+        <button type="button" onclick="closeModal('adminModal')" class="text-sm" style="color: var(--ink-tertiary);">關閉</button>
+      </div>
+    </div>
 
-      function formatCurrency(num) {
-        return "$" + num.toLocaleString("en-US");
-      }
+    <div id="adminModalBanner" class="hidden rounded px-3 py-2 text-xs font-bold border"></div>
 
-      function render() {
-        const subtotal = state.unitPrice * state.qty;
-        const discount = Math.min(state.discountPerOrder, subtotal);
-        const afterDiscount = subtotal - discount;
-        const shipping = afterDiscount >= state.freeShippingThreshold ? 0 : state.shippingFee;
-        const total = afterDiscount + shipping;
+    <div class="flex flex-wrap items-center gap-2">
+      <button onclick="adminLoadPreview()" class="btn-red text-sm px-4 py-1.5">重新整理</button>
+      <button onclick="adminToggleLock()" id="toggleLockBtn" class="btn-ink text-sm px-4 py-1.5">本月結單</button>
+      <button onclick="adminToggleFrequent()" id="toggleFrequentBtn" class="btn-plain text-sm px-4 py-1.5">常買區塊：已關閉</button>
+    </div>
 
-        qtyValue.textContent = String(state.qty);
-        subtotalText.textContent = formatCurrency(subtotal);
-        discountText.textContent = "-" + formatCurrency(discount);
-        shippingText.textContent = formatCurrency(shipping);
-        totalText.textContent = formatCurrency(total);
+    <div class="flex flex-wrap items-end gap-2 pt-2 border-t" style="border-color: var(--line-hairline);">
+      <div>
+        <label class="block text-xs font-bold mb-1" style="color: var(--ink-secondary);">新增月份單（格式：YYYY-MM，如 2026-12）</label>
+        <input type="text" id="newMonthInput" placeholder="2026-12" maxlength="7" class="ctrl-input px-3 py-1.5 text-sm w-44">
+      </div>
+      <button onclick="adminCreateMonth()" class="btn-ink text-sm px-4 py-1.5">建立月份分頁</button>
+    </div>
 
-        promoBar.textContent = shipping === 0
-          ? "已套用折抵 " + formatCurrency(discount) + "，符合免運門檻"
-          : "已套用折抵 " + formatCurrency(discount) + "，再買 " + formatCurrency(state.freeShippingThreshold - afterDiscount) + " 免運";
-      }
+    <div id="adminPreviewMeta" class="hidden text-sm font-bold px-3.5 py-2 rounded" style="background-color: var(--notice-bg); color: var(--notice-ink);"></div>
 
-      document.getElementById("btnMinus").addEventListener("click", function () {
-        if (state.qty > 1) {
-          state.qty -= 1;
-          render();
+    <div class="overflow-y-auto flex-1 space-y-3 pr-1">
+      <!-- 1. 全體商品彙整 -->
+      <div id="adminSummaryBox" class="hidden rounded p-3 space-y-2.5 border" style="background-color: var(--brand-red-soft); border-color: var(--brand-red-border);">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-bold" style="color: var(--brand-red);">1. 全體商品彙整（依平台排序）</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="openLinksPlatformSelect" class="ctrl-input px-2 py-1 text-xs font-medium">
+              <option value="ALL">全部平台</option>
+              <option value="萬家福">萬家福</option>
+              <option value="momo">momo</option>
+            </select>
+            <button type="button" onclick="openAllSummaryLinks()" class="btn-red-outline px-3 py-1 text-xs">開啟所有連結</button>
+            <button onclick="copyAdminSummaryText()" class="btn-red text-xs px-3 py-1">複製彙整</button>
+          </div>
+        </div>
+        <div id="adminPlatformStats" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+        <div class="overflow-x-auto bg-white rounded">
+          <table class="order-table">
+            <colgroup>
+              <col class="col-sum-platform">
+              <col class="col-sum-item">
+              <col class="col-sum-price">
+              <col class="col-sum-qty">
+              <col class="col-sum-total">
+              <col class="col-sum-note">
+            </colgroup>
+            <thead>
+              <tr>
+                <th style="text-align: center;">平台</th>
+                <th>商品名稱</th>
+                <th style="text-align: right;">單價</th>
+                <th style="text-align: center;">商品數量</th>
+                <th style="text-align: right;">總金額</th>
+                <th>備註</th>
+              </tr>
+            </thead>
+            <tbody id="adminSummaryBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 2. 各別使用者累積金額 -->
+      <div id="adminUserTotalsBox" class="hidden rounded p-3 space-y-2 border" style="background-color: var(--surface-subtle); border-color: var(--line-strong);">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-bold" style="color: var(--ink-primary);">2. 各別使用者累積金額</span>
+          <span class="text-sm font-bold" style="color: var(--brand-red);">所有訂單總價：<span id="adminGrandTotalText">$0</span></span>
+        </div>
+        <div class="overflow-x-auto bg-white rounded">
+          <table class="order-table">
+            <colgroup>
+              <col class="col-user-name">
+              <col class="col-user-count">
+              <col class="col-user-total">
+            </colgroup>
+            <thead>
+              <tr>
+                <th>姓名</th>
+                <th style="text-align: center;">登記筆數</th>
+                <th style="text-align: right;">累積總價</th>
+              </tr>
+            </thead>
+            <tbody id="adminUserTotalsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 3. 每筆訂單 -->
+      <div id="adminListBox" class="rounded p-3 space-y-2 border overflow-x-auto" style="background-color: #ffffff; border-color: var(--line-strong);">
+        <div class="text-xs font-bold" style="color: var(--ink-primary);">3. 每筆訂單</div>
+        <table class="order-table">
+          <colgroup>
+            <col class="col-admin-name">
+            <col class="col-admin-item">
+            <col class="col-admin-price">
+            <col class="col-admin-qty">
+            <col class="col-admin-sub">
+            <col class="col-admin-note">
+            <col class="col-admin-action">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>姓名</th>
+              <th>商品名稱</th>
+              <th style="text-align: right;">單價</th>
+              <th style="text-align: center;">商品數量</th>
+              <th style="text-align: right;">小計</th>
+              <th>備註</th>
+              <th style="text-align: center;">操作</th>
+            </tr>
+          </thead>
+          <tbody id="adminPreviewBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let currentUser = null;
+  let currentItems = [];
+  let currentBatchTotal = 0;
+  let frequentEnabled = false;
+  let frequentItems = [];
+  let adminAllItems = [];
+  let adminUserTotals = [];
+  let adminGrandTotal = 0;
+  let isLocked = false;
+  let isAdminMaximized = false;
+  let needsReauth = false;
+  let pendingAction = null;
+  let pendingDeleteState = null;
+  const rowLastParsedUrl = {};
+  const rowParseTimers = {};
+  let editLastParsedUrl = "";
+  let editParseTimer = null;
+
+  const FUNNEL_SVG = `
+    <svg class="w-4 h-4 inline-block" style="color: var(--brand-red);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polygon class="funnel-anim" points="3 4 21 4 14 12.5 14 18 10 20 10 12.5 3 4"></polygon>
+      <circle class="funnel-drop" cx="12" cy="22" r="1.2" fill="currentColor" stroke="none"></circle>
+    </svg>
+  `;
+
+  window.onload = () => {
+    document.getElementById("editParsingTag").innerHTML = FUNNEL_SVG;
+    renderBatchRows();
+    initGoogleAuth();
+    restoreUser();
+    document.getElementById("monthSelect").addEventListener("change", (e) => {
+      if (currentUser) loadData(e.target.value);
+    });
+  };
+
+  function toggleAdminMaximize() {
+    isAdminMaximized = !isAdminMaximized;
+    const modal = document.getElementById("adminModal");
+    const card = document.getElementById("adminModalCard");
+    const btn = document.getElementById("adminMaximizeBtn");
+
+    if (isAdminMaximized) {
+      modal.classList.remove("p-4");
+      modal.classList.add("p-0");
+      card.classList.remove("max-w-5xl", "max-h-[88vh]");
+      card.classList.add("max-w-none", "w-full", "h-full", "max-h-screen", "rounded-none");
+      btn.textContent = "還原視窗";
+    } else {
+      modal.classList.remove("p-0");
+      modal.classList.add("p-4");
+      card.classList.remove("max-w-none", "w-full", "h-full", "max-h-screen", "rounded-none");
+      card.classList.add("max-w-5xl", "max-h-[88vh]");
+      btn.textContent = "最大化";
+    }
+  }
+
+  function showAdminBanner(msg, isError = true) {
+    const el = document.getElementById("adminModalBanner");
+    el.textContent = msg;
+    el.classList.remove("hidden");
+    if (isError) {
+      el.style.backgroundColor = "var(--brand-red-soft)";
+      el.style.borderColor = "var(--brand-red-border)";
+      el.style.color = "var(--brand-red)";
+    } else {
+      el.style.backgroundColor = "var(--ok-green-soft)";
+      el.style.borderColor = "#b7e4b2";
+      el.style.color = "var(--ok-green)";
+    }
+  }
+
+  function hideAdminBanner() {
+    const el = document.getElementById("adminModalBanner");
+    el.textContent = "";
+    el.classList.add("hidden");
+  }
+
+  function isTokenExpired(token) {
+    try {
+      const payload = parseJwt(token);
+      if (!payload || !payload.exp) return true;
+      const nowSec = Math.floor(Date.now() / 1000);
+      return Number(payload.exp) <= (nowSec + 15);
+    } catch (e) {
+      return true;
+    }
+  }
+
+  function triggerGoogleSignIn(nextAction = null) {
+    pendingAction = nextAction;
+    needsReauth = true;
+    updateUserUI();
+    showBanner("登入已逾時，請點擊「重新 Google 登入」或完成驗證", true);
+    if (window.google && google.accounts && google.accounts.id) {
+      google.accounts.id.prompt((notification) => {
+        if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
+          const btnEl = document.getElementById("googleBtnContainer");
+          if (btnEl) {
+            btnEl.classList.remove("hidden");
+          }
         }
       });
+    }
+  }
 
-      document.getElementById("btnPlus").addEventListener("click", function () {
-        state.qty += 1;
-        render();
+  function stripQuery(rawUrl) {
+    const m = String(rawUrl || "").trim().match(/https?:\/\/[^\s?#]+/i);
+    return m ? m[0] : "";
+  }
+
+  function isSafeHttpUrl(url) {
+    return /^https?:\/\/[^\s"'<>]+$/i.test(String(url || "").trim());
+  }
+
+  function detectPlatform(rawUrl) {
+    const u = stripQuery(rawUrl);
+    if (u.startsWith("https://online.uni-prosperity.com.tw/")) return "萬家福";
+    if (u.startsWith("https://www.momoshop.com.tw/")) return "momo";
+    return "";
+  }
+
+  function renderBatchRows() {
+    const container = document.getElementById("batchRowsContainer");
+    let html = "";
+    for (let i = 0; i < ROW_COUNT; i++) {
+      html += `
+        <div class="batch-row-grid p-2 rounded" style="background-color: var(--surface-subtle);">
+          <div class="relative min-w-0">
+            <input type="text" id="url_${i}" oninput="onRowUrlInput(${i}, this.value)" placeholder="商品網址（必填資料）" class="ctrl-input w-full px-2.5 py-1.5 text-sm pr-8">
+            <span id="parsing_${i}" class="hidden absolute right-2 top-1.5">${FUNNEL_SVG}</span>
+          </div>
+          <div class="min-w-0">
+            <input type="text" id="name_${i}" oninput="clearSubmitError(); calcBatchTotal();" placeholder="商品名稱（必填資料）" class="ctrl-input w-full px-2.5 py-1.5 text-sm">
+          </div>
+          <div class="min-w-0">
+            <input type="number" id="price_${i}" min="0" oninput="clearSubmitError(); calcBatchTotal();" placeholder="單價（必填資料）" class="ctrl-input w-full px-2.5 py-1.5 text-sm">
+          </div>
+          <div class="min-w-0">
+            <div class="qty-box">
+              <button type="button" onclick="changeRowQty(${i}, -1)" aria-label="減少數量">-</button>
+              <input type="number" id="qty_${i}" value="1" min="1" oninput="clearSubmitError(); calcBatchTotal();" placeholder="必填" class="w-full min-w-0 text-center text-sm py-1 px-1 focus:outline-none">
+              <button type="button" onclick="changeRowQty(${i}, 1)" aria-label="增加數量">+</button>
+            </div>
+          </div>
+          <div class="min-w-0">
+            <input type="text" id="note_${i}" placeholder="備註" class="ctrl-input w-full px-2.5 py-1.5 text-sm">
+          </div>
+          <div class="text-right font-bold text-sm min-w-0" style="color: var(--brand-red);">
+            <span id="sub_${i}">$0</span>
+          </div>
+        </div>
+      `;
+    }
+    container.innerHTML = html;
+  }
+
+  function changeRowQty(idx, delta) {
+    const el = document.getElementById(`qty_${idx}`);
+    el.value = Math.max(1, (Number(el.value) || 1) + delta);
+    clearSubmitError();
+    calcBatchTotal();
+  }
+
+  function setSubmitError(msg) {
+    const el = document.getElementById("submitErrorMsg");
+    el.textContent = msg;
+    el.classList.remove("hidden");
+  }
+
+  function clearSubmitError() {
+    const el = document.getElementById("submitErrorMsg");
+    el.textContent = "";
+    el.classList.add("hidden");
+  }
+
+  function setEditError(msg) {
+    const el = document.getElementById("editErrorMsg");
+    el.textContent = msg;
+    el.classList.remove("hidden");
+  }
+
+  function clearEditError() {
+    const el = document.getElementById("editErrorMsg");
+    el.textContent = "";
+    el.classList.add("hidden");
+  }
+
+  function getSavedRegisteredTotal() {
+    if (isLocked || !currentItems || currentItems.length === 0) return 0;
+    return currentItems.reduce((acc, item) => acc + (Number(item.subtotal) || 0), 0);
+  }
+
+  function updateCombinedTotalDisplay() {
+    const savedTotal = getSavedRegisteredTotal();
+    const combined = savedTotal + currentBatchTotal;
+    document.getElementById("totalAmount").textContent = "$" + combined.toLocaleString();
+  }
+
+  function calcBatchTotal() {
+    let sum = 0;
+    for (let i = 0; i < ROW_COUNT; i++) {
+      const name = document.getElementById(`name_${i}`).value.trim();
+      const price = Math.max(0, Number(document.getElementById(`price_${i}`).value) || 0);
+      const qty = Math.max(1, Number(document.getElementById(`qty_${i}`).value) || 1);
+      const sub = name ? price * qty : 0;
+      document.getElementById(`sub_${i}`).textContent = "$" + sub.toLocaleString();
+      sum += sub;
+    }
+    currentBatchTotal = sum;
+    document.getElementById("batchTotalDisplay").textContent = sum.toLocaleString();
+    updateCombinedTotalDisplay();
+  }
+
+  function onRowUrlInput(idx, val) {
+    clearSubmitError();
+    clearTimeout(rowParseTimers[idx]);
+    const rawStr = String(val || "").trim();
+    if (!rawStr) {
+      rowLastParsedUrl[idx] = "";
+      return;
+    }
+    const cleanUrl = stripQuery(rawStr);
+    if (!cleanUrl) return;
+    if (cleanUrl !== rawStr) {
+      document.getElementById(`url_${idx}`).value = cleanUrl;
+    }
+    if (cleanUrl === rowLastParsedUrl[idx]) return;
+
+    rowParseTimers[idx] = setTimeout(async () => {
+      if (!currentUser || isTokenExpired(currentUser.idToken)) {
+        triggerGoogleSignIn(() => onRowUrlInput(idx, cleanUrl));
+        return;
+      }
+      rowLastParsedUrl[idx] = cleanUrl;
+      const tag = document.getElementById(`parsing_${idx}`);
+      tag.classList.remove("hidden");
+      try {
+        const res = await apiCall({ action: "parseUrl", idToken: currentUser.idToken, url: cleanUrl });
+        if (res.status === "success" && res.data) {
+          if (res.data.cleanUrl) {
+            rowLastParsedUrl[idx] = res.data.cleanUrl;
+            document.getElementById(`url_${idx}`).value = res.data.cleanUrl;
+          }
+          if (res.data.name) document.getElementById(`name_${idx}`).value = res.data.name;
+          if (res.data.price) document.getElementById(`price_${idx}`).value = res.data.price;
+          calcBatchTotal();
+        }
+      } catch (e) {}
+      finally {
+        tag.classList.add("hidden");
+      }
+    }, 150);
+  }
+
+  function handleEditUrlChange(val) {
+    clearEditError();
+    clearTimeout(editParseTimer);
+    const rawStr = String(val || "").trim();
+    if (!rawStr) {
+      editLastParsedUrl = "";
+      return;
+    }
+    const cleanUrl = stripQuery(rawStr);
+    if (!cleanUrl) return;
+    if (cleanUrl !== rawStr) {
+      document.getElementById("editUrl").value = cleanUrl;
+    }
+    if (cleanUrl === editLastParsedUrl) return;
+
+    editParseTimer = setTimeout(async () => {
+      if (!currentUser || isTokenExpired(currentUser.idToken)) {
+        triggerGoogleSignIn(() => handleEditUrlChange(cleanUrl));
+        return;
+      }
+      editLastParsedUrl = cleanUrl;
+      const tag = document.getElementById("editParsingTag");
+      tag.classList.remove("hidden");
+      try {
+        const res = await apiCall({ action: "parseUrl", idToken: currentUser.idToken, url: cleanUrl });
+        if (res.status === "success" && res.data) {
+          if (res.data.cleanUrl) {
+            editLastParsedUrl = res.data.cleanUrl;
+            document.getElementById("editUrl").value = res.data.cleanUrl;
+          }
+          if (res.data.name) document.getElementById("editName").value = res.data.name;
+          if (res.data.price) {
+            document.getElementById("editPrice").value = res.data.price;
+            calcEditSubtotal();
+          }
+        }
+      } catch (e) {}
+      finally {
+        tag.classList.add("hidden");
+      }
+    }, 150);
+  }
+
+  function showBanner(msg, isError = true) {
+    const el = document.getElementById("globalBanner");
+    el.textContent = msg;
+    el.classList.remove("hidden");
+    if (isError) {
+      el.style.backgroundColor = "var(--brand-red-soft)";
+      el.style.borderColor = "var(--brand-red-border)";
+      el.style.color = "var(--brand-red)";
+    } else {
+      el.style.backgroundColor = "var(--ok-green-soft)";
+      el.style.borderColor = "#b7e4b2";
+      el.style.color = "var(--ok-green)";
+    }
+  }
+
+  function hideBanner() {
+    document.getElementById("globalBanner").classList.add("hidden");
+  }
+
+  function initGoogleAuth() {
+    if (!window.google || !GOOGLE_CLIENT_ID.includes(".apps.googleusercontent.com")) return;
+    google.accounts.id.initialize({
+      client_id: GOOGLE_CLIENT_ID,
+      callback: handleCredentialResponse,
+      hd: ALLOWED_DOMAIN
+    });
+    google.accounts.id.renderButton(
+      document.getElementById("googleBtnContainer"),
+      { theme: "outline", size: "medium" }
+    );
+  }
+
+  function handleCredentialResponse(response) {
+    const token = response.credential;
+    const payload = parseJwt(token);
+    const email = (payload.email || "").toLowerCase();
+    if (!email.endsWith("@" + ALLOWED_DOMAIN)) {
+      currentUser = null;
+      needsReauth = false;
+      localStorage.removeItem("snack_user");
+      updateUserUI();
+      showBanner("僅允許 @" + ALLOWED_DOMAIN + " 帳號", true);
+      return;
+    }
+    needsReauth = false;
+    hideBanner();
+    const rawName = payload.name ? payload.name.trim() : email.split("@")[0];
+    currentUser = {
+      idToken: token,
+      email: email,
+      name: rawName
+    };
+    localStorage.setItem("snack_user", JSON.stringify(currentUser));
+    updateUserUI();
+    loadData();
+    if (typeof pendingAction === "function") {
+      const fn = pendingAction;
+      pendingAction = null;
+      fn();
+    }
+  }
+
+  function restoreUser() {
+    const saved = localStorage.getItem("snack_user");
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        if (parsed && parsed.idToken && parsed.name && parsed.email) {
+          currentUser = parsed;
+          updateUserUI();
+          if (isTokenExpired(currentUser.idToken)) {
+            triggerGoogleSignIn(() => loadData());
+          } else {
+            loadData();
+          }
+          return;
+        }
+      } catch (e) {}
+    }
+    updateUserUI();
+  }
+
+  function logout() {
+    currentUser = null;
+    currentItems = [];
+    currentBatchTotal = 0;
+    frequentEnabled = false;
+    frequentItems = [];
+    adminAllItems = [];
+    adminUserTotals = [];
+    adminGrandTotal = 0;
+    needsReauth = false;
+    pendingAction = null;
+    pendingDeleteState = null;
+    localStorage.removeItem("snack_user");
+    if (window.google && google.accounts && google.accounts.id) {
+      google.accounts.id.disableAutoSelect();
+    }
+    updateUserUI();
+  }
+
+  function updateUserUI() {
+    const btn = document.getElementById("googleBtnContainer");
+    const reauthBtn = document.getElementById("reauthBtn");
+    const info = document.getElementById("userInfo");
+    const display = document.getElementById("userDisplay");
+    const gate = document.getElementById("authGateCard");
+    const main = document.getElementById("mainContent");
+    const adminBtn = document.getElementById("adminOpenBtn");
+
+    if (currentUser) {
+      btn.classList.add("hidden");
+      info.classList.remove("hidden");
+      display.textContent = currentUser.name;
+      gate.classList.add("hidden");
+      main.classList.remove("hidden");
+      if (needsReauth || isTokenExpired(currentUser.idToken)) {
+        reauthBtn.classList.remove("hidden");
+      } else {
+        reauthBtn.classList.add("hidden");
+      }
+      if (currentUser.email === ADMIN_EMAIL) {
+        adminBtn.classList.remove("hidden");
+      } else {
+        adminBtn.classList.add("hidden");
+        closeModal("adminModal");
+      }
+    } else {
+      btn.classList.remove("hidden");
+      reauthBtn.classList.add("hidden");
+      info.classList.add("hidden");
+      display.textContent = "";
+      gate.classList.remove("hidden");
+      main.classList.add("hidden");
+      adminBtn.classList.add("hidden");
+      closeModal("adminModal");
+    }
+  }
+
+  function parseJwt(token) {
+    const base64Url = token.split('.')[1];
+    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    const jsonPayload = decodeURIComponent(atob(base64).split('').map(c =>
+      '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)
+    ).join(''));
+    return JSON.parse(jsonPayload);
+  }
+
+  async function apiCall(payload) {
+    if (!GAS_API_URL || !GAS_API_URL.startsWith("https://script.google.com/")) {
+      throw new Error("未設定有效的 GAS_API_URL");
+    }
+    const res = await fetch(GAS_API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) {
+      throw new Error("後端回應異常");
+    }
+    const text = await res.text();
+    try {
+      return JSON.parse(text);
+    } catch (e) {
+      throw new Error("後端回應格式錯誤");
+    }
+  }
+
+  async function loadData(month = "") {
+    if (!currentUser) return;
+    if (isTokenExpired(currentUser.idToken)) {
+      triggerGoogleSignIn(() => loadData(month));
+      return;
+    }
+    try {
+      const res = await apiCall({ action: "get", month: month, idToken: currentUser.idToken });
+      if (res.status !== "success") {
+        if (res.code === "AUTH_REQUIRED") {
+          triggerGoogleSignIn(() => loadData(month));
+          return;
+        }
+        showBanner(res.message || "讀取失敗", true);
+        return;
+      }
+      hideBanner();
+      isLocked = Boolean(res.isLocked);
+      currentItems = isLocked ? [] : (res.items || []);
+      frequentEnabled = Boolean(res.frequentEnabled);
+      frequentItems = Array.isArray(res.frequentItems) ? res.frequentItems : [];
+
+      const select = document.getElementById("monthSelect");
+      const monthLabel = document.getElementById("currentMonthLabel");
+      const months = res.months && res.months.length ? res.months : (res.month ? [res.month] : []);
+      if (months.length > 0) {
+        select.innerHTML = months.map(m => `<option value="${m}" ${m === res.month ? "selected" : ""}>${m}</option>`).join("");
+      } else {
+        select.innerHTML = `<option value="">尚無月份單</option>`;
+      }
+      if (monthLabel) {
+        monthLabel.textContent = res.month ? `（${res.month}）` : "";
+      }
+
+      updateLockUI();
+      updateFrequentToggleUI();
+      renderTable();
+      renderFrequentSection();
+    } catch (err) {
+      showBanner(err.message || "連線失敗", true);
+    }
+  }
+
+  function updateLockUI() {
+    const badge = document.getElementById("lockBadge");
+    const submitBtn = document.getElementById("submitBtn");
+    const toggleBtn = document.getElementById("toggleLockBtn");
+    const formSection = document.getElementById("formSection");
+    if (isLocked) {
+      badge.classList.remove("hidden");
+      submitBtn.disabled = true;
+      formSection.classList.add("hidden");
+      toggleBtn.textContent = "取消結單";
+    } else {
+      badge.classList.add("hidden");
+      submitBtn.disabled = false;
+      formSection.classList.remove("hidden");
+      toggleBtn.textContent = "本月結單";
+    }
+  }
+
+  function updateFrequentToggleUI() {
+    const btn = document.getElementById("toggleFrequentBtn");
+    if (!btn) return;
+    btn.textContent = frequentEnabled ? "常買區塊：已開啟" : "常買區塊：已關閉";
+  }
+
+  function renderFrequentSection() {
+    const section = document.getElementById("frequentSection");
+    const listEl = document.getElementById("frequentList");
+    if (!frequentEnabled || !frequentItems || frequentItems.length === 0) {
+      section.classList.add("hidden");
+      listEl.innerHTML = "";
+      return;
+    }
+
+    const top5 = frequentItems.slice(0, 5);
+    listEl.innerHTML = top5.map((item, idx) => {
+      const rankStr = String(item.rank || (idx + 1)).padStart(2, "0");
+      const safeUrl = isSafeHttpUrl(item.url) ? stripQuery(item.url) : "";
+      const nameHtml = safeUrl
+        ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" style="color: var(--ink-primary); font-weight: 600; text-decoration: none;" onmouseover="this.style.color='var(--brand-red)'; this.style.textDecoration='underline';" onmouseout="this.style.color='var(--ink-primary)'; this.style.textDecoration='none';">${escapeHtml(item.name)}</a>`
+        : `<span style="font-weight: 600;">${escapeHtml(item.name)}</span>`;
+      const qtyNum = Number(item.qty) || 0;
+
+      return `
+        <div class="py-2 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="rank-tag">${escapeHtml(rankStr)}</span>
+            <span class="text-sm truncate">${nameHtml}</span>
+          </div>
+          <span class="text-xs font-bold px-2 py-0.5 rounded shrink-0" style="background-color: var(--brand-red-soft); color: var(--brand-red);">${qtyNum.toLocaleString()} 件</span>
+        </div>
+      `;
+    }).join("");
+
+    section.classList.remove("hidden");
+  }
+
+  async function submitBatchOrder(e) {
+    e.preventDefault();
+    clearSubmitError();
+    if (!currentUser || isTokenExpired(currentUser.idToken)) {
+      triggerGoogleSignIn(() => submitBatchOrder(e));
+      return;
+    }
+    if (isLocked) {
+      setSubmitError("本月已結單");
+      return;
+    }
+
+    const rowsToAdd = [];
+    for (let i = 0; i < ROW_COUNT; i++) {
+      const name = document.getElementById(`name_${i}`).value.trim();
+      const url = stripQuery(document.getElementById(`url_${i}`).value);
+      const priceRaw = document.getElementById(`price_${i}`).value.trim();
+      const qtyRaw = document.getElementById(`qty_${i}`).value.trim();
+      const note = document.getElementById(`note_${i}`).value.trim();
+
+      const hasAnyInput = Boolean(name || url || priceRaw !== "" || note);
+      if (hasAnyInput) {
+        if (!url || !name || priceRaw === "" || isNaN(Number(priceRaw)) || Number(priceRaw) < 0 || qtyRaw === "" || isNaN(Number(qtyRaw)) || Number(qtyRaw) < 1) {
+          setSubmitError("缺少必填資料");
+          return;
+        }
+        rowsToAdd.push({
+          name: name,
+          url: url,
+          price: Number(priceRaw),
+          qty: Number(qtyRaw),
+          note: note
+        });
+      }
+    }
+
+    if (rowsToAdd.length === 0) {
+      setSubmitError("缺少必填資料");
+      return;
+    }
+
+    const btn = document.getElementById("submitBtn");
+    btn.disabled = true;
+    const month = document.getElementById("monthSelect").value;
+
+    try {
+      const res = await apiCall({
+        action: "addBatch",
+        month: month,
+        idToken: currentUser.idToken,
+        rows: rowsToAdd
       });
 
-      document.getElementById("btnSubmit").addEventListener("click", function () {
-        const selected = document.querySelector('input[name="payMethod"]:checked');
-        const method = selected ? selected.value : "card";
-        alert("訂單已送出（付款方式：" + method + "、數量：" + state.qty + "）");
+      if (res.status === "success") {
+        clearSubmitError();
+        hideBanner();
+        currentItems = isLocked ? [] : (res.items || []);
+        if (res.frequentEnabled !== undefined) frequentEnabled = Boolean(res.frequentEnabled);
+        if (Array.isArray(res.frequentItems)) frequentItems = res.frequentItems;
+        document.getElementById("batchOrderForm").reset();
+        for (let i = 0; i < ROW_COUNT; i++) {
+          document.getElementById(`qty_${i}`).value = 1;
+          rowLastParsedUrl[i] = "";
+        }
+        calcBatchTotal();
+        renderTable();
+        renderFrequentSection();
+      } else {
+        if (res.code === "AUTH_REQUIRED") {
+          triggerGoogleSignIn(() => submitBatchOrder(e));
+          return;
+        }
+        setSubmitError(res.message || "缺少必填資料");
+      }
+    } catch (err) {
+      setSubmitError(err.message || "送出失敗");
+    } finally {
+      btn.disabled = isLocked;
+    }
+  }
+
+  function openEditModal(itemId) {
+    if (isLocked) return;
+    clearEditError();
+    const item = currentItems.find(x => x.itemId === itemId);
+    if (!item) return;
+    document.getElementById("editItemId").value = item.itemId;
+    const cleanUrl = stripQuery(item.url || "");
+    document.getElementById("editUrl").value = cleanUrl;
+    editLastParsedUrl = cleanUrl;
+    document.getElementById("editName").value = item.itemName || "";
+    document.getElementById("editPrice").value = item.price || 0;
+    document.getElementById("editQty").value = item.qty || 1;
+    document.getElementById("editNote").value = item.note || "";
+    calcEditSubtotal();
+    document.getElementById("editModal").classList.remove("hidden");
+  }
+
+  function calcEditSubtotal() {
+    clearEditError();
+    const price = Number(document.getElementById("editPrice").value) || 0;
+    const qty = Math.max(1, Number(document.getElementById("editQty").value) || 1);
+    document.getElementById("editSubtotalDisplay").textContent = "$" + (price * qty).toLocaleString();
+  }
+
+  async function saveEditItem(e) {
+    e.preventDefault();
+    clearEditError();
+    if (!currentUser || isTokenExpired(currentUser.idToken)) {
+      triggerGoogleSignIn(() => saveEditItem(e));
+      return;
+    }
+    if (isLocked) return;
+
+    const itemId = document.getElementById("editItemId").value.trim();
+    const url = stripQuery(document.getElementById("editUrl").value);
+    const name = document.getElementById("editName").value.trim();
+    const priceRaw = document.getElementById("editPrice").value.trim();
+    const qtyRaw = document.getElementById("editQty").value.trim();
+    if (!itemId || !url || !name || priceRaw === "" || isNaN(Number(priceRaw)) || Number(priceRaw) < 0 || qtyRaw === "" || isNaN(Number(qtyRaw)) || Number(qtyRaw) < 1) {
+      setEditError("缺少必填資料");
+      return;
+    }
+
+    const btn = document.getElementById("saveEditBtn");
+    btn.disabled = true;
+    const month = document.getElementById("monthSelect").value;
+
+    try {
+      const res = await apiCall({
+        action: "update",
+        month: month,
+        idToken: currentUser.idToken,
+        itemId: itemId,
+        url: url,
+        name: name,
+        price: Number(priceRaw),
+        qty: Number(qtyRaw),
+        note: document.getElementById("editNote").value.trim()
       });
 
-      render();
-    })();
-  </script>
+      if (res.status === "success") {
+        clearEditError();
+        hideBanner();
+        currentItems = res.items || [];
+        closeModal("editModal");
+        renderTable();
+      } else {
+        if (res.code === "AUTH_REQUIRED") {
+          triggerGoogleSignIn(() => saveEditItem(e));
+          return;
+        }
+        setEditError(res.message || "缺少必填資料");
+      }
+    } catch (err) {
+      setEditError(err.message || "修改失敗");
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function openDeleteConfirmModal(mode, itemId, labelText = "") {
+    if (!itemId) return;
+    pendingDeleteState = { mode: mode, itemId: itemId };
+    const msgEl = document.getElementById("deleteConfirmMessage");
+    msgEl.textContent = labelText
+      ? `確定要刪除「${labelText}」這筆登記項目嗎？`
+      : "確定要刪除這筆登記項目嗎？";
+    document.getElementById("confirmDeleteBtn").disabled = false;
+    document.getElementById("deleteConfirmModal").classList.remove("hidden");
+  }
+
+  function cancelDeleteItem() {
+    pendingDeleteState = null;
+    document.getElementById("deleteConfirmModal").classList.add("hidden");
+  }
+
+  async function executeConfirmedDelete() {
+    if (!pendingDeleteState) return;
+    const { mode, itemId } = pendingDeleteState;
+    const btn = document.getElementById("confirmDeleteBtn");
+    btn.disabled = true;
+    try {
+      if (mode === "admin") {
+        await performAdminDelete(itemId);
+      } else {
+        await performUserDelete(itemId);
+      }
+    } finally {
+      cancelDeleteItem();
+    }
+  }
+
+  async function performUserDelete(itemId) {
+    if (!currentUser || isTokenExpired(currentUser.idToken)) {
+      triggerGoogleSignIn(() => performUserDelete(itemId));
+      return;
+    }
+    if (isLocked || !itemId) return;
+    const month = document.getElementById("monthSelect").value;
+    try {
+      const res = await apiCall({
+        action: "delete",
+        month: month,
+        idToken: currentUser.idToken,
+        itemId: itemId
+      });
+      if (res.status === "success") {
+        hideBanner();
+        currentItems = res.items || [];
+        renderTable();
+      } else if (res.code === "AUTH_REQUIRED") {
+        triggerGoogleSignIn(() => performUserDelete(itemId));
+      } else {
+        showBanner(res.message || "刪除失敗", true);
+      }
+    } catch (err) {
+      showBanner(err.message || "刪除失敗", true);
+    }
+  }
+
+  function deleteItem(itemId) {
+    if (isLocked || !itemId) return;
+    const target = currentItems.find(x => x.itemId === itemId);
+    openDeleteConfirmModal("user", itemId, target ? target.itemName : "");
+  }
+
+  function renderTable() {
+    const tbody = document.getElementById("orderTableBody");
+
+    if (isLocked) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 30px; font-size: 15px; font-weight: 700; color: var(--brand-red);">本月已結單</td></tr>`;
+    } else if (!currentItems || currentItems.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 26px; color: var(--ink-tertiary);">尚無登記資料</td></tr>`;
+    } else {
+      tbody.innerHTML = currentItems.map(item => {
+        const safeUrl = isSafeHttpUrl(item.url) ? stripQuery(item.url) : "";
+        const nameCell = safeUrl
+          ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" style="color: var(--ink-primary); font-weight: 600; text-decoration: none;" onmouseover="this.style.color='var(--brand-red)'; this.style.textDecoration='underline';" onmouseout="this.style.color='var(--ink-primary)'; this.style.textDecoration='none';">${escapeHtml(item.itemName)}</a>`
+          : `<span style="font-weight: 600;">${escapeHtml(item.itemName)}</span>`;
+
+        const safeId = escapeHtml(item.itemId || "");
+        const actionCell = safeId
+          ? `<button onclick="openEditModal('${safeId}')" style="color: var(--ink-secondary); font-weight: 600; margin-right: 10px; font-size: 12px;" onmouseover="this.style.color='var(--ink-primary)';" onmouseout="this.style.color='var(--ink-secondary)';">編輯</button><button onclick="deleteItem('${safeId}')" style="color: var(--brand-red); font-weight: 600; font-size: 12px;">刪除</button>`
+          : "-";
+
+        return `
+          <tr>
+            <td style="font-weight: 500;">${escapeHtml(item.name)}</td>
+            <td>${nameCell}</td>
+            <td style="text-align: right; color: var(--ink-secondary);">$${Number(item.price || 0).toLocaleString()}</td>
+            <td style="text-align: center; font-weight: 500;">${Number(item.qty || 0)}</td>
+            <td style="text-align: right; font-weight: 700; color: var(--brand-red);">$${Number(item.subtotal || 0).toLocaleString()}</td>
+            <td style="color: var(--ink-tertiary); font-size: 12.5px;">${escapeHtml(item.note)}</td>
+            <td style="text-align: center;">${actionCell}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    updateCombinedTotalDisplay();
+  }
+
+  function getPlatformSortRank(platformName) {
+    const p = String(platformName || "").trim();
+    if (p === "萬家福") return 1;
+    if (p === "momo") return 2;
+    if (p) return 3;
+    return 4;
+  }
+
+  function getPlatformDisplayName(platformName) {
+    const p = String(platformName || "").trim();
+    return p || "其他／未標示";
+  }
+
+  function getAggregatedData(itemsList) {
+    const map = new Map();
+    (itemsList || []).forEach(item => {
+      const cleanUrl = stripQuery(item.url || "");
+      const plat = detectPlatform(cleanUrl);
+      const key = `${plat}::${(cleanUrl || item.itemName).trim()}`;
+      if (!map.has(key)) {
+        map.set(key, {
+          name: item.itemName,
+          url: cleanUrl,
+          platform: plat,
+          price: item.price,
+          qty: 0,
+          total: 0,
+          notes: {}
+        });
+      }
+      const entry = map.get(key);
+      entry.qty += item.qty;
+      entry.total += item.subtotal;
+      if (!entry.platform && plat) {
+        entry.platform = plat;
+      }
+      if (item.note) {
+        entry.notes[item.note] = (entry.notes[item.note] || 0) + item.qty;
+      }
+    });
+    return Array.from(map.values()).sort((a, b) => {
+      const rankDiff = getPlatformSortRank(a.platform) - getPlatformSortRank(b.platform);
+      if (rankDiff !== 0) return rankDiff;
+      const platCmp = getPlatformDisplayName(a.platform).localeCompare(getPlatformDisplayName(b.platform), "zh-Hant");
+      if (platCmp !== 0) return platCmp;
+      return String(a.name || "").localeCompare(String(b.name || ""), "zh-Hant");
+    });
+  }
+
+  function getPlatformTotals(list) {
+    const statMap = new Map();
+    (list || []).forEach(item => {
+      const label = getPlatformDisplayName(item.platform);
+      if (!statMap.has(label)) {
+        statMap.set(label, {
+          platform: label,
+          rawPlatform: item.platform || "",
+          total: 0,
+          qty: 0,
+          count: 0
+        });
+      }
+      const st = statMap.get(label);
+      st.total += Number(item.total) || 0;
+      st.qty += Number(item.qty) || 0;
+      st.count += 1;
+    });
+    return Array.from(statMap.values()).sort((a, b) => {
+      const rankDiff = getPlatformSortRank(a.rawPlatform) - getPlatformSortRank(b.rawPlatform);
+      if (rankDiff !== 0) return rankDiff;
+      return a.platform.localeCompare(b.platform, "zh-Hant");
+    });
+  }
+
+  function openAdminModal() {
+    if (!currentUser || currentUser.email !== ADMIN_EMAIL) return;
+    hideAdminBanner();
+    document.getElementById("adminModal").classList.remove("hidden");
+    adminLoadPreview();
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.add("hidden");
+  }
+
+  async function adminLoadPreview() {
+    if (!currentUser || currentUser.email !== ADMIN_EMAIL) return;
+    if (isTokenExpired(currentUser.idToken)) {
+      triggerGoogleSignIn(() => adminLoadPreview());
+      return;
+    }
+    const month = document.getElementById("monthSelect").value;
+    try {
+      const res = await apiCall({
+        action: "adminPreview",
+        month: month,
+        idToken: currentUser.idToken
+      });
+      if (res.status !== "success") {
+        if (res.code === "AUTH_REQUIRED") {
+          triggerGoogleSignIn(() => adminLoadPreview());
+          return;
+        }
+        showAdminBanner(res.message || "讀取失敗", true);
+        return;
+      }
+      hideAdminBanner();
+      isLocked = Boolean(res.isLocked);
+      if (res.frequentEnabled !== undefined) frequentEnabled = Boolean(res.frequentEnabled);
+      if (Array.isArray(res.frequentItems)) frequentItems = res.frequentItems;
+      adminAllItems = res.items || [];
+      adminUserTotals = res.userTotals || [];
+      adminGrandTotal = Number(res.grandTotal) || 0;
+      updateLockUI();
+      updateFrequentToggleUI();
+      renderAdminView(res.month);
+      renderFrequentSection();
+    } catch (err) {
+      showAdminBanner(err.message || "讀取失敗", true);
+    }
+  }
+
+  function renderAdminSummaryTable() {
+    const list = getAggregatedData(adminAllItems);
+    const platStats = getPlatformTotals(list);
+    const statsEl = document.getElementById("adminPlatformStats");
+
+    if (platStats.length) {
+      statsEl.innerHTML = platStats.map(st => `
+        <div class="rounded px-3 py-2 bg-white flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold" style="color: var(--ink-primary);">${escapeHtml(st.platform)}</div>
+            <div class="text-[11px]" style="color: var(--ink-tertiary);">品項 ${st.count} 種／共 ${st.qty.toLocaleString()} 件</div>
+          </div>
+          <div class="text-sm font-bold" style="color: var(--brand-red);">$${st.total.toLocaleString()}</div>
+        </div>
+      `).join("");
+    } else {
+      statsEl.innerHTML = `<div class="rounded px-3 py-2 bg-white text-xs" style="color: var(--ink-tertiary);">尚無平台金額統計</div>`;
+    }
+
+    const tbody = document.getElementById("adminSummaryBody");
+    tbody.innerHTML = list.length ? list.map(item => {
+      const noteText = Object.entries(item.notes).map(([k, v]) => `${k}×${v}`).join("、");
+      const safeUrl = isSafeHttpUrl(item.url) ? item.url : "";
+      const nameCell = safeUrl
+        ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" style="color: var(--ink-primary); font-weight: 600; text-decoration: underline;">${escapeHtml(item.name)}</a>`
+        : escapeHtml(item.name);
+      const platLabel = getPlatformDisplayName(item.platform);
+      return `
+        <tr>
+          <td style="text-align: center; font-weight: 700;">${escapeHtml(platLabel)}</td>
+          <td>${nameCell}</td>
+          <td style="text-align: right;">$${item.price.toLocaleString()}</td>
+          <td style="text-align: center; font-weight: 700;">${item.qty}</td>
+          <td style="text-align: right; font-weight: 700; color: var(--brand-red);">$${item.total.toLocaleString()}</td>
+          <td style="color: var(--ink-tertiary); font-size: 12.5px;">${escapeHtml(noteText)}</td>
+        </tr>
+      `;
+    }).join("") : `<tr><td colspan="6" style="text-align: center; padding: 14px; color: var(--ink-tertiary);">尚無資料</td></tr>`;
+    document.getElementById("adminSummaryBox").classList.remove("hidden");
+  }
+
+  function openAllSummaryLinks() {
+    const sel = document.getElementById("openLinksPlatformSelect");
+    const targetPlat = sel ? sel.value : "ALL";
+    const list = getAggregatedData(adminAllItems);
+    const seenUrls = new Set();
+    const urls = [];
+
+    list.forEach(item => {
+      const cleanUrl = isSafeHttpUrl(item.url) ? stripQuery(item.url) : "";
+      if (!cleanUrl) return;
+      const plat = detectPlatform(cleanUrl);
+      if (targetPlat !== "ALL" && plat !== targetPlat) return;
+      if (!seenUrls.has(cleanUrl)) {
+        seenUrls.add(cleanUrl);
+        urls.push(cleanUrl);
+      }
+    });
+
+    if (urls.length === 0) {
+      const label = targetPlat === "ALL" ? "彙整清單" : targetPlat;
+      showAdminBanner(`${label}沒有可開啟的商品連結`, true);
+      return;
+    }
+
+    let blockedCount = 0;
+    urls.forEach(u => {
+      const win = window.open(u, "_blank", "noopener,noreferrer");
+      if (!win || win.closed) {
+        blockedCount += 1;
+      }
+    });
+
+    const platLabel = targetPlat === "ALL" ? "全部平台" : targetPlat;
+    if (blockedCount > 0) {
+      showAdminBanner(`已嘗試開啟 ${platLabel} ${urls.length} 個連結，其中 ${blockedCount} 個被瀏覽器彈窗阻擋（請允許此網站開啟彈出視窗）`, true);
+    } else {
+      showAdminBanner(`已開啟 ${platLabel} ${urls.length} 個商品連結`, false);
+    }
+  }
+
+  function copyAdminSummaryText() {
+    const list = getAggregatedData(adminAllItems);
+    const platStats = getPlatformTotals(list);
+    const statLines = platStats.map(st => `${st.platform}小計：$${st.total.toLocaleString()}（${st.qty}件）`);
+    const itemLines = list.map(item => {
+      const noteText = Object.entries(item.notes).map(([k, v]) => `${k}×${v}`).join("、");
+      const platLabel = getPlatformDisplayName(item.platform);
+      return `[${platLabel}] ${item.name} × ${item.qty} ($${item.total.toLocaleString()})${noteText ? "｜備註：" + noteText : ""}`;
+    });
+    const combined = [...statLines, "---", ...itemLines].join("\n");
+    navigator.clipboard.writeText(combined);
+    showAdminBanner("已複製各平台統計與全體彙整清單", false);
+  }
+
+  function renderAdminView(monthStr) {
+    const activeMonth = monthStr || document.getElementById("monthSelect").value;
+    const meta = document.getElementById("adminPreviewMeta");
+    const userTotalsBox = document.getElementById("adminUserTotalsBox");
+    const summaryBox = document.getElementById("adminSummaryBox");
+    const listBox = document.getElementById("adminListBox");
+
+    const statusText = isLocked ? "已結單（可檢視整理與商品連結）" : "進行中";
+    meta.textContent = `月份：${activeMonth}｜狀態：${statusText}｜筆數：${adminAllItems.length}｜所有訂單總價：$${adminGrandTotal.toLocaleString()}`;
+    meta.classList.remove("hidden");
+    summaryBox.classList.remove("hidden");
+    userTotalsBox.classList.remove("hidden");
+    listBox.classList.remove("hidden");
+
+    renderAdminSummaryTable();
+
+    document.getElementById("adminGrandTotalText").textContent = "$" + adminGrandTotal.toLocaleString();
+    const userBody = document.getElementById("adminUserTotalsBody");
+    userBody.innerHTML = adminUserTotals.length ? adminUserTotals.map(u => `
+      <tr>
+        <td style="font-weight: 600;">${escapeHtml(u.name)}</td>
+        <td style="text-align: center;">${u.count}</td>
+        <td style="text-align: right; font-weight: 700; color: var(--brand-red);">$${(Number(u.total) || 0).toLocaleString()}</td>
+      </tr>
+    `).join("") : `<tr><td colspan="3" style="text-align: center; padding: 14px; color: var(--ink-tertiary);">尚無資料</td></tr>`;
+
+    const tbody = document.getElementById("adminPreviewBody");
+    tbody.innerHTML = adminAllItems.length ? adminAllItems.map(item => {
+      const safeUrl = isSafeHttpUrl(item.url) ? stripQuery(item.url) : "";
+      const itemNameCell = safeUrl
+        ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" style="color: var(--ink-primary); font-weight: 600; text-decoration: underline;">${escapeHtml(item.itemName)}</a>`
+        : escapeHtml(item.itemName);
+      const safeId = escapeHtml(item.itemId || "");
+      const delBtn = safeId
+        ? `<button type="button" onclick="adminDeleteItem('${safeId}')" style="color: var(--brand-red); font-weight: 600; font-size: 12px;">刪除</button>`
+        : "-";
+      return `
+        <tr>
+          <td>${escapeHtml(item.name)}</td>
+          <td>${itemNameCell}</td>
+          <td style="text-align: right;">$${Number(item.price || 0).toLocaleString()}</td>
+          <td style="text-align: center;">${Number(item.qty || 0)}</td>
+          <td style="text-align: right; font-weight: 700; color: var(--brand-red);">$${Number(item.subtotal || 0).toLocaleString()}</td>
+          <td style="color: var(--ink-tertiary); font-size: 12.5px;">${escapeHtml(item.note)}</td>
+          <td style="text-align: center;">${delBtn}</td>
+        </tr>
+      `;
+    }).join("") : `<tr><td colspan="7" style="text-align: center; padding: 16px; color: var(--ink-tertiary);">本月尚無資料</td></tr>`;
+  }
+
+  async function performAdminDelete(itemId) {
+    if (!currentUser || currentUser.email !== ADMIN_EMAIL || !itemId) return;
+    if (isTokenExpired(currentUser.idToken)) {
+      triggerGoogleSignIn(() => performAdminDelete(itemId));
+      return;
+    }
+    const month = document.getElementById("monthSelect").value;
+    try {
+      const res = await apiCall({
+        action: "adminDelete",
+        month: month,
+        itemId: itemId,
+        idToken: currentUser.idToken
+      });
+      if (res.status === "success") {
+        hideAdminBanner();
+        adminAllItems = res.items || [];
+        adminUserTotals = res.userTotals || [];
+        adminGrandTotal = Number(res.grandTotal) || 0;
+        renderAdminView(month);
+        if (currentUser) loadData(month);
+        showAdminBanner("已刪除該筆訂單", false);
+      } else if (res.code === "AUTH_REQUIRED") {
+        triggerGoogleSignIn(() => performAdminDelete(itemId));
+      } else {
+        showAdminBanner(res.message || "刪除失敗", true);
+      }
+    } catch (err) {
+      showAdminBanner(err.message || "刪除失敗", true);
+    }
+  }
+
+  function adminDeleteItem(itemId) {
+    if (!currentUser || currentUser.email !== ADMIN_EMAIL || !itemId) return;
+    const target = adminAllItems.find(x => x.itemId === itemId);
+    openDeleteConfirmModal("admin", itemId, target ? target.itemName : "");
+  }
+
+  async function adminToggleLock() {
+    if (!currentUser || currentUser.email !== ADMIN_EMAIL) return;
+    if (isTokenExpired(currentUser.idToken)) {
+      triggerGoogleSignIn(() => adminToggleLock());
+      return;
+    }
+    const month = document.getElementById("monthSelect").value;
+    try {
+      const res = await apiCall({
+        action: "toggleLock",
+        month: month,
+        idToken: currentUser.idToken
+      });
+      if (res.status === "success") {
+        hideAdminBanner();
+        isLocked = Boolean(res.isLocked);
+        adminAllItems = res.items || [];
+        adminUserTotals = res.userTotals || [];
+        adminGrandTotal = Number(res.grandTotal) || 0;
+        updateLockUI();
+        renderAdminView(month);
+        if (currentUser) loadData(month);
+        showBanner(isLocked ? `已將 ${month} 設為已結單` : `已取消 ${month} 結單`, false);
+      } else if (res.code === "AUTH_REQUIRED") {
+        triggerGoogleSignIn(() => adminToggleLock());
+      } else {
+        showAdminBanner(res.message || "操作失敗", true);
+      }
+    } catch (err) {
+      showAdminBanner(err.message || "操作失敗", true);
+    }
+  }
+
+  async function adminToggleFrequent() {
+    if (!currentUser || currentUser.email !== ADMIN_EMAIL) return;
+    if (isTokenExpired(currentUser.idToken)) {
+      triggerGoogleSignIn(() => adminToggleFrequent());
+      return;
+    }
+    try {
+      const res = await apiCall({
+        action: "toggleFrequent",
+        idToken: currentUser.idToken
+      });
+      if (res.status === "success") {
+        frequentEnabled = Boolean(res.frequentEnabled);
+        frequentItems = Array.isArray(res.frequentItems) ? res.frequentItems : [];
+        updateFrequentToggleUI();
+        renderFrequentSection();
+        showAdminBanner(frequentEnabled ? "已開啟常買區塊" : "已關閉常買區塊", false);
+      } else if (res.code === "AUTH_REQUIRED") {
+        triggerGoogleSignIn(() => adminToggleFrequent());
+      } else {
+        showAdminBanner(res.message || "切換失敗", true);
+      }
+    } catch (err) {
+      showAdminBanner(err.message || "切換失敗", true);
+    }
+  }
+
+  function isValidYearMonth(val) {
+    const m = String(val || "").trim().match(/^(\d{4})-(0[1-9]|1[0-2])$/);
+    return Boolean(m);
+  }
+
+  async function adminCreateMonth() {
+    if (!currentUser || currentUser.email !== ADMIN_EMAIL) return;
+    if (isTokenExpired(currentUser.idToken)) {
+      triggerGoogleSignIn(() => adminCreateMonth());
+      return;
+    }
+    const currentMonth = document.getElementById("monthSelect").value;
+    const newMonthRaw = document.getElementById("newMonthInput").value.trim();
+    if (!isValidYearMonth(newMonthRaw)) {
+      showAdminBanner("月份格式必須為 YYYY-MM（例如 2026-12）", true);
+      return;
+    }
+    try {
+      const res = await apiCall({
+        action: "createMonth",
+        month: currentMonth,
+        newMonth: newMonthRaw,
+        idToken: currentUser.idToken
+      });
+      if (res.status === "success") {
+        isLocked = Boolean(res.isLocked);
+        adminAllItems = res.items || [];
+        adminUserTotals = res.userTotals || [];
+        adminGrandTotal = Number(res.grandTotal) || 0;
+        const select = document.getElementById("monthSelect");
+        const months = res.months && res.months.length ? res.months : [res.month];
+        select.innerHTML = months.map(m => `<option value="${m}" ${m === res.month ? "selected" : ""}>${m}</option>`).join("");
+        document.getElementById("newMonthInput").value = "";
+        updateLockUI();
+        if (currentUser) loadData(res.month);
+        closeModal("adminModal");
+        showBanner(`已建立並切換至 ${res.month} 單`, false);
+      } else if (res.code === "AUTH_REQUIRED") {
+        triggerGoogleSignIn(() => adminCreateMonth());
+      } else {
+        showAdminBanner(res.message || "建立月份失敗", true);
+      }
+    } catch (err) {
+      showAdminBanner(err.message || "建立月份失敗", true);
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str || "").replace(/[&<>"']/g, m => ({
+      "&": "&", "<": "<", ">": ">", '"': """, "'": "'"
+    }[m]));
+  }
+</script>
 </body>
 </html>
