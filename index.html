@@ -2,18 +2,17 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>辦公室零食團購</title>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
       --brand: #e02e24;
-      --brand-dark: #c4231a;
       --bg: #f4f4f4;
       --card: #ffffff;
       --text: #222222;
       --muted: #666666;
-      --line: #ebebeb;
+      --line: #e8e8e8;
       --ok: #25b513;
     }
     * { box-sizing: border-box; }
@@ -22,74 +21,11 @@
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
-      padding-bottom: 68px;
-    }
-    .app-header {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: var(--brand);
-      color: #fff;
-      padding: 10px 12px 0;
-    }
-    .search-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-    .search-box {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      background: #fff;
-      border-radius: 999px;
-      padding: 6px 12px;
-      gap: 6px;
-    }
-    .search-box input {
-      border: none;
-      outline: none;
-      width: 100%;
-      font-size: 14px;
-      color: var(--text);
-    }
-    .btn-parse {
-      border: none;
-      background: #fff;
-      color: var(--brand);
-      font-weight: 700;
-      border-radius: 999px;
-      padding: 8px 12px;
-      font-size: 13px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .cat-tabs {
-      display: flex;
-      overflow-x: auto;
-      gap: 18px;
-      padding: 6px 2px 10px;
-      scrollbar-width: none;
-    }
-    .cat-tabs::-webkit-scrollbar { display: none; }
-    .cat-tab {
-      color: rgba(255,255,255,0.88);
-      font-size: 14px;
-      white-space: nowrap;
-      cursor: pointer;
-      padding-bottom: 4px;
-      border-bottom: 2px solid transparent;
-    }
-    .cat-tab.active {
-      color: #fff;
-      font-weight: 700;
-      border-bottom-color: #fff;
     }
     .container {
-      max-width: 960px;
+      max-width: 920px;
       margin: 0 auto;
-      padding: 12px;
+      padding: 16px 12px 40px;
     }
     .card {
       background: var(--card);
@@ -106,8 +42,9 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
     }
-    .toolbar {
+    .row {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
@@ -116,7 +53,7 @@
     }
     .grid-form {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
       gap: 10px;
     }
     label {
@@ -127,55 +64,43 @@
       color: var(--muted);
     }
     input, select {
-      border: 1px solid #dcdcdc;
-      border-radius: 8px;
-      padding: 9px 10px;
+      border: 1px solid #d8d8d8;
+      border-radius: 6px;
+      padding: 8px 10px;
       font-size: 14px;
       background: #fff;
       color: var(--text);
     }
     .btn {
       border: none;
-      border-radius: 8px;
-      padding: 9px 14px;
-      font-size: 14px;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
     }
     .btn-primary { background: var(--brand); color: #fff; }
-    .btn-secondary { background: #f0f0f0; color: var(--text); }
+    .btn-secondary { background: #efefef; color: var(--text); }
     .btn-danger { background: #fff0f0; color: var(--brand); border: 1px solid #f7c7c4; }
-    .quick-strip {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .quick-item {
-      background: #fff;
-      border-radius: 10px;
-      padding: 10px 6px;
-      text-align: center;
+    .status-pill {
       font-size: 12px;
-      color: var(--text);
-      border: 1px solid var(--line);
-      cursor: pointer;
-    }
-    .quick-badge {
-      display: inline-block;
-      background: #fff2f1;
-      color: var(--brand);
-      font-weight: 700;
-      border-radius: 999px;
       padding: 2px 8px;
-      margin-bottom: 4px;
+      border-radius: 999px;
+      background: #e9f9e7;
+      color: var(--ok);
+      font-weight: 600;
+      margin-left: 6px;
     }
-    .frequent-grid {
+    .status-pill.locked {
+      background: #ffeceb;
+      color: var(--brand);
+    }
+    .frequent-list {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 8px;
     }
-    .freq-card {
+    .freq-item {
       border: 1px solid var(--line);
       border-radius: 8px;
       padding: 10px;
@@ -183,12 +108,8 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 8px;
-    }
-    .price-text {
-      color: var(--brand);
-      font-weight: 700;
-      font-size: 16px;
+      gap: 6px;
+      font-size: 13px;
     }
     table {
       width: 100%;
@@ -201,24 +122,12 @@
       text-align: left;
       vertical-align: middle;
     }
-    .status-pill {
-      font-size: 12px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: #e9f9e7;
-      color: var(--ok);
-      font-weight: 600;
-    }
-    .status-pill.locked {
-      background: #ffeceb;
-      color: var(--brand);
-    }
     .order-thumb-panel {
       display: flex;
       align-items: center;
-      gap: 14px;
-      padding: 12px;
-      border-radius: 10px;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
       background: #fafafa;
       border: 1px solid var(--line);
       margin-top: 10px;
@@ -226,8 +135,8 @@
     .order-thumb-box {
       width: 64px;
       height: 64px;
-      border-radius: 8px;
-      border: 1px solid #e5e5e5;
+      border-radius: 6px;
+      border: 1px solid #e0e0e0;
       background: #fff;
       display: flex;
       align-items: center;
@@ -241,31 +150,10 @@
       object-fit: cover;
       display: block;
     }
-    .bottom-nav {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 50;
-      background: #fff;
-      border-top: 1px solid var(--line);
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      padding: 8px 0;
-    }
-    .nav-btn {
-      background: none;
-      border: none;
-      font-size: 13px;
-      color: var(--muted);
-      cursor: pointer;
-      font-weight: 600;
-    }
-    .nav-btn.active { color: var(--brand); }
     .toast {
       position: fixed;
       left: 50%;
-      bottom: 78px;
+      bottom: 24px;
       transform: translateX(-50%);
       background: rgba(0, 0, 0, 0.82);
       color: #fff;
@@ -279,165 +167,137 @@
   </style>
 </head>
 <body>
-  <header class="app-header">
-    <div class="search-row">
-      <div class="search-box">
-        <input id="quickUrlInput" type="url" placeholder="貼上商品網址自動帶入名稱與價格..." />
-      </div>
-      <button class="btn-parse" type="button" onclick="parseQuickUrl()">解析網址</button>
-    </div>
-    <div class="cat-tabs" id="catTabs">
-      <div class="cat-tab active" data-cat="all" onclick="selectCat(this)">推薦</div>
-      <div class="cat-tab" data-cat="snack" onclick="selectCat(this)">餅乾零食</div>
-      <div class="cat-tab" data-cat="drink" onclick="selectCat(this)">沖泡飲品</div>
-      <div class="cat-tab" data-cat="noodle" onclick="selectCat(this)">即食麵食</div>
-      <div class="cat-tab" data-cat="health" onclick="selectCat(this)">機能補給</div>
-    </div>
-  </header>
-
   <main class="container">
-    <div class="card toolbar">
+    <!-- 登入與月份 -->
+    <div class="card row">
       <div>
         <strong id="userLabel">尚未登入</strong>
         <span id="lockBadge" class="status-pill">OPEN</span>
       </div>
-      <div class="toolbar">
+      <div class="row">
         <select id="monthSelect" onchange="onMonthChange()"></select>
+        <button class="btn btn-secondary" type="button" onclick="refreshAll()">重新整理</button>
         <div id="googleBtnWrap"></div>
       </div>
     </div>
 
-    <section id="view-shop">
-      <div class="quick-strip">
-        <div class="quick-item" onclick="focusUrlInput()"><div class="quick-badge">快速</div>網址帶入</div>
-        <div class="quick-item" onclick="switchView('cart')"><div class="quick-badge">清單</div>待送出購物車</div>
-        <div class="quick-item" onclick="switchView('orders')"><div class="quick-badge">查詢</div>訂單縮圖檢視</div>
-        <div class="quick-item" onclick="refreshAll()"><div class="quick-badge">同步</div>重新整理</div>
+    <!-- 新增登記表單 -->
+    <div class="card">
+      <h2 class="card-title">新增零食登記</h2>
+      <div class="grid-form">
+        <label style="grid-column: 1 / -1;">商品網址
+          <div style="display:flex; gap:8px;">
+            <input id="formUrl" type="url" placeholder="貼上商品網址..." style="flex:1;" />
+            <button class="btn btn-secondary" type="button" onclick="parseFormUrl()">解析網址</button>
+          </div>
+        </label>
+        <label>商品名稱
+          <input id="formName" type="text" placeholder="輸入或自動解析" />
+        </label>
+        <label>單價
+          <input id="formPrice" type="number" min="0" step="1" placeholder="0" />
+        </label>
+        <label>數量
+          <input id="formQty" type="number" min="1" step="1" value="1" />
+        </label>
+        <label>備註
+          <input id="formNote" type="text" placeholder="口味/規格（選填）" />
+        </label>
       </div>
-
-      <div class="card">
-        <h2 class="card-title">新增零食登記</h2>
-        <div class="grid-form">
-          <label>商品網址
-            <input id="formUrl" type="url" placeholder="https://..." />
-          </label>
-          <label>商品名稱
-            <input id="formName" type="text" placeholder="輸入或自動解析" />
-          </label>
-          <label>單價
-            <input id="formPrice" type="number" min="0" step="1" placeholder="0" />
-          </label>
-          <label>數量
-            <input id="formQty" type="number" min="1" step="1" value="1" />
-          </label>
-          <label>備註
-            <input id="formNote" type="text" placeholder="口味/規格（選填）" />
-          </label>
-        </div>
-        <div class="toolbar" style="margin-top:12px;">
-          <button class="btn btn-secondary" type="button" onclick="parseFormUrl()">解析商品資訊</button>
-          <button class="btn btn-primary" type="button" onclick="addToCart()">加入待送出清單</button>
-        </div>
+      <div class="row" style="margin-top:12px; justify-content:flex-end;">
+        <button class="btn btn-primary" type="button" onclick="addToCart()">加入待送出清單</button>
       </div>
+    </div>
 
-      <div class="card" id="frequentCard">
-        <h2 class="card-title">近 8 個月常買前 5 名</h2>
-        <div class="frequent-grid" id="frequentList"></div>
-      </div>
-    </section>
+    <!-- 常買快取（純文字，不顯示縮圖） -->
+    <div class="card hidden" id="frequentCard">
+      <h2 class="card-title">近 8 個月常買前 5 名</h2>
+      <div class="frequent-list" id="frequentList"></div>
+    </div>
 
-    <section id="view-cart" class="hidden">
-      <div class="card">
-        <h2 class="card-title">
-          <span>待送出清單</span>
-          <button class="btn btn-primary" type="button" onclick="submitCart()">送出清單</button>
-        </h2>
-        <table>
-          <thead>
-            <tr>
-              <th>商品名稱</th>
-              <th>單價</th>
-              <th>數量</th>
-              <th>小計</th>
-              <th>備註</th>
-              <th>操作</th>
-            </tr>
-          </thead>
-          <tbody id="cartBody"></tbody>
-        </table>
-      </div>
-    </section>
+    <!-- 待送出購物車（純文字） -->
+    <div class="card">
+      <h2 class="card-title">
+        <span>待送出清單（<span id="cartCount">0</span>）</span>
+        <button class="btn btn-primary" type="button" onclick="submitCart()">送出清單</button>
+      </h2>
+      <table>
+        <thead>
+          <tr>
+            <th>商品名稱</th>
+            <th>單價</th>
+            <th>數量</th>
+            <th>小計</th>
+            <th>備註</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="cartBody"></tbody>
+      </table>
+    </div>
 
-    <section id="view-orders" class="hidden">
-      <div class="card">
-        <h2 class="card-title">已送出訂單與縮圖檢視</h2>
-        <div class="toolbar" style="margin-bottom:10px;">
-          <select id="submittedOrderSelect" style="flex:1;" onchange="onSelectSubmittedOrder()">
+    <!-- 我的本月登記紀錄 + 送出後選擇訂單看縮圖 -->
+    <div class="card">
+      <h2 class="card-title">我的本月登記紀錄</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>識別碼</th>
+            <th>商品名稱</th>
+            <th>單價</th>
+            <th>數量</th>
+            <th>小計</th>
+            <th>備註</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="myOrdersBody"></tbody>
+      </table>
+
+      <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--line);">
+        <div class="row">
+          <span style="font-size:13px; font-weight:600;">查看已送出訂單縮圖</span>
+          <select id="submittedOrderSelect" style="flex:1; max-width:460px;" onchange="onSelectSubmittedOrder()">
             <option value="">請選擇已送出的訂單</option>
           </select>
-          <button class="btn btn-secondary" type="button" onclick="loadMyOrders()">重新載入</button>
         </div>
-
         <div id="orderThumbPanel" class="order-thumb-panel hidden">
           <div class="order-thumb-box" id="orderThumbBox"></div>
           <div style="flex:1; min-width:0;">
             <div id="orderDetailTitle" style="font-weight:700; font-size:14px;"></div>
             <div id="orderDetailMeta" style="color:var(--muted); font-size:12px; margin-top:4px;"></div>
-            <div style="margin-top:6px;">
-              <a id="orderDetailLink" href="#" target="_blank" rel="noopener noreferrer" style="font-size:12px; color:var(--brand);">開啟原購物網站</a>
+            <div style="margin-top:4px;">
+              <a id="orderDetailLink" href="#" target="_blank" rel="noopener noreferrer" style="font-size:12px; color:var(--brand);">開啟原商品頁</a>
             </div>
           </div>
         </div>
       </div>
+    </div>
 
-      <div class="card">
-        <h2 class="card-title">我的本月登記紀錄</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>識別碼</th>
-              <th>商品名稱</th>
-              <th>單價</th>
-              <th>數量</th>
-              <th>小計</th>
-              <th>備註</th>
-              <th>操作</th>
-            </tr>
-          </thead>
-          <tbody id="myOrdersBody"></tbody>
-        </table>
-      </div>
-
-      <div class="card hidden" id="adminCard">
-        <h2 class="card-title">
-          <span>統計人後台（總計：<span id="grandTotal">0</span>）</span>
-          <div class="toolbar">
-            <button class="btn btn-secondary" type="button" onclick="adminAction('toggleLock')">切換結單</button>
-            <button class="btn btn-secondary" type="button" onclick="adminAction('createMonth')">建立下月</button>
-            <button class="btn btn-secondary" type="button" onclick="adminAction('toggleFrequent')">切換常買快取</button>
-          </div>
-        </h2>
-        <table>
-          <thead>
-            <tr>
-              <th>識別碼</th>
-              <th>姓名</th>
-              <th>商品名稱</th>
-              <th>小計</th>
-              <th>操作</th>
-            </tr>
-          </thead>
-          <tbody id="adminBody"></tbody>
-        </table>
-      </div>
-    </section>
+    <!-- 統計人後台（純文字） -->
+    <div class="card hidden" id="adminCard">
+      <h2 class="card-title">
+        <span>統計人後台（總計：<span id="grandTotal">0</span>）</span>
+        <div class="row">
+          <button class="btn btn-secondary" type="button" onclick="adminAction('toggleLock')">切換結單</button>
+          <button class="btn btn-secondary" type="button" onclick="adminAction('createMonth')">建立下月</button>
+          <button class="btn btn-secondary" type="button" onclick="adminAction('toggleFrequent')">切換常買快取</button>
+        </div>
+      </h2>
+      <table>
+        <thead>
+          <tr>
+            <th>識別碼</th>
+            <th>姓名</th>
+            <th>商品名稱</th>
+            <th>小計</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="adminBody"></tbody>
+      </table>
+    </div>
   </main>
-
-  <nav class="bottom-nav">
-    <button class="nav-btn active" data-nav="shop" onclick="switchView('shop')">選購登記</button>
-    <button class="nav-btn" data-nav="cart" onclick="switchView('cart')">購物車 (<span id="cartCount">0</span>)</button>
-    <button class="nav-btn" data-nav="orders" onclick="switchView('orders')">我的訂單</button>
-  </nav>
 
   <div class="toast" id="toast"></div>
 
@@ -456,7 +316,6 @@
       frequentItems: [],
       cart: [],
       myItems: [],
-      adminItems: [],
       submittedOrderIds: [],
       thumbCache: {}
     };
@@ -467,28 +326,6 @@
       el.style.display = "block";
       clearTimeout(window.__toastTimer);
       window.__toastTimer = setTimeout(() => { el.style.display = "none"; }, 2400);
-    }
-
-    function switchView(view) {
-      ["shop", "cart", "orders"].forEach(v => {
-        document.getElementById("view-" + v).classList.toggle("hidden", v !== view);
-      });
-      document.querySelectorAll(".nav-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.nav === view);
-      });
-      if (view === "orders" && state.idToken) {
-        loadMyOrders();
-      }
-    }
-
-    function selectCat(el) {
-      document.querySelectorAll(".cat-tab").forEach(t => t.classList.remove("active"));
-      el.classList.add("active");
-    }
-
-    function focusUrlInput() {
-      switchView("shop");
-      document.getElementById("quickUrlInput").focus();
     }
 
     function decodeJwtPayload(token) {
@@ -518,6 +355,7 @@
         });
       }
       renderCart();
+      renderMyOrders();
     };
 
     async function apiPost(body) {
@@ -527,13 +365,6 @@
         body: JSON.stringify(Object.assign({ idToken: state.idToken, month: state.month }, body))
       });
       return res.json();
-    }
-
-    async function parseQuickUrl() {
-      const url = document.getElementById("quickUrlInput").value.trim();
-      if (!url) return showToast("請先貼上商品網址");
-      document.getElementById("formUrl").value = url;
-      await parseFormUrl();
     }
 
     async function parseFormUrl() {
@@ -592,7 +423,7 @@
 
     async function submitCart() {
       if (!state.idToken) return showToast("請先登入");
-      if (!state.cart.length) return showToast("購物車是空的");
+      if (!state.cart.length) return showToast("待送出清單是空的");
       const res = await apiPost({ action: "addBatch", rows: state.cart });
       if (res.status === "success") {
         state.cart = [];
@@ -601,8 +432,7 @@
         state.submittedOrderIds = Array.isArray(res.submittedIds) ? res.submittedIds : [];
         renderMyOrders();
         populateSubmittedOrderSelector(state.submittedOrderIds[0] || "");
-        switchView("orders");
-        showToast("清單已送出，可選擇訂單查看縮圖");
+        showToast("清單已送出，已自動顯示訂單縮圖");
       } else {
         showToast(res.message || "送出失敗");
       }
@@ -615,6 +445,7 @@
         applyBaseState(res);
         state.myItems = res.items || [];
         renderMyOrders();
+        populateSubmittedOrderSelector();
         if (state.userEmail === ADMIN_EMAIL) {
           await loadAdminPreview();
         }
@@ -649,10 +480,10 @@
       }
       card.classList.remove("hidden");
       list.innerHTML = state.frequentItems.map(item => `
-        <div class="freq-card">
+        <div class="freq-item">
           <div>
             <div style="font-size:12px;color:var(--brand);font-weight:700;">#${item.rank}・已訂 ${item.qty} 件</div>
-            <div style="font-size:13px;margin-top:4px;">${escapeHtml(item.name)}</div>
+            <div style="margin-top:2px;">${escapeHtml(item.name)}</div>
           </div>
           <button class="btn btn-secondary" type="button" onclick="fillFromFrequent('${escapeAttr(item.url)}','${escapeAttr(item.name)}')">帶入登記</button>
         </div>
@@ -670,16 +501,6 @@
       refreshAll();
     }
 
-    async function loadMyOrders() {
-      const res = await apiPost({ action: "get" });
-      if (res.status === "success") {
-        applyBaseState(res);
-        state.myItems = res.items || [];
-        renderMyOrders();
-        populateSubmittedOrderSelector();
-      }
-    }
-
     function populateSubmittedOrderSelector(preferredId) {
       const select = document.getElementById("submittedOrderSelect");
       const items = state.myItems || [];
@@ -688,8 +509,8 @@
         document.getElementById("orderThumbPanel").classList.add("hidden");
         return;
       }
-      const targetId = preferredId || select.value || (state.submittedOrderIds[0] || "");
-      select.innerHTML = '<option value="">請選擇已送出的訂單查看縮圖</option>' + items.map(it =>
+      const targetId = preferredId || select.value || "";
+      select.innerHTML = '<option value="">請選擇已送出的訂單</option>' + items.map(it =>
         `<option value="${it.itemId}" ${it.itemId === targetId ? "selected" : ""}>[${it.itemId}] ${escapeHtml(it.itemName)} x${it.qty}</option>`
       ).join("");
       if (targetId && select.value === targetId) {
@@ -711,8 +532,7 @@
       panel.classList.remove("hidden");
       document.getElementById("orderDetailTitle").textContent = item.itemName;
       document.getElementById("orderDetailMeta").textContent = `識別碼：${item.itemId}｜單價：${item.price}｜數量：${item.qty}｜小計：${item.subtotal}`;
-      const linkEl = document.getElementById("orderDetailLink");
-      linkEl.href = item.url || "#";
+      document.getElementById("orderDetailLink").href = item.url || "#";
 
       if (state.thumbCache[item.url] !== undefined) {
         renderThumbImage(box, state.thumbCache[item.url], item.itemName);
