@@ -64,13 +64,13 @@
     <section id="formSection" class="card-surface rounded-lg p-4 border">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <h2 class="text-base font-bold" style="color: var(--ink-charcoal);">登記便當</h2>
-        <span class="text-xs" style="color: var(--ink-muted);">選擇品項後自動帶入單價</span>
+        <span class="status-chip-green">選擇品項後自動帶入單價</span>
       </div>
 
       <form id="batchOrderForm" onsubmit="submitBatchOrder(event)" class="space-y-3">
         <div id="batchRowsContainer" class="space-y-2"></div>
 
-        <div class="flex items-center justify-between pt-3 border-t" style="border-color: var(--border-stone);">
+        <div class="checkout-bar flex flex-wrap items-center justify-between gap-3">
           <div class="text-sm font-semibold" style="color: var(--ink-charcoal);">
             本次填寫合計：<span id="batchTotalDisplay" class="text-lg font-bold" style="color: var(--sage-deep);">$0</span>
           </div>
@@ -84,9 +84,12 @@
       </form>
     </section>
 
-    <section class="card-surface rounded-lg p-4 border flex items-center justify-between">
-      <span class="text-sm font-semibold" style="color: var(--ink-muted);">個人累計金額</span>
-      <span id="totalAmount" class="text-2xl font-bold" style="color: var(--sage-deep);">$0</span>
+    <section class="card-surface total-highlight-card rounded-lg p-4 border flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="text-sm font-bold" style="color: var(--ink-charcoal);">個人累計金額</span>
+        <span id="bentoStatusChip" class="status-chip-green">開放訂購中</span>
+      </div>
+      <span id="totalAmount" class="text-2xl font-bold" style="color: var(--sage-deep);"><span class="price-currency">$</span><span class="price-num">0</span></span>
     </section>
 
     <section class="card-surface rounded-lg border p-3 overflow-x-auto">
@@ -470,10 +473,10 @@
             <input type="number" id="price_${i}" readonly placeholder="單價" class="w-full rounded px-2.5 py-1.5 text-sm bg-gray-100 text-gray-700 border text-right" style="border-color: var(--border-stone);">
           </div>
           <div class="min-w-0">
-            <div class="flex items-center rounded overflow-hidden bg-white border" style="border-color: var(--border-stone);">
-              <button type="button" onclick="changeRowQty(${i}, -1)" class="px-2 py-1.5 text-xs font-bold shrink-0" style="background-color: var(--surface-card); color: var(--ink-charcoal);">-</button>
+            <div class="qty-stepper">
+              <button type="button" onclick="changeRowQty(${i}, -1)" class="qty-step-btn" aria-label="減少數量">-</button>
               <input type="number" id="qty_${i}" value="1" min="1" oninput="clearSubmitError(); calcBatchTotal();" class="w-full min-w-0 text-center text-sm py-1.5 px-1 focus:outline-none">
-              <button type="button" onclick="changeRowQty(${i}, 1)" class="px-2 py-1.5 text-xs font-bold shrink-0" style="background-color: var(--surface-card); color: var(--ink-charcoal);">+</button>
+              <button type="button" onclick="changeRowQty(${i}, 1)" class="qty-step-btn" aria-label="增加數量">+</button>
             </div>
           </div>
           <div class="min-w-0">
@@ -540,7 +543,7 @@
   function updateCombinedTotalDisplay() {
     const savedTotal = getSavedRegisteredTotal();
     const combined = savedTotal + currentBatchTotal;
-    document.getElementById("totalAmount").textContent = "$" + combined.toLocaleString();
+    document.getElementById("totalAmount").innerHTML = formatPriceHtml(combined);
   }
 
   function calcBatchTotal() {
@@ -550,11 +553,11 @@
       const price = Math.max(0, Number(document.getElementById(`price_${i}`).value) || 0);
       const qty = Math.max(1, Number(document.getElementById(`qty_${i}`).value) || 1);
       const sub = name ? price * qty : 0;
-      document.getElementById(`sub_${i}`).textContent = "$" + sub.toLocaleString();
+      document.getElementById(`sub_${i}`).innerHTML = formatPriceHtml(sub);
       sum += sub;
     }
     currentBatchTotal = sum;
-    document.getElementById("batchTotalDisplay").textContent = "$" + sum.toLocaleString();
+    document.getElementById("batchTotalDisplay").innerHTML = formatPriceHtml(sum);
     updateCombinedTotalDisplay();
   }
 
@@ -809,7 +812,9 @@
     const dutyLine = document.getElementById("dutyInfoLine");
 
     const frontDutyBox = document.getElementById("frontDutyBox");
+    const bentoStatusChip = document.getElementById("bentoStatusChip");
     if (isLocked) {
+      if (bentoStatusChip) { bentoStatusChip.className = "status-chip-red"; bentoStatusChip.textContent = "本日已結單"; }
       badge.classList.remove("hidden");
       submitBtn.disabled = true;
       formSection.classList.add("hidden");
@@ -828,6 +833,7 @@
         }
       }
     } else {
+      if (bentoStatusChip) { bentoStatusChip.className = "status-chip-green"; bentoStatusChip.textContent = "開放訂購中"; }
       badge.classList.add("hidden");
       submitBtn.disabled = false;
       formSection.classList.remove("hidden");
@@ -944,7 +950,7 @@
     clearEditError();
     const price = Number(document.getElementById("editPrice").value) || 0;
     const qty = Math.max(1, Number(document.getElementById("editQty").value) || 1);
-    document.getElementById("editSubtotalDisplay").textContent = "$" + (price * qty).toLocaleString();
+    document.getElementById("editSubtotalDisplay").innerHTML = formatPriceHtml(price * qty);
   }
 
   async function saveEditItem(e) {
@@ -1609,6 +1615,11 @@
     } catch (err) {
       showAdminBanner(err.message || "切換失敗", true);
     }
+  }
+
+  function formatPriceHtml(amount, sizeClass = "") {
+    const numStr = (Number(amount) || 0).toLocaleString();
+    return `<span class="price-currency">$</span><span class="price-num ${sizeClass}">${numStr}</span>`;
   }
 
   function escapeHtml(str) {

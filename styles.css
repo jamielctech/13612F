@@ -432,3 +432,163 @@ select:focus {
   animation: pddSpin 0.65s linear infinite;
   display: inline-block;
 }
+
+/* =========================================================
+   v4 PDD Visual Polish Enhancements
+   1. Frameless white cards floating on #f4f4f4 canvas
+   2. Price display: small $ symbol + bold large number
+   3. Status chips: Trust Green (#25b513) & Warm Red (#e02e24)
+   4. Compact square quantity stepper (#f2f2f2)
+   5. High-contrast checkout / total bar
+   ========================================================= */
+
+/* 1. Frameless card hierarchy */
+.card-surface {
+  border: none !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04) !important;
+  border-radius: 6px;
+}
+
+header.card-surface {
+  border-bottom: 2px solid var(--sage-main) !important;
+  box-shadow: 0 2px 8px rgba(224, 46, 36, 0.06) !important;
+}
+
+.default-html-table th,
+.default-html-table td {
+  border-left: none;
+  border-right: none;
+  border-top: none;
+  border-bottom: 1px solid var(--border-stone);
+}
+
+.default-html-table thead th {
+  border-top: 1px solid var(--border-stone);
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.default-html-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* 2. Small $ symbol + large bold price number */
+.price-currency {
+  font-size: 0.72em;
+  font-weight: 700;
+  margin-right: 1px;
+  vertical-align: baseline;
+  color: inherit;
+}
+
+.price-num {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 3. Semantic status chips (Trust Green & Warm Red) */
+.status-chip-green {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-size: 12px;
+  font-weight: 700;
+  background-color: var(--status-ok-soft);
+  color: var(--status-ok);
+  border: 1px solid rgba(37, 181, 19, 0.25);
+  line-height: 1.4;
+}
+
+.status-chip-red {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-size: 12px;
+  font-weight: 700;
+  background-color: var(--sage-soft);
+  color: var(--sage-deep);
+  border: 1px solid var(--sage-border);
+  line-height: 1.4;
+}
+
+/* 4. Compact square quantity stepper */
+.qty-stepper {
+  display: flex;
+  align-items: stretch;
+  border-radius: 3px;
+  overflow: hidden;
+  background-color: #ffffff;
+  border: 1px solid var(--border-strong);
+}
+
+.qty-stepper .qty-step-btn {
+  width: 28px;
+  min-width: 28px;
+  padding: 0;
+  border: none;
+  background-color: var(--surface-muted);
+  color: var(--ink-charcoal);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+  user-select: none;
+}
+
+.qty-stepper .qty-step-btn:hover {
+  background-color: var(--border-strong);
+  color: #000000;
+}
+
+.qty-stepper .qty-step-btn:active {
+  background-color: #d2d2d2;
+}
+
+.qty-stepper input[type="number"] {
+  border: none !important;
+  box-shadow: none !important;
+  background-color: #ffffff;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 5. High-contrast checkout / total bar */
+.checkout-bar {
+  background-color: #ffffff;
+  border-top: 1px solid var(--border-stone) !important;
+  margin: 12px -16px -16px -16px;
+  padding: 12px 16px;
+  border-radius: 0 0 6px 6px;
+  background: linear-gradient(90deg, #fff8f7 0%, #ffffff 55%);
+}
+
+.checkout-bar .sage-primary-btn {
+  padding: 10px 28px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  border-radius: 4px;
+}
+
+.total-highlight-card {
+  background: linear-gradient(90deg, #fff5f4 0%, #ffffff 65%);
+  border-left: 4px solid var(--sage-main) !important;
+}
+
+.batch-row-grid {
+  border: none !important;
+  border-bottom: 1px solid var(--border-stone) !important;
+  background-color: var(--surface-subtle) !important;
+}
+
+.batch-row-grid:last-child {
+  border-bottom: none !important;
+}
