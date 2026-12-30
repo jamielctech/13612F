@@ -679,3 +679,24 @@ header.card-surface {
     gap: 0;
   }
 }
+
+/* v9: PDD-style "最多人購買" & "已買OO" badge */
+.pdd-sold-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sage-deep);
+  background-color: var(--sage-soft);
+  border: 1px solid var(--sage-border);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.pdd-sold-pill .sold-num {
+  font-weight: 800;
+  color: var(--sage-main);
+}
