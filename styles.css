@@ -809,3 +809,49 @@ header.card-surface {
   border: 1px solid var(--border-stone);
   line-height: 1.4;
 }
+
+/* v13: Remove duplicate red vertical bar on 暢銷榜 heading & refine PDD spacing */
+#frequentSection h2::before,
+#popularSection h2::before {
+  display: none !important;
+  content: none !important;
+}
+
+#frequentSection h2,
+#popularSection h2 {
+  padding-left: 0 !important;
+  letter-spacing: 0.02em;
+}
+
+.pdd-rank-header {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pdd-rank-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  color: var(--sage-main);
+  flex-shrink: 0;
+}
+
+/* Softened header phone info row for bindang.html */
+.bento-phone-row {
+  color: var(--ink-muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.bento-phone-row a {
+  color: var(--ink-charcoal);
+  font-weight: 600;
+}
+
+.bento-phone-row a:hover {
+  color: var(--sage-deep);
+  text-decoration: underline;
+}
