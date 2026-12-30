@@ -835,7 +835,7 @@
       if (dutyPerson) {
         dutyLine.innerHTML = `隨機抽取訂購人打電話、收錢、樓下等：<span style="color: var(--sage-deep); font-weight: 700;">★ 中籤值日生：【${escapeHtml(dutyPerson)}】</span>`;
         if (frontDutyBox) {
-          frontDutyBox.innerHTML = `<span>★ 本日抽籤結果（負責打電話、收錢、樓下等取餐）：【${escapeHtml(dutyPerson)}】</span><span class="text-xs font-medium px-2 py-0.5 rounded bg-white border" style="border-color: var(--sage-main);">已結單</span>`;
+          frontDutyBox.innerHTML = `<span>★ 本日抽籤結果 ：【${escapeHtml(dutyPerson)}】</span><span class="text-xs font-medium px-2 py-0.5 rounded bg-white border" style="border-color: var(--sage-main);">已結單</span>`;
           frontDutyBox.classList.remove("hidden");
         }
       } else {
@@ -1375,7 +1375,7 @@
 
     if (isLocked) {
       dutyBox.textContent = dutyPerson
-        ? `★ 本日抽籤結果（負責打電話、收錢、樓下等取餐）：【${dutyPerson}】`
+        ? `★ 本日抽籤結果 ：【${dutyPerson}】`
         : `★ 本日已結單（無訂購人可抽取）`;
       dutyBox.classList.remove("hidden");
     } else {
