@@ -700,3 +700,112 @@ header.card-surface {
   font-weight: 800;
   color: var(--sage-main);
 }
+
+/* v11: PDD Detail Polish (暢銷榜 icon, 實心紅加入鈕, 細直線分隔, 綠色承諾列, 回到頂部) */
+.pdd-rank-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  color: var(--sage-main);
+  flex-shrink: 0;
+}
+
+.quick-add-btn {
+  border-radius: 4px !important;
+  background: linear-gradient(135deg, var(--sage-grad-start), var(--sage-grad-end)) !important;
+  color: #ffffff !important;
+  border: none !important;
+  padding: 4px 12px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 2px 5px rgba(224, 46, 36, 0.22);
+}
+
+.quick-add-btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+  background: linear-gradient(135deg, var(--sage-grad-start), var(--sage-grad-end)) !important;
+}
+
+.pdd-divider {
+  display: inline-block;
+  width: 1px;
+  height: 12px;
+  background-color: var(--border-strong);
+  vertical-align: middle;
+}
+
+.pdd-trust-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  font-size: 12px;
+  color: var(--ink-muted);
+  padding: 6px 2px 2px 2px;
+}
+
+.pdd-trust-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pdd-trust-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background-color: var(--status-ok);
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 900;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.pdd-back-top {
+  position: fixed;
+  right: 20px;
+  bottom: 24px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-color: #ffffff;
+  color: var(--ink-charcoal);
+  border: 1px solid var(--border-stone);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.1;
+  cursor: pointer;
+  z-index: 40;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+}
+
+.pdd-back-top:hover {
+  color: var(--sage-main);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.14);
+}
+
+/* v12: Light gray secondary tag chips (PDD "版型挺合身" style) */
+.pdd-gray-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  background-color: var(--surface-muted);
+  border: 1px solid var(--border-stone);
+  line-height: 1.4;
+}
